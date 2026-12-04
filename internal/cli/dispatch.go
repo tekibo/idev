@@ -42,6 +42,8 @@ func dispatch(args []string) int {
 		return NewProject(args[1:])
 	case "config":
 		return ConfigCommand(args[1:])
+	case "build":
+		return Build(args[1:])
 	case "expo":
 		return Expo(args[1:])
 	case "rn", "react-native":

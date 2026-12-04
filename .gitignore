@@ -10,3 +10,6 @@ __pycache__/
 .ninja_deps
 .ninja_log
 .build/
+# Private per-checkout overlay. Only the agent entry lives here.
+/AGENTS.md
+/.internal/

@@ -63,6 +63,19 @@ idev setup --swift-build
 
 Each step is independent. `--dry-run` prints the command without running it.
 
+## External storage
+
+`$IDEV_HOME` is relocatable. Move it, then run:
+
+```bash
+idev repair
+idev doctor
+```
+
+`repair` re-registers the SDK and rewrites the private wrappers. If a tool still
+needs the old hardcoded path, use a bind mount there. The auth state uses the
+same shim. idev fails closed when the target is absent.
+
 ## Auth state
 
 xtool owns the Apple ID token at `~/.config/xtool/data/XTLAuthToken`. The setup

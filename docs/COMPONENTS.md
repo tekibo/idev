@@ -25,7 +25,9 @@ diagnostic, not an installer.
 ## Arms
 
 Each arm has its own root, engine and environment. They share apple-tools,
-xtool, pymobiledevice3, rcodesign and ipsw.
+xtool, pymobiledevice3, rcodesign and ipsw. The RN arm is protected:
+`idev xcodebuild` refuses RN and Expo projects, and the xcode arm never mutates
+the SDK view the RN arm overlays.
 
 | Arm | Purpose |
 |---|---|
@@ -37,6 +39,22 @@ xtool, pymobiledevice3, rcodesign and ipsw.
 | `dotnet` | .NET for iOS |
 | `rust` | Rust iOS apps |
 | `shells` | Capacitor, Ionic, Cordova, NativeScript, Godot, Unity |
+
+## Build routing
+
+`idev build` detects the project kind and runs the arm that owns it:
+
+| Detected kind | Signals | Arm |
+|---|---|---|
+| `xtool-swiftui` | `xtool.yml` | `idev swift build` |
+| `expo` | `package.json` with `expo` | `idev expo run:ios` |
+| `react-native` | `package.json` with `react-native` | `idev rn build-ios` |
+| `flutter` | `pubspec.yaml` | `idev flutter build <dir>` |
+| `kmp` | Gradle settings plus a Kotlin Multiplatform module | `idev kmp <dir>` |
+
+An Xcode project is refused until the generic xcode arm lands; run
+`idev xcodeproj2xtool` to convert it. Unknown projects fail with a one-line
+reason. `idev build --json` reports the kind, arm, and command without building.
 
 ## Shared components
 
@@ -51,6 +69,10 @@ xtool, pymobiledevice3, rcodesign and ipsw.
 | `Agent skill` | Embedded `idev` skill in `$IDEV_HOME/skills/idev` |
 
 ## Paths
+
+The paths below are relative to `$IDEV_HOME`, which is relocatable. Wrappers and
+registrations resolve from the root. After a move, `idev repair` re-registers
+them; a bind mount is the fallback for a tool with a hardcoded path.
 
 - Swift: `$IDEV_HOME/toolchains/swift-6.4.2`
 - xtool: `$IDEV_HOME/lib/xtool/<sha>`

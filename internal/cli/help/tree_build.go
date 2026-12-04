@@ -2,6 +2,7 @@ package help
 
 func buildCommands() []*Command {
 	commands := []*Command{
+		buildCommand(),
 		expoCommand(),
 		rnCommand(),
 		iosCommand(),

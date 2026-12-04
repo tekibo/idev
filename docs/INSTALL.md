@@ -118,6 +118,10 @@ idev setup --xcode
 idev setup --xcode-tools
 ```
 
+The xcode arm is separate from the protected RN arm. `idev xcodebuild` refuses
+RN and Expo projects; use `idev expo` or `idev rn`, which never route through
+the generic `xcodebuild`/`xcbuild`/sweetpad path.
+
 The selection is saved in `$IDEV_HOME/config/flows.json`. SwiftUI uses the base
 toolchain and needs no flow.
 
