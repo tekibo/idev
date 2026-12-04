@@ -3,7 +3,6 @@ package config
 import (
 	_ "embed"
 	"encoding/json"
-	"errors"
 )
 
 //go:embed sources.lock
@@ -66,6 +65,7 @@ type IdevLock struct {
 	Ruby            BinaryPin     `json:"ruby"`
 	SwiftBuild      SwiftBuildPin `json:"swift_build"`
 	Node            NodePin       `json:"node"`
+	Sweetpad        BinaryPin     `json:"sweetpad"`
 	Dotnet          DotnetPin     `json:"dotnet"`
 	Rust            RustPin       `json:"rust"`
 }
@@ -83,36 +83,5 @@ func LoadLock() (Lock, error) {
 	if err := json.Unmarshal(defaultLock, &lock); err != nil {
 		return Lock{}, err
 	}
-	if lock.AppleDev.Commit == "" || lock.AppleDev.XtoolSHA == "" {
-		return Lock{}, errors.New("lock: apple-dev commit or xtool SHA is empty")
-	}
-	if lock.Idev.Pymobiledevice3 == "" || lock.Idev.Cocoapods == "" {
-		return Lock{}, errors.New("lock: idev component pin is empty")
-	}
-	if lock.Idev.Python.Version == "" || lock.Idev.Python.AMD64.URL == "" ||
-		lock.Idev.Python.AMD64.SHA256 == "" || lock.Idev.Python.ARM64.URL == "" ||
-		lock.Idev.Python.ARM64.SHA256 == "" {
-		return Lock{}, errors.New("lock: private Python pin is empty")
-	}
-	if lock.Idev.Ruby.Version == "" || lock.Idev.Ruby.AMD64.URL == "" ||
-		lock.Idev.Ruby.ARM64.URL == "" || lock.Idev.Ruby.AMD64.SHA256 == "" ||
-		lock.Idev.Ruby.ARM64.SHA256 == "" {
-		return Lock{}, errors.New("lock: portable Ruby pin is empty")
-	}
-	if lock.AppleDev.SDKStamp == "" || lock.AppleDev.Rcodesign.Version == "" || lock.AppleDev.Ipsw.Version == "" {
-		return Lock{}, errors.New("lock: apple-dev binary pin is empty")
-	}
-	if lock.Idev.SwiftBuild.SHA == "" {
-		return Lock{}, errors.New("lock: Swift Build pin is empty")
-	}
-	if err := validateIdevPins(lock.Idev); err != nil {
-		return Lock{}, err
-	}
-	if err := validateRust(lock.Idev.Rust); err != nil {
-		return Lock{}, err
-	}
-	if err := validateRuntime(lock.Runtime); err != nil {
-		return Lock{}, err
-	}
-	return lock, nil
+	return lock, validateLock(lock)
 }

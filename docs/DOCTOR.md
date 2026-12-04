@@ -56,6 +56,13 @@ without a Rust project; `idev rust setup` installs the toolchain.
 `private.pod` runs the private wrapper and reports the installed Ruby and
 CocoaPods versions next to the pin.
 
+`private.xcode_arm` runs `sweetpad --version` and checks the arm commands at
+`$IDEV_HOME/xcode/bin`; its version is the sweetpad pin. `private.xcode_sdk_view`
+reports `$IDEV_HOME/xcode/sdk-view`, the shared SDK it was built from, and
+whether `version.plist` and `Developer/usr/bin/xcodebuild` are present. A host
+with the arm but no Darwin SDK shows the view as missing with the expected path;
+`idev doctor` is read-only and never creates it.
+
 ## Host floor
 
 `idev system plan` reports the host floor:

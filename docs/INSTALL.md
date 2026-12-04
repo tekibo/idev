@@ -74,6 +74,7 @@ idev setup --payloads
 idev setup --rcodesign
 idev setup --ipsw
 idev setup --swift-build
+idev setup --xcode
 idev setup --rust
 ```
 
@@ -184,9 +185,28 @@ idev setup --flow rust
 The xcode arm installs on demand:
 
 ```bash
-idev setup --xcode
+idev setup --xcode          # sweetpad, xcodebuild, xcbuild, build-project
 idev setup --xcode-tools
 ```
+
+`idev setup --xcode` installs sweetpad 0.1.29 (pinned by URL and SHA-256) and
+the arm payload under `$IDEV_HOME/xcode`, then builds `$IDEV_HOME/xcode/sdk-view`
+from the registered Darwin SDK. The view is the arm's own: the shared SDK the
+RN arm overlays is read-only, and `version.plist`, `SDKSettings.plist` and the
+per-platform `ibtool` are materialized inside the view. Hosts without a Darwin
+SDK still install the arm; `idev xcodebuild` then fails closed with the view
+path until `idev sdk status` shows a registered SDK.
+
+```bash
+idev xcodebuild -list
+idev xcodebuild -project App.xcodeproj -scheme App build
+idev xcodebuild -workspace App.xcworkspace -scheme App -showBuildSettings
+idev xcodebuild -version
+idev xcodebuild -showsdks
+idev xcbuild -project App.xcodeproj -scheme App build
+```
+
+`idev build` routes an `.xcodeproj` or `.xcworkspace` to `idev xcodebuild`.
 
 The xcode arm is separate from the protected RN arm. `idev xcodebuild` refuses
 RN and Expo projects; use `idev expo` or `idev rn`, which never route through

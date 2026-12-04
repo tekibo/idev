@@ -18,7 +18,7 @@ func inspectXcode(dir, path string) Info {
 		Label:    LabelFor(Xcode),
 		BundleID: pbxBundleID(filepath.Join(path, "project.pbxproj")),
 	}
-	addWarning(&info, "Xcode projects are not supported on Linux; convert with xcodeproj2xtool.")
+	addWarning(&info, "Xcode projects build with the generic xcode arm; run idev setup --xcode.")
 	return info
 }
 

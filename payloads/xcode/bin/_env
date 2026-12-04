@@ -1,0 +1,50 @@
+# Shared environment for the idev xcode arm shims (POSIX sh, sourced).
+# The caller passes its own $0 so paths resolve through symlinks.
+self=$1
+case $self in
+  */*) ;;
+  *) self=$(command -v -- "$self" 2>/dev/null || true) ;;
+esac
+self=$(readlink -f "$self")
+ARM=$(dirname "$(dirname "$self")")
+XCODE=$(dirname "$ARM")
+IDEV_HOME=$(dirname "$XCODE")
+
+py=$IDEV_HOME/python/bin/python3
+if [ ! -x "$py" ]; then
+  echo "xcode arm: private Python missing at $py; run idev setup --python" >&2
+  exit 127
+fi
+if [ ! -f "$XCODE/sdk-view/info.json" ]; then
+  echo "xcode arm: SDK view missing at $XCODE/sdk-view; run idev setup --xcode" >&2
+  exit 127
+fi
+
+SWIFT=
+if [ -n "${IDEV_SWIFT_BIN:-}" ] && [ -x "$IDEV_SWIFT_BIN/swift" ]; then
+  SWIFT=$IDEV_SWIFT_BIN
+else
+  for d in "$IDEV_HOME"/toolchains/swift-*/usr/bin; do
+    if [ -x "$d/swift" ]; then SWIFT=$d; break; fi
+  done
+fi
+if [ -z "$SWIFT" ]; then
+  echo "xcode arm: private Swift missing; run idev setup --swift" >&2
+  exit 127
+fi
+
+mkdir -p "$IDEV_HOME/cache/xcode-tmp" "$XCODE/derived-data"
+PATH="$XCODE/bin:$SWIFT:$IDEV_HOME/bin:$IDEV_HOME/runtime/bin:$IDEV_HOME/cocoapods/shims:$IDEV_HOME/flutter/shims:$PATH"
+export PATH
+export IDEV_HOME
+export OAD_SWIFTBUILD_DIR=$XCODE
+export SWEETPAD_DARWIN_SDK=$XCODE/sdk-view
+export DARWIN_SDK_BUNDLE=$XCODE/sdk-view
+export IDEV_XCODE_DERIVED_DATA=$XCODE/derived-data
+export XDG_CONFIG_HOME=$IDEV_HOME/.config
+export XDG_DATA_HOME=$IDEV_HOME/.local/share
+export XDG_CACHE_HOME=$IDEV_HOME/.cache
+export XDG_STATE_HOME=$IDEV_HOME/.local/state
+export TMPDIR=$IDEV_HOME/cache/xcode-tmp
+export PYTHONDONTWRITEBYTECODE=1
+PY=$py

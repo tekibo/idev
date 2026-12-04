@@ -53,6 +53,7 @@ func Build(cfg config.Config, projectDir string) Plan {
 		sdkStep(checks),
 		appleToolsStep(checks),
 		flowsStep(cfg, info),
+		xcodeStep(cfg, info),
 		agentsStep(cfg),
 	}
 	projectStep, bundleStep := projectSteps(info)

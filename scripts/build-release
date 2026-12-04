@@ -14,6 +14,13 @@ for tool in xcrun command clang-darwin clang++-darwin osascript defaults securit
     }
 done
 
+for tool in xcodebuild xcbuild xcode-select xcrun build-project; do
+    [ -x "$ROOT/payloads/xcode/bin/$tool" ] || {
+        echo "release: payloads/xcode/bin/$tool is not executable" >&2
+        exit 1
+    }
+done
+
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
@@ -34,6 +41,7 @@ tar -czf "$OUT/apple-tools-$VERSION.tar.gz" -C "$ROOT/payloads" \
     --exclude='apple-tools/simview/build' --exclude='apple-tools/machoload/.build' apple-tools
 tar -czf "$OUT/flutter-$VERSION.tar.gz" -C "$ROOT/payloads" flutter
 tar -czf "$OUT/kmp-$VERSION.tar.gz" -C "$ROOT/payloads" kmp
+tar -czf "$OUT/xcode-$VERSION.tar.gz" -C "$ROOT/payloads" xcode
 tar -czf "$OUT/dotnet-$VERSION.tar.gz" -C "$ROOT/payloads" dotnet
 tar -czf "$OUT/rust-$VERSION.tar.gz" -C "$ROOT/payloads" rust
 
