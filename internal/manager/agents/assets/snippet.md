@@ -7,6 +7,7 @@ skill before building, running, signing, shipping, or touching a device.
 - Expo / React Native: `idev expo run:ios`, `idev rn run-ios`
 - Flutter: `idev flutter build`, `idev flutter ship`
 - KMP: `idev kmp`
+- Any project: `idev build` routes to the matching arm
 - Devices: `idev devices --json`, `idev install-app`, `idev launch-app`
 - iPad screen: `idev ipad-screen`
 

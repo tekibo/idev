@@ -2,66 +2,53 @@ package doctor
 
 import (
 	"github.com/tekibo/idev/internal/platform/config"
-	"github.com/tekibo/idev/internal/platform/execx"
 	"github.com/tekibo/idev/internal/platform/manifest"
 	"github.com/tekibo/idev/internal/platform/system"
 )
 
 // Report is the full diagnostic snapshot.
 type Report struct {
-	Version    string         `json:"version"`
-	Home       string         `json:"home"`
-	Manager    string         `json:"manager"`
-	Distro     string         `json:"distro"`
-	Checks     []Check        `json:"checks"`
-	Summary    map[string]int `json:"summary"`
-	SystemPlan system.Plan    `json:"system_plan"`
+	Version   string         `json:"version"`
+	Home      string         `json:"home"`
+	Distro    string         `json:"distro"`
+	HostFloor *system.Floor  `json:"host_floor,omitempty"`
+	Checks    []Check        `json:"checks"`
+	Summary   map[string]int `json:"summary"`
 }
 
-// Build creates the report.
+// Build creates the report with the host floor and private checks.
 func Build(cfg config.Config, project string) Report {
-	runner := execx.Exec{}
-	probe := system.New(runner)
-	manager, managerErr := system.Detect(runner)
-	checks := system.Checks(probe, manager, false)
-	if managerErr != nil {
-		checks = append(checks, system.ManagerCheck(managerErr))
-	}
+	floor := system.BuildFloor()
+	checks := append([]Check{}, floor.Checks...)
 	checks = append(checks, privateChecks(cfg, project)...)
-	managerName := "unsupported"
-	distro := system.DistroName()
-	if manager != nil {
-		managerName = manager.Name()
-		distro = manager.Distro()
+	return Report{
+		Version:   manifest.Version,
+		Home:      cfg.Home,
+		Distro:    floor.Distro,
+		HostFloor: &floor,
+		Checks:    checks,
+		Summary:   summarize(checks),
 	}
-	report := Report{
-		Version:    manifest.Version,
-		Home:       cfg.Home,
-		Manager:    managerName,
-		Distro:     distro,
-		Checks:     checks,
-		Summary:    map[string]int{},
-		SystemPlan: system.BuildPlan(manager, checks),
-	}
-	for _, check := range checks {
-		report.Summary[check.Status]++
-	}
-	return report
 }
 
-// BuildPrivate creates a report without the system package probes.
+// BuildPrivate creates a report without the host-floor probes.
 func BuildPrivate(cfg config.Config, project string) Report {
 	checks := privateChecks(cfg, project)
-	report := Report{
+	return Report{
 		Version: manifest.Version,
 		Home:    cfg.Home,
+		Distro:  system.DistroName(),
 		Checks:  checks,
-		Summary: map[string]int{},
+		Summary: summarize(checks),
 	}
+}
+
+func summarize(checks []Check) map[string]int {
+	summary := map[string]int{}
 	for _, check := range checks {
-		report.Summary[check.Status]++
+		summary[check.Status]++
 	}
-	return report
+	return summary
 }
 
 // CriticalMissing reports whether a critical check failed.

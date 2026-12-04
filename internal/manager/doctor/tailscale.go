@@ -12,7 +12,7 @@ func tailscaleCheck(cfg config.Config) Check {
 		ID:        "private.tailscale",
 		Class:     "private",
 		FixableBy: system.FixUser,
-		Hint:      "run sudo systemctl enable --now tailscaled, tailscale up, and sudo tailscale set --operator=$USER",
+		Hint:      "start userspace Tailscale under $IDEV_HOME and sign in; no system daemon or root helper",
 	}
 	if _, ok := cfg.FindBinary("tailscale"); !ok {
 		check.Status = system.StatusMissing

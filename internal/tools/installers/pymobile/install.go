@@ -28,9 +28,6 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 	}
 	spec := NewSpec(cfg)
 	if !force && config.IsExec(spec.Link) && installutil.VersionMatches(runner, spec.Link, []string{"version"}, spec.Version) {
-		if err := ensureCompat(spec); err != nil {
-			return Result{}, err
-		}
 		return Result{Version: spec.Version, Root: spec.Root, Bin: spec.Bin, Link: spec.Link, Already: true}, nil
 	}
 	if force {
@@ -74,9 +71,6 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 	}
 	_ = os.Remove(spec.Link)
 	if err := os.Symlink(spec.Bin, spec.Link); err != nil {
-		return Result{}, err
-	}
-	if err := ensureCompat(spec); err != nil {
 		return Result{}, err
 	}
 	if !installutil.VersionMatches(runner, spec.Link, []string{"version"}, spec.Version) {

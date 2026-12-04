@@ -1,4 +1,4 @@
-// Package setup owns the setup plans, payloads, and system packages.
+// Package setup owns the setup plans, payloads, and private components.
 package setup
 
 import (

@@ -25,8 +25,8 @@ type XcodeXIPList = xcode.List
 // SetupPlan is the resolved setup plan.
 type SetupPlan = setup.Plan
 
-// SystemPlan is the system transaction view.
-type SystemPlan = setup.SystemPlan
+// HostFloor is the host-floor report.
+type HostFloor = system.Floor
 
 // FlowSelection is the setup group selection.
 type FlowSelection = setup.FlowSelection
@@ -71,6 +71,7 @@ const (
 	KindFlutter      = project.Flutter
 	KindExpo         = project.Expo
 	KindReactNative  = project.ReactNative
+	KindKMP          = project.KMP
 	KindXcode        = project.Xcode
 	KindSwiftPackage = project.SwiftPackage
 	KindUnknown      = project.Unknown
