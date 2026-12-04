@@ -2,26 +2,21 @@ package swift
 
 import (
 	"fmt"
-	"os"
 	"path/filepath"
 
 	"github.com/tekibo/idev/internal/platform/config"
+	"github.com/tekibo/idev/internal/tools/installers/installutil"
 )
 
-// InstallLinks exposes the private tools under $IDEV_HOME/bin.
+// InstallLinks exposes the private tools under $IDEV_HOME/bin with relative
+// symlinks, so the link stays valid when the private root moves.
 func InstallLinks(cfg config.Config) error {
-	destination := cfg.Path("bin")
-	if err := os.MkdirAll(destination, 0755); err != nil {
-		return err
-	}
 	for _, name := range []string{"swift", "swiftc", "sourcekit-lsp"} {
 		source := filepath.Join(cfg.SwiftBin(), name)
 		if !config.IsExec(source) && !config.IsFile(source) {
 			return fmt.Errorf("private Swift tool missing: %s", source)
 		}
-		target := filepath.Join(destination, name)
-		_ = os.Remove(target)
-		if err := os.Symlink(source, target); err != nil {
+		if err := installutil.RelLink(cfg.Path("bin", name), source); err != nil {
 			return err
 		}
 	}

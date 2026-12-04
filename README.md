@@ -77,6 +77,7 @@ verifies the release SHA-256 and writes `~/.local/bin/idev`; set
 | Setup state | `idev next`, `idev next --json` |
 | Diagnostics | `idev doctor`, `idev doctor --json` |
 | Setup | `idev setup --base`, `idev setup --flow <name>` |
+| Relocate | `idev repair`, `idev doctor` |
 | Host floor | `idev system plan` |
 | Xcode and SDK | `idev xcode import`, `idev sdk install` |
 | Any project | `idev build`, `idev build --json` |
@@ -142,6 +143,7 @@ reports a stale copy.
 - [Install and setup](docs/INSTALL.md)
 - [Components](docs/COMPONENTS.md)
 - [Doctor](docs/DOCTOR.md)
+- [Relocation and repair](docs/RELOCATION.md)
 - [Uninstall](docs/UNINSTALL.md)
 - [Agent usage](docs/AGENT-USAGE.md)
 - [Upstream sync](docs/UPSTREAM.md)

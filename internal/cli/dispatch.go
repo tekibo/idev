@@ -98,6 +98,8 @@ func dispatch(args []string) int {
 		return Project(args[1:])
 	case "uninstall":
 		return Uninstall(args[1:])
+	case "repair":
+		return Repair(args[1:])
 	default:
 		fmt.Fprintf(os.Stderr, "idev: unknown command %q\n\n", args[0])
 		helptree.Show(nil, JSON)

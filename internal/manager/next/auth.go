@@ -16,7 +16,18 @@ func authStep(checks map[string]doctor.Check) Step {
 	}
 	for _, id := range []string{"auth.state", "auth.xtool_link", "auth.pairing_link"} {
 		check, ok := checks[id]
-		if ok && check.Hint == "run idev auth migrate" {
+		if !ok {
+			continue
+		}
+		if check.Hint == "run idev repair" {
+			return Step{
+				ID:      "auth",
+				Label:   "Auth state",
+				Detail:  "the private root moved; re-register the wrappers and auth links",
+				Command: "idev repair",
+			}
+		}
+		if check.Hint == "run idev auth migrate" {
 			return Step{
 				ID:      "auth",
 				Label:   "Auth state",

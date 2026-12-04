@@ -3,6 +3,8 @@ package cocoapods
 import (
 	"os"
 	"path/filepath"
+
+	"github.com/tekibo/idev/internal/platform/config"
 )
 
 // wrapper runs the pinned CocoaPods on the portable Ruby. It is self-relative
@@ -65,8 +67,20 @@ func writeWrapper(path string) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 		return err
 	}
+	if current, err := os.ReadFile(path); err == nil && string(current) == wrapper {
+		return nil
+	}
 	if err := os.WriteFile(path, []byte(wrapper), 0755); err != nil {
 		return err
 	}
 	return os.Chmod(path, 0755)
+}
+
+// RepairWrapper rewrites the self-relative pod wrapper when the layer is
+// installed.
+func RepairWrapper(cfg config.Config) (bool, error) {
+	if !config.IsExec(cfg.RubyBin()) || !config.IsExec(cfg.PodBin()) {
+		return false, nil
+	}
+	return true, writeWrapper(cfg.PodLink())
 }
