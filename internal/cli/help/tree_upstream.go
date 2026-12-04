@@ -41,7 +41,7 @@ func hostManifestsCommand() *Command {
 	return &Command{
 		Name:        "host-manifests",
 		Group:       "Tools",
-		Summary:     "Answer SwiftPM host manifest checks as on a Mac.",
+		Summary:     "Answer SwiftPM host manifest checks as on a Mac, direct and transitive.",
 		Usage:       "idev host-manifests <package dir>",
 		Passthrough: true,
 		Options: []Option{

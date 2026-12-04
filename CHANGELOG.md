@@ -27,6 +27,12 @@
   runs on the private Python and fails with its path when that is absent. No
   system Ruby, `gem`, Bundler or `python3` is used, and `idev doctor` reports
   both versions.
+- App Store Connect: `idev asc identity` enables the push, Sign in with Apple
+  and Associated Domains capabilities the app requests and recreates the
+  profile; the TEST identity grants the same set, so offline validation passes.
+  `idev asc stamp-sdk` writes the SDK version into device Mach-O files.
+- SwiftPM host manifests: a transitive host-gated package is copied and
+  declared by path override, so the package builds as on a Mac.
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
   arm adds sweetpad Swift Build, `xcodebuild`, `xcarchive`, `xcframework`,
   Carthage, XcodeGen and Tuist; .NET, Rust and the shells get their own arms.
