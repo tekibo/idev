@@ -50,6 +50,7 @@ jobs:
           test -f dist/flutter-*.tar.gz
           test -f dist/kmp-*.tar.gz
           test -f dist/rust-*.tar.gz
+          test -f dist/games-*.tar.gz
           (cd dist && sha256sum -c SHA256SUMS)
       - name: Validate the manifest
         run: scripts/check-manifest dist
@@ -66,6 +67,7 @@ jobs:
             dist/flutter-*.tar.gz \
             dist/kmp-*.tar.gz \
             dist/rust-*.tar.gz \
+            dist/games-*.tar.gz \
             dist/xtool-source-*.tar.gz \
             dist/swift-build-source-*.tar.gz \
             dist/manifest.json \

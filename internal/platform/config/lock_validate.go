@@ -36,5 +36,8 @@ func validateLock(lock Lock) error {
 	if err := validateRust(lock.Idev.Rust); err != nil {
 		return err
 	}
+	if err := validateGames(lock.Idev.Games); err != nil {
+		return err
+	}
 	return validateRuntime(lock.Runtime)
 }

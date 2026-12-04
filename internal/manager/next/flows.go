@@ -55,6 +55,8 @@ func flowFor(kind project.Kind) string {
 		return "dotnet"
 	case project.Rust:
 		return "rust"
+	case project.Godot, project.Unity:
+		return "games"
 	}
 	return ""
 }
@@ -72,6 +74,10 @@ func flowInstalled(cfg config.Config, flow string) bool {
 	case "rust":
 		return config.IsFile(cfg.Path("rust", "payload", "build.py")) && config.IsExec(cfg.RustcBin()) &&
 			cfg.RustTargetsInstalled()
+	case "games":
+		return config.IsFile(cfg.Path("games", "payload", "godot", "export.sh")) &&
+			config.IsFile(cfg.Path("games", "payload", "unity", "export.sh")) &&
+			config.IsExec(cfg.GodotHostEditor())
 	}
 	return true
 }

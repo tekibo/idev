@@ -57,6 +57,10 @@ func armFor(info project.Info) (string, []string, bool) {
 		return "dotnet", []string{"build"}, true
 	case project.Rust:
 		return "rust", []string{"build", info.Dir}, true
+	case project.Godot:
+		return "godot", []string{"build", info.Dir}, true
+	case project.Unity:
+		return "unity", []string{"build", info.Dir}, true
 	case project.Xcode:
 		return "xcodebuild", []string{"build"}, true
 	default:
@@ -77,6 +81,6 @@ func reasonFor(info project.Info) string {
 		return "Swift package without xtool.yml; add xtool.yml to build an iOS app"
 	default:
 		return "no supported project in " + info.Dir +
-			"; expected xtool.yml, Cargo.toml, pubspec.yaml, package.json with expo/react-native, a Kotlin Multiplatform Gradle build, or a net*-ios .csproj"
+			"; expected xtool.yml, Cargo.toml, pubspec.yaml, package.json with expo/react-native, a Kotlin Multiplatform Gradle build, project.godot, a Unity ProjectSettings/ProjectVersion.txt, or a net*-ios .csproj"
 	}
 }

@@ -2,6 +2,15 @@
 
 ## Unreleased — 1.0 target
 
+- Game shells: `idev setup --flow games` installs the Godot export driver and
+  the pinned Godot 4.7.2 Linux editor plus its iOS export template under
+  `$IDEV_HOME/games` (per-arch URL, SHA-256 and the release SHA-512 in
+  `sources.lock`). `idev godot export` writes the iOS Xcode project headless;
+  `idev godot build` then builds it unsigned for arm64 devices with
+  `idev xcodebuild`. Unity is external: `idev unity export` drives
+  `UNITY_EDITOR` in batchmode, applies the Linux IL2CPP/libtool fixes, and
+  `idev unity setup` refuses with the external prerequisite. Doctor reports
+  both editors; `idev build` routes `project.godot` and Unity projects.
 - React Native delivery: `idev rn build-ios --xcarchive [PATH]` packages the
   built `.app` and `*.dSYM` through the apple-tools helper, and `--simulator`
   drives the RN engine's `iphonesimulator` destination. An RN project's

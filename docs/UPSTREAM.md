@@ -81,7 +81,7 @@ from `x86sim/x86sim` `tools/dev/pins.toml`; the exact values live in
 | Tuist | `4.218.5` |
 | Carthage | `0.40.0` |
 | .NET for iOS | SDK `10.0.404` (channel `10.0`), iOS workload `27.2.10000` |
-| Godot | `4.7.2` |
+| Godot | `4.7.2` Linux editor + export templates, per-arch URL and SHA-256 plus the release SHA-512 in `sources.lock` |
 
 Swift is idev-owned and pinned in `internal/platform/config/sources.json`.
 Upstream does not pin Swift. idev uses the official 6.4.2 tarball. Node is
@@ -103,6 +103,13 @@ The Rust arm pins the rustup bootstrap by URL and SHA-256 for both host arches
 and the `1.100.0` toolchain in `sources.lock`. Rustup verifies the component
 archives against that toolchain's signed manifest. The `aarch64-apple-ios` and
 `aarch64-apple-ios-sim` standard libraries are part of the pin.
+
+Upstream's Godot script downloads the release and checks `SHA512-SUMS.txt` at
+run time. idev pins the Linux editor for each host arch and the export template
+by URL and SHA-256 in `sources.lock`, and records the release's SHA-512 beside
+each SHA-256. The installer verifies both. Unity is not redistributable: idev
+drives an editor the user installed and refuses with the external prerequisite
+when it is absent.
 
 ## Classification
 
@@ -142,6 +149,7 @@ to run it, so it ships.
 | React Native and Expo | idev-owned `payloads/react-native/` | never sync from upstream | `$IDEV_HOME/react-native` |
 | .NET | `dotnet/` | `payloads/dotnet/` | `$IDEV_HOME/dotnet` |
 | Rust | `rust/` | `payloads/rust/` | `$IDEV_HOME/rust` |
+| Games | `shells/godot/`, `shells/unity/` | `payloads/games/` | `$IDEV_HOME/games` |
 | Shells | `shells/` | `payloads/shells/` | `$IDEV_HOME/shells` |
 
 React Native and Expo never sync from upstream. The RN arm is protected:
@@ -229,6 +237,7 @@ port.
 | `payloads/kmp/build-app.sh` | Build the app through the RN/xcode routing table; never the generic path for an RN app. |
 | `payloads/xcode/` | sweetpad, `linux-bin`, `xcbuild`, `xcframework`, `build-project`; own SDK view; no mutation of the RN SDK. |
 | `payloads/rust/` | Private rustup and targets; SDK and clang from `$IDEV_HOME`; standalone xcrun; `build.py` on private Python. |
+| `payloads/games/` | Godot export reads the idev-installed editor/template (no in-script download); the Unity driver takes the external `UNITY_EDITOR`, keeps `fix-project.py` and the `libtool` stand-in, and never installs Unity. |
 | `internal/tools/installers/cocoapods/` | Portable Ruby + `gems.lock`; no system Ruby, `gem`, Bundler or `python3`; `linux.rb`, `node-linux.js`, shims; one Node preload; RN wrapper and private-Python Expo patch. |
 | `internal/manager/auth/` | `xtool auth status` only; never login/logout; fail closed when the state target is absent. |
 | `internal/platform/config/state_env.go` | Auth and pairing paths are exposed through the symlink/bind mount; do not change `HOME` for xtool. |
@@ -273,6 +282,8 @@ port.
 | React Native | `idev rn ...` | exists |
 | KMP | `idev kmp ...` | exists |
 | Rust | `idev rust setup|build ...` | exists |
+| Godot | `idev godot setup|export|build|doctor ...` | exists |
+| Unity | `idev unity export|build|doctor ...` | exists |
 | host-manifests | `idev host-manifests ...` | exists |
 | simview | `idev simview ...` | exists |
 | machoload | `idev machoload ...` | exists |

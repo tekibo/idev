@@ -18,6 +18,10 @@ func dispatchExtra(args []string) int {
 		return Rust(args[1:])
 	case "kmp":
 		return KMP(args[1:])
+	case "godot":
+		return Godot(args[1:])
+	case "unity":
+		return Unity(args[1:])
 	case "host-manifests":
 		return HostManifests(args[1:])
 	case "simview":

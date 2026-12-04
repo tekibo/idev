@@ -36,7 +36,7 @@ runtime.
 | Native runtime | `private.runtime`, `private.git`, `private.openssl`, `private.libimobiledevice`, `private.usbmuxd`, `private.helpers` |
 | Device transport | `private.usbmuxd_socket`: host socket, private socket, or a WARN that no daemon is running |
 | Apple tooling | Darwin SDK, `actool`, OAM |
-| Arms | RN, xcode, xcode-tools, Flutter, KMP, dotnet, rust, shells |
+| Arms | RN, xcode, xcode-tools, Flutter, KMP, dotnet, rust, games, shells |
 | iPad viewer (optional) | userspace Tailscale, viewer script, device transport |
 | Project | project kind, bundle ID, and build files |
 
@@ -52,6 +52,16 @@ hint; the arm is optional and does not fail the whole doctor.
 `private.rust` reports the private rustc version and the installed
 `aarch64-apple-ios` / `aarch64-apple-ios-sim` targets. It is optional on hosts
 without a Rust project; `idev rust setup` installs the toolchain.
+
+`private.godot` reports the pinned Godot editor and iOS export template under
+`$IDEV_HOME/games`. A missing editor or template is a WARN on hosts without a
+Godot project; `idev godot setup` installs them. A recorded version that differs
+from the `sources.lock` pin is also a WARN.
+
+`private.unity` resolves the external editor from `UNITY_EDITOR` or
+`~/Unity/Hub/Editor/<version>/Editor/Unity` and reports the project version and
+iOS Build Support. A missing editor is a WARN with the external prerequisite;
+idev never installs or licenses Unity.
 
 `private.pod` runs the private wrapper and reports the installed Ruby and
 CocoaPods versions next to the pin.

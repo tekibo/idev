@@ -6,9 +6,9 @@ description: Build, run, sign, ship, and debug iOS apps on Linux with idev and x
 # idev
 
 idev is the native iOS build manager for Linux. It wraps xtool, the Darwin SDK,
-Swift, CocoaPods, pymobiledevice3, Flutter, KMP, Rust, and its own
+Swift, CocoaPods, pymobiledevice3, Flutter, KMP, Rust, Godot, Unity, and its own
 React Native/Expo engine. Projects stay ordinary SwiftUI, Expo, React Native,
-Flutter, KMP, or Rust apps.
+Flutter, KMP, Rust, Godot, or Unity apps.
 
 If `idev` is not installed:
 
@@ -62,6 +62,8 @@ idev doctor        # the full diagnostic report
 | Kotlin Multiplatform | `idev kmp` | [kmp](references/kmp.md) |
 | .NET for iOS | `idev dotnet build`, `idev dotnet doctor` | [dotnet](references/dotnet.md) |
 | Rust | `idev rust setup`, `idev rust build` | [rust](references/rust.md) |
+| Godot | `idev godot setup`, `idev godot build` | [games](references/games.md) |
+| Unity (external editor) | `idev unity doctor`, `idev unity build` | [games](references/games.md) |
 | Devices, install, launch, auth | `idev devices`, `idev auth status` | [devices](references/devices.md) |
 | TestFlight, App Store Connect | `idev ship`, `idev asc` | [ship](references/ship.md) |
 | iPad screen and control | `idev ipad-screen` | [ipad-screen](references/ipad-screen.md) |

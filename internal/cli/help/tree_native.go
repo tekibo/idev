@@ -8,6 +8,8 @@ func nativeCommands() []*Command {
 		flutterCommand(),
 		dotnetCommand(),
 		rustCommand(),
+		godotCommand(),
+		unityCommand(),
 		shipCommand(),
 		xcarchiveCommand(),
 		shipMacCommand(),

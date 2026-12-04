@@ -15,6 +15,8 @@ const (
 	Rust         Kind = "rust"
 	Xcode        Kind = "xcode"
 	SwiftPackage Kind = "swift-package"
+	Godot        Kind = "godot"
+	Unity        Kind = "unity"
 	Unknown      Kind = "unknown"
 )
 
@@ -90,6 +92,10 @@ func LabelFor(kind Kind) string {
 		return "Xcode"
 	case SwiftPackage:
 		return "Swift package"
+	case Godot:
+		return "Godot"
+	case Unity:
+		return "Unity"
 	default:
 		return "Unknown"
 	}

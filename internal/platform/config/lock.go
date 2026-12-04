@@ -68,6 +68,7 @@ type IdevLock struct {
 	Sweetpad        BinaryPin     `json:"sweetpad"`
 	Dotnet          DotnetPin     `json:"dotnet"`
 	Rust            RustPin       `json:"rust"`
+	Games           GamesPin      `json:"games"`
 }
 
 // Lock is the pinned upstream provenance and idev stack.

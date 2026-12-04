@@ -79,6 +79,7 @@ projects to it.
 | `KMP` | Kotlin Multiplatform framework and app build |
 | `dotnet` | .NET for iOS |
 | `rust` | Rust iOS apps |
+| `games` | Godot editor and iOS export template (on demand) plus the Unity export driver; the Unity editor stays external |
 | `shells` | Capacitor, Ionic, Cordova, NativeScript, Godot, Unity |
 
 The Rust arm installs the private rustup bootstrap pinned by URL and SHA-256 for
@@ -101,6 +102,8 @@ Darwin SDK's `ld64.lld`.
 | `xcode` | `.xcodeproj` or `.xcworkspace` | `idev xcodebuild build` |
 | `dotnet` | `.csproj` with a `net*-ios` target framework | `idev dotnet build` |
 | `rust` | `Cargo.toml` (or `src-tauri/Cargo.toml`) with a package name | `idev rust build <dir>` |
+| `godot` | `project.godot` | `idev godot build <dir>` |
+| `unity` | `ProjectSettings/ProjectVersion.txt` | `idev unity build <dir>` |
 
 An Xcode project builds with the generic xcode arm. Unknown projects fail with
 a one-line reason. `idev build --json` reports the kind, arm, and command
@@ -123,6 +126,27 @@ resolves its matching stable manifest from NuGet and verifies NuGet's SHA-512.
 `build.sh`, which uses NativeAOT through the private SDK. The hook and the
 `xcrun` clang mapping use the private Swift clang, never a system compiler.
 `idev dotnet doctor` reports the SDK, workload, hook and stand-in.
+
+## Game shells
+
+`idev setup --flow games` (or `idev setup --games`) installs the game-shell
+payload under `$IDEV_HOME/games/payload` and the Godot editor at
+`$IDEV_HOME/games/godot/<version>`. The Godot editor and the iOS export
+template are Godot's own Linux release files, pinned by URL and SHA-256 in
+`sources.lock`; `idev godot setup` installs or repairs them on demand. Only
+`templates/ios.zip` is extracted from the 1.2 GB template archive, and the
+download is removed after extraction. `idev godot export` runs the editor
+headless and writes the Xcode project; `idev godot build` then builds it as an
+unsigned arm64 device app with `idev xcodebuild` (the Godot 4.7.2 simulator
+slice is x86_64 only).
+
+Unity is external and is never downloaded, installed, or licensed by idev.
+`idev unity export` drives `UNITY_EDITOR`, or
+`~/Unity/Hub/Editor/<version>/Editor/Unity`, in batchmode with the payload's
+`IdevBuild.cs`; `fix-project.py` links the editor's Linux IL2CPP and adds the
+`libtool` stand-in plus `llvm-nm`. `idev unity doctor` reports the editor and
+its iOS Build Support; `idev unity setup` refuses and prints the external
+prerequisites.
 
 ## Shared components
 
@@ -177,6 +201,7 @@ a bind mount is the fallback for a tool with a hardcoded path. See
 - xcode-tools: `$IDEV_HOME/xcode-tools`
 - Flutter, KMP, dotnet, shells: `$IDEV_HOME/<arm>`
 - Rust: `$IDEV_HOME/rust` (`rustup/`, `cargo/`), with `rustup`, `cargo` and `rustc` wrappers in `$IDEV_HOME/bin`
+- Game shells: `$IDEV_HOME/games` (`payload/godot`, `payload/unity`, `godot/<version>/`); the Unity editor stays outside the root
 - pymobiledevice3: `$IDEV_HOME/pymobile3-venv`
 - CocoaPods: `$IDEV_HOME/cocoapods` (`ruby/`, `gems/`, `hooks/`, `shims/`), with the wrapper at `$IDEV_HOME/bin/pod`
 

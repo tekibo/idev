@@ -65,7 +65,7 @@ func (s *Service) UpdateCheck() ([]Update, error) {
 		add(name, component.Version)
 		return nil
 	}
-	for _, name := range []string{"react-native", "apple-tools", "flutter", "kmp", "rust", "dotnet", "swift-build"} {
+	for _, name := range []string{"react-native", "apple-tools", "flutter", "kmp", "rust", "dotnet", "games", "swift-build"} {
 		if err := addManifest(name); err != nil {
 			return nil, err
 		}
@@ -95,6 +95,7 @@ func (s *Service) UpdateCheck() ([]Update, error) {
 	add("cocoapods", s.Config.Lock.Idev.Cocoapods)
 	add("rust-toolchain", s.Config.RustVersion())
 	add("dotnet-toolchain", s.Config.DotnetVersion())
+	add("godot-toolchain", s.Config.GodotVersion())
 	for _, warning := range config.SourceWarnings(s.Config.Sources) {
 		for i := range updates {
 			if updates[i].Component == "swift" && strings.HasPrefix(warning.Field, "swift.") {
