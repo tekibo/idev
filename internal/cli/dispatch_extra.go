@@ -12,6 +12,8 @@ func dispatchExtra(args []string) int {
 	switch args[0] {
 	case "flutter":
 		return Flutter(args[1:])
+	case "dotnet":
+		return Dotnet(args[1:])
 	case "rust":
 		return Rust(args[1:])
 	case "kmp":

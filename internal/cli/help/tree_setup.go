@@ -40,6 +40,7 @@ func setupCommand() *Command {
 			opt("--ipsw", "Install ipsw."),
 			opt("--swift-build", "Install Swift Build."),
 			opt("--xcode", "Install the generic Xcode arm and its own SDK view."),
+			opt("--dotnet", "Install the private .NET SDK and iOS workload."),
 			opt("--rust", "Install the private rustup toolchain and iOS targets."),
 			opt("--dry-run", "Print the plan without installing."),
 			opt("--json", "Emit the base plan as JSON. Requires --base --dry-run."),

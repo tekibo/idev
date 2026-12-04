@@ -8,9 +8,10 @@ import (
 	"github.com/tekibo/idev/internal/manager"
 )
 
-// XcodeBuild runs the generic Xcode arm's xcodebuild.
+// XcodeBuild runs the generic xcode-arm xcodebuild. It refuses RN and Expo
+// projects and points them at their own arm.
 func XcodeBuild(args []string) int {
-	if upstreamHelp(args) {
+	if wantsHelp(args) {
 		return helptree.Show([]string{"xcodebuild"}, JSON)
 	}
 	app := manager.New()
@@ -24,7 +25,7 @@ func XcodeBuild(args []string) int {
 
 // Xcbuild runs the xcode arm's xcbuild.py.
 func Xcbuild(args []string) int {
-	if upstreamHelp(args) {
+	if wantsHelp(args) {
 		return helptree.Show([]string{"xcbuild"}, JSON)
 	}
 	app := manager.New()

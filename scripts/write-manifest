@@ -69,6 +69,12 @@ cat > "$OUT/manifest.json" <<EOF
       "sha256": "$(sha "xcode-$VERSION.tar.gz")",
       "pin_source": "idev"
     },
+    "dotnet": {
+      "version": "$APPLE_DEV",
+      "url": "dotnet-$VERSION.tar.gz",
+      "sha256": "$(sha "dotnet-$VERSION.tar.gz")",
+      "pin_source": "apple-dev"
+    },
     "rust": {
       "version": "$VERSION",
       "url": "rust-$VERSION.tar.gz",

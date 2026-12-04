@@ -34,6 +34,9 @@ func detectFront(dir string) (Info, bool) {
 	if hasKMPProject(dir) {
 		return inspectKMP(dir), true
 	}
+	if path, ok := hasDotnetProject(dir); ok {
+		return inspectDotnet(dir, path), true
+	}
 	return Info{}, false
 }
 

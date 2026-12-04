@@ -63,6 +63,13 @@ The engine entry point is a small Swift driver that:
 2. sends the generated PIF;
 3. runs the build request.
 
+The delivery mode is selected by `IDEV_RN_PLATFORM`. Device builds leave it
+unset and keep `iphoneos`; `idev rn build-ios --simulator` sets
+`iphonesimulator`, which changes the run destination, PIF platform settings and
+the `Build/Products/<configuration>-iphonesimulator` output. The PIF builder,
+xcodebuild shim and xcframework staging all read that one value; the device
+default is byte-identical to the pre-delivery output.
+
 `swbuild` stays useful for diagnostics (`showPlatforms`, `showSDKs`).
 
 ## Legacy proof and native proof

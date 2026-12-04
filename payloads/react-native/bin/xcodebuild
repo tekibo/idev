@@ -19,6 +19,12 @@ usage_error() {
     exit 1
 }
 
+platform="${IDEV_RN_PLATFORM:-iphoneos}"
+case "$platform" in
+    iphoneos|iphonesimulator) ;;
+    *) usage_error "unsupported RN platform: $platform" ;;
+esac
+
 if [ $# -eq 0 ]; then
     echo "xcodebuild: error: no action given" >&2
     exit 1
@@ -31,7 +37,11 @@ case "$1" in
         exit 0
         ;;
     -showsdks)
-        echo "iOS 27.0 -sdk iphoneos27.0"
+        if [ "$platform" = "iphonesimulator" ]; then
+            echo "iOS 27.0 -sdk iphonesimulator27.0"
+        else
+            echo "iOS 27.0 -sdk iphoneos27.0"
+        fi
         exit 0
         ;;
 esac
@@ -41,7 +51,11 @@ esac
 # report as well.
 case " $* " in
     *" -showdestinations "*)
-        echo "{ platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device }"
+        if [ "$platform" = "iphonesimulator" ]; then
+            echo "{ platform:iOS Simulator, id:dvtdevice-DVTiOSDeviceSimulatorPlaceholder-iphonesimulator:placeholder, name:Any iOS Simulator Device }"
+        else
+            echo "{ platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device }"
+        fi
         exit 0
         ;;
 esac
@@ -62,7 +76,7 @@ if [ "$1" = "-dumpPIF" ]; then
     [ $# -ge 4 ] || usage_error "-dumpPIF needs an output path and -project/-workspace"
     out="$2"
     shift 2
-    exec python3 "$DUMP_PIF" "$out" "$@"
+    exec python3 "$DUMP_PIF" "$out" "$@" --platform "$platform"
 fi
 
 container=""
@@ -142,7 +156,7 @@ if [ -f "$ios_dir/Podfile" ]; then
 fi
 
 pif="$derived/project.pif"
-python3 "$DUMP_PIF" "$pif" "$container_kind" "$container" --configuration "$configuration" >/dev/null
+python3 "$DUMP_PIF" "$pif" "$container_kind" "$container" --configuration "$configuration" --platform "$platform" >/dev/null
 
 # Swift Build needs the run destination; Xcode normally supplies it. The Apple
 # platform and toolchain live in the installed Darwin SDK bundle.
@@ -155,9 +169,9 @@ cat > "$params" <<EOF
   "action": "build",
   "configurationName": "$configuration",
   "activeRunDestination": {
-    "platform": "iphoneos",
-    "sdk": "iphoneos",
-    "sdkVariant": "iphoneos",
+    "platform": "$platform",
+    "sdk": "$platform",
+    "sdkVariant": "$platform",
     "targetArchitecture": "arm64",
     "supportedArchitectures": ["arm64"],
     "disableOnlyActiveArch": true
@@ -194,11 +208,11 @@ status=${PIPESTATUS[0]}
 
 # The Expo CLI locates the product from these two lines in xcodebuild's output.
 if [ "$status" -eq 0 ]; then
-    app="$(find "$derived/Build/Products/$configuration-iphoneos" -maxdepth 1 -name '*.app' 2>/dev/null | head -1)"
+    app="$(find "$derived/Build/Products/$configuration-$platform" -maxdepth 1 -name '*.app' 2>/dev/null | head -1)"
     if [ -n "$app" ]; then
         echo "export CONFIGURATION_BUILD_DIR=$(dirname "$app")"
         echo "export UNLOCALIZED_RESOURCES_FOLDER_PATH=$(basename "$app")"
-        echo "export PLATFORM_NAME=iphoneos"
+        echo "export PLATFORM_NAME=$platform"
     fi
 fi
 exit "$status"

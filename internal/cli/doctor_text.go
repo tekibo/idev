@@ -76,6 +76,7 @@ func doctorLabel(id string) string {
 		"private.usbmuxd_socket":   "usbmuxd socket",
 		"private.helpers":          "Helper binaries",
 		"private.node":             "Node",
+		"private.dotnet":           ".NET for iOS",
 		"private.xtool":            "xtool",
 		"private.python":           "Python",
 		"private.pymobiledevice3":  "pymobiledevice3",

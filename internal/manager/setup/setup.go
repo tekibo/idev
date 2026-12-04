@@ -67,6 +67,8 @@ func (s *Service) SetupPayloads(ctx context.Context, names []string, stdout io.W
 			result.ReactNative = target
 		case "apple-tools":
 			result.AppleTools = target
+		case "dotnet":
+			target = s.Config.DotnetPayload()
 		}
 		if installed[name] == component.Version {
 			if info, statErr := os.Stat(target); statErr == nil && info.IsDir() {

@@ -25,11 +25,8 @@ func validateLock(lock Lock) error {
 	if lock.Idev.SwiftBuild.SHA == "" {
 		return errors.New("lock: Swift Build pin is empty")
 	}
-	node := lock.Idev.Node
-	if node.Version == "" || node.Shasums.URL == "" || node.Shasums.SHA256 == "" ||
-		node.AMD64.URL == "" || node.AMD64.SHA256 == "" ||
-		node.ARM64.URL == "" || node.ARM64.SHA256 == "" {
-		return errors.New("lock: Node pin is empty")
+	if err := validateIdevPins(lock.Idev); err != nil {
+		return err
 	}
 	sweetpad := lock.Idev.Sweetpad
 	if sweetpad.Version == "" || sweetpad.AMD64.URL == "" || sweetpad.AMD64.SHA256 == "" ||

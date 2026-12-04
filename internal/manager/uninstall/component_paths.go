@@ -93,6 +93,11 @@ func homePaths(name string) func(config.Config) []string {
 	}
 }
 
+// dotnetPaths returns the .NET arm root and its manager link.
+func dotnetPaths(cfg config.Config) []string {
+	return []string{cfg.DotnetRoot(), cfg.DotnetLink()}
+}
+
 // statePaths returns the state entries except the preserved auth state.
 func statePaths(cfg config.Config) []string {
 	entries, err := os.ReadDir(cfg.Path("state"))

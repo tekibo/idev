@@ -62,6 +62,8 @@ func Build(args []string) int {
 		return Flutter(armArgs)
 	case "kmp":
 		return KMP(armArgs)
+	case "dotnet":
+		return Dotnet(armArgs)
 	case "rust":
 		return Rust(armArgs)
 	case "xcodebuild":

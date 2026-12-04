@@ -20,8 +20,19 @@ and the root `Info.plist`. `--upload` uploads after signing; the App Store
 record must exist for the bundle ID before the first upload. `--device` and
 `--simulator` cannot be combined with `--upload` or `--xcarchive`.
 
-`idev ship` is the xtool SwiftUI path. React Native and Expo projects are
-refused; ship them with `idev rn` or `idev expo`.
+`idev ship` is the xtool SwiftUI path. React Native projects route through the
+RN arm for `--xcarchive` and `--simulator`; Expo projects are refused and use
+`idev expo`.
+
+```bash
+idev rn build-ios --xcarchive [PATH]
+idev rn build-ios --simulator
+idev ship --xcarchive [PATH]        # RN project: same path
+```
+
+`--xcarchive` packages the RN build's `.app` and `*.dSYM` through the private
+Python. `--simulator` drives the RN engine's `iphonesimulator` destination; on
+plain Linux a real simulator build is build-only and no launch is claimed.
 
 ## Xcode archive
 

@@ -19,6 +19,18 @@ import subprocess
 import sys
 
 SLICES = ("ios-arm64", "iphoneos-arm64", "ios-arm64_x86_64-simulator")
+SIMULATOR_SLICES = ("ios-arm64_x86_64-simulator", "ios-arm64-simulator", "ios-x86_64-simulator")
+
+
+def platform_from(parameters: dict) -> str:
+    """Return the delivery platform Swift Build was asked to build."""
+    destination = parameters.get("activeRunDestination") or {}
+    platform = destination.get("platform") or "iphoneos"
+    return platform if platform in ("iphoneos", "iphonesimulator") else "iphoneos"
+
+
+def slices_for(platform: str) -> tuple[str, ...]:
+    return SIMULATOR_SLICES if platform == "iphonesimulator" else SLICES
 
 
 def expand(value: str, env: dict[str, str]) -> str:
@@ -73,7 +85,7 @@ def has_swift_module(framework: str, product: str, package: str) -> bool:
 
 
 def ensure_prebuilt(framework: str, pods_root: str, developer_dir: str,
-                    scratch_root: str = "") -> None:
+                    scratch_root: str = "", platform: str = "iphoneos") -> None:
     """Build an SPM-backed xcframework when no complete build is present.
 
     Some pods (expo-modules-jsi) ship `apple/Package.swift` plus an
@@ -84,7 +96,10 @@ def ensure_prebuilt(framework: str, pods_root: str, developer_dir: str,
     but the Swift module is missing.
     """
     product = os.path.basename(framework)[: -len(".xcframework")]
-    slice_dir = os.path.join(framework, "ios-arm64")
+    simulator = platform == "iphonesimulator"
+    slice_dir = os.path.join(
+        framework, "ios-arm64_x86_64-simulator" if simulator else "ios-arm64"
+    )
     built = os.path.join(slice_dir, f"{product}.framework")
     binary = os.path.join(built, product)
     tool = os.environ.get("IDEV_BUILD_PREBUILD_FRAMEWORK") or os.path.join(
@@ -112,6 +127,8 @@ def ensure_prebuilt(framework: str, pods_root: str, developer_dir: str,
         "--pods-root", pods_root, "--output", built,
         "--developer-dir", developer_dir,
     ]
+    if simulator:
+        command += ["--triple", "arm64-apple-ios-simulator"]
     if scratch_root:
         command += ["--scratch", os.path.join(scratch_root, product)]
     subprocess.run(command, check=False)
@@ -187,6 +204,7 @@ def stage_umbrella_imports(
     products: str,
     swift_headers: dict[str, str],
     dependencies: dict[str, list[str]],
+    platform: str = "iphoneos",
 ) -> int:
     """Stage Swift dependency imports in consumer umbrella headers.
 
@@ -198,7 +216,7 @@ def stage_umbrella_imports(
     support = os.path.join(ios_dir, "Pods", "Target Support Files")
     if not os.path.isdir(support):
         return 0
-    destination_root = os.path.join(products, f"{configuration}-iphoneos")
+    destination_root = os.path.join(products, f"{configuration}-{platform}")
     updated = 0
 
     for target, target_dependencies in dependencies.items():
@@ -253,6 +271,7 @@ def stage_modulemaps(
     products: str,
     swift_headers: dict[str, str] | None = None,
     dependencies: dict[str, list[str]] | None = None,
+    platform: str = "iphoneos",
 ) -> int:
     """Copy each pod's module map and umbrella header into the products dir.
 
@@ -287,7 +306,7 @@ def stage_modulemaps(
                 if module:
                     module_to_pod[module] = pod
 
-    destination_root = os.path.join(products, f"{configuration}-iphoneos")
+    destination_root = os.path.join(products, f"{configuration}-{platform}")
     copied = 0
 
     def write_if_changed(path: str, content: str) -> None:
@@ -469,18 +488,19 @@ def _ensure_swift_headers(modulemap: str) -> None:
             continue
 
 
-def stage(ios_dir: str, configuration: str, products: str, developer_dir: str = "") -> int:
+def stage(ios_dir: str, configuration: str, products: str, developer_dir: str = "",
+          platform: str = "iphoneos") -> int:
     pods = os.path.join(ios_dir, "Pods")
     support = os.path.join(pods, "Target Support Files")
     if not os.path.isdir(support):
         return 0
-    xcframeworks_dir = os.path.join(products, f"{configuration}-iphoneos", "XCFrameworkIntermediates")
+    xcframeworks_dir = os.path.join(products, f"{configuration}-{platform}", "XCFrameworkIntermediates")
     env = {
         "PODS_ROOT": pods,
         "PODS_XCFRAMEWORKS_BUILD_DIR": xcframeworks_dir,
         "BUILD_DIR": products,
         "CONFIGURATION": configuration,
-        "PLATFORM_NAME": "iphoneos",
+        "PLATFORM_NAME": platform,
     }
 
     staged = 0
@@ -496,7 +516,7 @@ def stage(ios_dir: str, configuration: str, products: str, developer_dir: str = 
             continue
         for framework in frameworks:
             ensure_prebuilt(framework, pods, developer_dir,
-                            os.path.join(ios_dir, "build", "prebuilt"))
+                            os.path.join(ios_dir, "build", "prebuilt"), platform)
         destination = destinations[0] if destinations else os.path.join(
             xcframeworks_dir, pod, f"{pod}.framework"
         )
@@ -513,7 +533,7 @@ def stage(ios_dir: str, configuration: str, products: str, developer_dir: str = 
             os.remove(destination)
         source = None
         for framework in frameworks:
-            for slice_name in SLICES:
+            for slice_name in slices_for(platform):
                 candidate = os.path.join(framework, slice_name)
                 if os.path.isdir(candidate):
                     source = candidate
@@ -521,7 +541,7 @@ def stage(ios_dir: str, configuration: str, products: str, developer_dir: str = 
             if source:
                 break
         if not source:
-            print(f"warning: no device slice for {pod}", file=sys.stderr)
+            print(f"warning: no {platform} slice for {pod}", file=sys.stderr)
             continue
         # The output list names the framework itself; copy the slice's
         # framework to exactly that path.
@@ -592,6 +612,7 @@ def main() -> int:
         print("warning: could not determine the project directory", file=sys.stderr)
         return 0
     configuration = parameters.get("configurationName") or "Release"
+    platform = platform_from(parameters)
     swift_headers: dict[str, str] = {}
     target_dependencies: dict[str, list[str]] = {}
     if args.pif and os.path.isfile(args.pif):
@@ -632,10 +653,10 @@ def main() -> int:
             target_dependencies[name] = dependencies
 
     stage(os.path.abspath(ios_dir), configuration, products,
-          os.environ.get("DEVELOPER_DIR", ""))
+          os.environ.get("DEVELOPER_DIR", ""), platform)
     stage_modulemaps(
         os.path.abspath(ios_dir), configuration, products,
-        swift_headers, target_dependencies,
+        swift_headers, target_dependencies, platform,
     )
     return 0
 

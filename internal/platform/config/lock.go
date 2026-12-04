@@ -66,6 +66,7 @@ type IdevLock struct {
 	SwiftBuild      SwiftBuildPin `json:"swift_build"`
 	Node            NodePin       `json:"node"`
 	Sweetpad        BinaryPin     `json:"sweetpad"`
+	Dotnet          DotnetPin     `json:"dotnet"`
 	Rust            RustPin       `json:"rust"`
 }
 
