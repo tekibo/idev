@@ -28,6 +28,10 @@ func Build(args []string) int {
 	}
 	app := manager.New()
 	route := app.BuildRouteFor(opts.project)
+	if route.Routed && len(opts.args) > 0 {
+		route.Args = append(route.Args, opts.args...)
+		route.Command = append(route.Command, opts.args...)
+	}
 	if opts.json {
 		return printBuildJSON(route)
 	}
@@ -47,7 +51,6 @@ func Build(args []string) int {
 		return 2
 	}
 	armArgs := append([]string{}, route.Args...)
-	armArgs = append(armArgs, opts.args...)
 	switch route.Arm {
 	case "xtool":
 		return Swift(armArgs)
