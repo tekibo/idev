@@ -36,9 +36,9 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 		}
 		_ = os.Remove(spec.Link)
 	}
-	python, ok := cfg.FindBinary("python3")
-	if !ok {
-		return Result{}, ErrPythonMissing
+	python := cfg.PythonBin()
+	if !config.IsExec(python) {
+		return Result{}, fmt.Errorf("%w: %s; run idev setup --python", ErrPythonMissing, python)
 	}
 	if err := os.MkdirAll(cfg.Path("bin"), 0755); err != nil {
 		return Result{}, err
@@ -46,7 +46,10 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 	if err := os.MkdirAll(spec.Cache, 0755); err != nil {
 		return Result{}, err
 	}
-	env := config.EnvWith(map[string]string{"PIP_CACHE_DIR": spec.Cache})
+	env := config.EnvWith(map[string]string{
+		"PIP_CACHE_DIR":    spec.Cache,
+		"PYTHONNOUSERSITE": "1",
+	})
 	if err := runner.Run(execx.Command{
 		Name:   python,
 		Args:   []string{"-m", "venv", spec.Root},
@@ -56,13 +59,13 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 	}); err != nil {
 		return Result{}, err
 	}
-	pip := filepath.Join(spec.Root, "bin", "pip")
-	if !config.IsExec(pip) {
-		return Result{}, ErrPipMissing
+	venvPython := filepath.Join(spec.Root, "bin", "python")
+	if !config.IsExec(venvPython) {
+		return Result{}, fmt.Errorf("%w: %s", ErrVenvMissing, venvPython)
 	}
 	if err := runner.Run(execx.Command{
-		Name:   pip,
-		Args:   []string{"install", "pymobiledevice3==" + spec.Version},
+		Name:   venvPython,
+		Args:   []string{"-m", "pip", "install", "pymobiledevice3==" + spec.Version},
 		Env:    env,
 		Stdout: stdout,
 		Stderr: stderr,

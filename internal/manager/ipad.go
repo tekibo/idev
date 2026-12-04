@@ -2,7 +2,6 @@ package manager
 
 import (
 	"fmt"
-	"path/filepath"
 
 	"github.com/tekibo/idev/internal/platform/config"
 )
@@ -19,9 +18,10 @@ func (a *App) IpadScreenCommand(args []string) (UpstreamCommand, error) {
 		"IPAD_SCREEN_STATE":  a.Config.Path("state", "ipad-screen"),
 		"IPAD_SCREEN_BIN":    a.Config.Path("bin", "ipad-screen"),
 	}
-	python := filepath.Join(a.Config.PymobileRoot(), "bin", "python")
-	if config.IsExec(python) {
-		overrides["IPAD_SCREEN_PYTHON"] = python
+	python := a.Config.PymobilePython()
+	if !config.IsExec(python) {
+		return UpstreamCommand{}, fmt.Errorf("private Python missing at %s; run idev setup --pymobile", python)
 	}
+	overrides["IPAD_SCREEN_PYTHON"] = python
 	return UpstreamCommand{Name: path, Args: args, Env: a.Config.SwiftEnvWith(overrides)}, nil
 }

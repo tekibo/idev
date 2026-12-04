@@ -70,6 +70,7 @@ func doctorLabel(id string) string {
 		"private.swift":           "Swift",
 		"private.node":            "Node",
 		"private.xtool":           "xtool",
+		"private.python":          "Python",
 		"private.pymobiledevice3": "pymobiledevice3",
 		"private.pod":             "CocoaPods",
 		"private.rcodesign":       "rcodesign",

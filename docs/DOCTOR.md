@@ -21,7 +21,9 @@ The top-level fields are:
 
 Each check includes `id`, `class`, `status`, `fixable_by`, `detail`, `hint`,
 `critical`, and `version` when the tool reports one. The legacy `manager` and
-`system_plan` fields are gone: there is no package plan to report.
+`system_plan` fields are gone: there is no package plan to report. The Node,
+Python and pymobiledevice3 checks print the version reported by the private
+runtime.
 
 ## What it checks
 

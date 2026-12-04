@@ -98,7 +98,7 @@ func validate(cfg config.Config, spec Spec) error {
 	if !config.IsExec(filepath.Join(cfg.SwiftBin(), "swift")) {
 		return ErrSwiftMissing
 	}
-	if _, ok := cfg.FindBinary("python3"); !ok {
+	if !config.IsExec(cfg.PythonBin()) {
 		return ErrPythonMissing
 	}
 	return nil

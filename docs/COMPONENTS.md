@@ -62,7 +62,7 @@ reason. `idev build --json` reports the kind, arm, and command without building.
 |---|---|
 | `apple-tools` | SwiftUI, shipping, device-run, Darwin tools, SDK-free, simview, machoload, iPad viewer, `build-project` |
 | `xtool` | Signing, provisioning, and device install |
-| `pymobiledevice3` | Device transport and the iPad viewer |
+| `pymobiledevice3` | Device transport and the iPad viewer, in a venv made by the private Python |
 | `rcodesign` | Code signing helper |
 | `ipsw` | IPSW downloads and inspection |
 | `CocoaPods` | Portable Ruby, pinned gems, `linux.rb`, shims and the `pod` wrapper |
@@ -76,6 +76,7 @@ them; a bind mount is the fallback for a tool with a hardcoded path.
 
 - Swift: `$IDEV_HOME/toolchains/swift-6.4.2`
 - Node: `$IDEV_HOME/node`; `node`, `npm` and `npx` live in `$IDEV_HOME/node/bin`
+- Python: `$IDEV_HOME/python` (pinned python-build-standalone)
 - xtool: `$IDEV_HOME/lib/xtool/<sha>`
 - apple-tools: `$IDEV_HOME/apple-tools`
 - RN arm: `$IDEV_HOME/react-native`
@@ -84,6 +85,11 @@ them; a bind mount is the fallback for a tool with a hardcoded path.
 - Flutter, KMP, dotnet, rust, shells: `$IDEV_HOME/<arm>`
 - pymobiledevice3: `$IDEV_HOME/pymobile3-venv`
 - CocoaPods: `$IDEV_HOME/cocoapods`
+
+The pymobiledevice3 venv is authoritative under the private root. An existing
+`$HOME/pymobile3-venv` symlink that resolves into `$IDEV_HOME/pymobile3-venv`
+is honoured read-only for older scripts; setup, update and uninstall never
+create, rewrite or remove it.
 - Agent skill: `$IDEV_HOME/skills/idev`
 - Xcode.xip: `$IDEV_HOME/xcode`
 

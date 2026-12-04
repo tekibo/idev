@@ -22,6 +22,11 @@ func xtoolPaths(cfg config.Config) []string {
 	return append(paths, cfg.Path("bin", "xtool"))
 }
 
+// pythonPaths returns the portable Python root and its manager links.
+func pythonPaths(cfg config.Config) []string {
+	return []string{cfg.PythonRoot(), cfg.PythonLink(), cfg.PythonAlias()}
+}
+
 // pymobilePaths returns the private venv and its manager link.
 func pymobilePaths(cfg config.Config) []string {
 	return []string{cfg.PymobileRoot(), cfg.Path("bin", "pymobiledevice3")}

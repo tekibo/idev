@@ -14,7 +14,7 @@ func setupCommand(args []string) int {
 	}
 	force, installSelf := false, false
 	swiftOnly, xtoolOnly := false, false
-	appleToolsOnly, pymobileOnly := false, false
+	appleToolsOnly, pythonOnly, pymobileOnly := false, false, false
 	cocoapodsOnly, payloadsOnly := false, false
 	baseOnly, asJSON := false, false
 	var b8 []string
@@ -31,6 +31,8 @@ func setupCommand(args []string) int {
 			xtoolOnly = true
 		case "--apple-tools":
 			appleToolsOnly = true
+		case "--python":
+			pythonOnly = true
 		case "--pymobile":
 			pymobileOnly = true
 		case "--cocoapods":
@@ -46,7 +48,7 @@ func setupCommand(args []string) int {
 		case "--json":
 			asJSON = true
 		case "-h", "--help":
-			fmt.Println("Usage: idev setup [--flow <name>] [--no-expo] [--force] [--install-self] [--base] [--swift] [--node] [--xtool] [--apple-tools] [--pymobile] [--cocoapods] [--payloads] [--rcodesign] [--ipsw] [--swift-build] [--dry-run]")
+			fmt.Println("Usage: idev setup [--flow <name>] [--no-expo] [--force] [--install-self] [--base] [--swift] [--node] [--xtool] [--apple-tools] [--python] [--pymobile] [--cocoapods] [--payloads] [--rcodesign] [--ipsw] [--swift-build] [--dry-run]")
 			return 0
 		default:
 			fmt.Fprintf(os.Stderr, "idev setup: unknown option %q\n", arg)
@@ -63,30 +65,33 @@ func setupCommand(args []string) int {
 	if !setupMigrate(dryRun) {
 		return 1
 	}
-	if expoSet && (installSelf || swiftOnly || xtoolOnly || appleToolsOnly || pymobileOnly || cocoapodsOnly || payloadsOnly || len(b8) > 0) {
+	if expoSet && (installSelf || swiftOnly || xtoolOnly || appleToolsOnly || pythonOnly || pymobileOnly || cocoapodsOnly || payloadsOnly || len(b8) > 0) {
 		fmt.Fprintln(os.Stderr, "idev setup: --no-expo applies to the setup flow")
 		return 2
 	}
 	if baseOnly {
-		if installSelf || swiftOnly || xtoolOnly || appleToolsOnly || pymobileOnly || cocoapodsOnly || payloadsOnly || len(b8) > 0 || len(selection.Flows) > 0 || expoSet {
+		if installSelf || swiftOnly || xtoolOnly || appleToolsOnly || pythonOnly || pymobileOnly || cocoapodsOnly || payloadsOnly || len(b8) > 0 || len(selection.Flows) > 0 || expoSet {
 			fmt.Fprintln(os.Stderr, "idev setup: --base runs alone")
 			return 2
 		}
 		return setupBase(force, dryRun, asJSON)
 	}
 	if len(selection.Flows) > 0 {
-		if installSelf || swiftOnly || xtoolOnly || appleToolsOnly || pymobileOnly || cocoapodsOnly || payloadsOnly || len(b8) > 0 {
+		if installSelf || swiftOnly || xtoolOnly || appleToolsOnly || pythonOnly || pymobileOnly || cocoapodsOnly || payloadsOnly || len(b8) > 0 {
 			fmt.Fprintln(os.Stderr, "idev setup: --flow runs as its own setup step")
 			return 2
 		}
 		return setupFlow(selection, force, dryRun)
 	}
 	if appleToolsOnly {
-		if swiftOnly || xtoolOnly {
+		if swiftOnly || xtoolOnly || pythonOnly {
 			fmt.Fprintln(os.Stderr, "idev setup: --apple-tools runs after --swift and the xtool SDK install")
 			return 2
 		}
 		return setupAppleTools(force, dryRun)
+	}
+	if code, handled := setupPythonStep(pythonOnly, pymobileOnly, cocoapodsOnly, payloadsOnly, b8, force, dryRun); handled {
+		return code
 	}
 	if pymobileOnly || cocoapodsOnly {
 		if swiftOnly || xtoolOnly || appleToolsOnly {
@@ -101,12 +106,8 @@ func setupCommand(args []string) int {
 		}
 		return setupCocoaPods(force, dryRun)
 	}
-	if len(b8) > 0 {
-		if swiftOnly || xtoolOnly || appleToolsOnly || pymobileOnly || cocoapodsOnly {
-			fmt.Fprintln(os.Stderr, "idev setup: --rcodesign/--ipsw/--swift-build/--node run as their own setup step")
-			return 2
-		}
-		return setupB8(b8, force, dryRun)
+	if code, handled := setupB8Step(b8, swiftOnly, xtoolOnly, appleToolsOnly, pymobileOnly, cocoapodsOnly, force, dryRun); handled {
+		return code
 	}
 	if payloadsOnly {
 		if dryRun {

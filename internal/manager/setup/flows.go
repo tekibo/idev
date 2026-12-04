@@ -16,7 +16,7 @@ type Plan struct {
 }
 
 var baseComponents = []string{
-	"swift", "node", "xtool", "pymobiledevice3", "rcodesign", "ipsw",
+	"swift", "node", "xtool", "python", "pymobiledevice3", "rcodesign", "ipsw",
 }
 var basePayloads = []string{"apple-tools"}
 

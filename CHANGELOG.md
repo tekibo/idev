@@ -17,6 +17,10 @@
   `SHASUMS256.txt`. `idev expo`, `idev rn`, Metro and npm scripts use
   `$IDEV_HOME/node/bin/node`; `idev setup --node` and `idev doctor` expose the
   component and its version.
+- Private Python: portable CPython 3.12.16 from python-build-standalone installs
+  at `$IDEV_HOME/python` and creates the pymobiledevice3 11.58.0 venv. Device
+  tools and shared helpers use that venv; `idev setup --python` and
+  `idev doctor` expose the component and both versions.
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
   arm adds sweetpad Swift Build, `xcodebuild`, `xcarchive`, `xcframework`,
   Carthage, XcodeGen and Tuist; .NET, Rust and the shells get their own arms.

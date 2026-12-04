@@ -30,13 +30,15 @@ is saved under `$IDEV_HOME/state`.
 |---|---|
 | `swift` | Swift toolchain and SourceKit-LSP |
 | `xtool` | xtool signer |
+| `python` | Portable Python runtime |
 | `pymobiledevice3` | pymobiledevice3 and its private venv |
 | `cocoapods` | Portable Ruby and CocoaPods gem tree |
 | `rcodesign` | rcodesign |
 | `ipsw` | ipsw |
 
-Keeping xtool keeps Swift. A partial uninstall leaves the kept tools in place;
-idev will no longer update them.
+Keeping xtool keeps Swift; keeping pymobiledevice3 keeps its private Python.
+A partial uninstall leaves the kept tools in place; idev will no longer update
+them.
 
 ## Removed
 
@@ -58,6 +60,8 @@ idev will no longer update them.
   the `~/.config/xtool` and `~/.pymobiledevice3` shims, unless `--purge-auth`
   is used
 - `$IDEV_HOME/xcode` and `Xcode.xip`
+- an existing `$HOME/pymobile3-venv` compatibility symlink; idev never creates
+  or removes it
 - `~/.local/share/xtool` (an older xtool sign-in; not read by current xtool)
 - `~/.appstoreconnect`
 - the `<!-- idev:begin -->` section in agent instructions; run

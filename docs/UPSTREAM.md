@@ -69,6 +69,7 @@ from `x86sim/x86sim` `tools/dev/pins.toml`; the exact values live in
 | ipsw | `3.1.743` |
 | SDK stamp base | `epoch=4,darwinTools=1.1.0,oam=1.4.1` |
 | SDK stamp multi-platform | `epoch=6,darwinTools=1.2.0-x86sim.1,oam=1.4.1` |
+| portable Python | `3.12.16` from python-build-standalone `20261201` |
 | pymobiledevice3 | `11.58.0` (idev pin; upstream installs latest) |
 | Node | `26.14.0` official linux-x64/arm64 tarball + `SHASUMS256.txt` |
 | portable Ruby | `3.4.6` (Homebrew portable Ruby) |

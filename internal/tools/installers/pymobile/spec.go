@@ -1,9 +1,7 @@
 // Package pymobile installs the private pymobiledevice3 venv.
 package pymobile
 
-import (
-	"github.com/tekibo/idev/internal/platform/config"
-)
+import "github.com/tekibo/idev/internal/platform/config"
 
 // Spec is the private venv install plan.
 type Spec struct {

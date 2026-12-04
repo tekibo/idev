@@ -51,6 +51,7 @@ type AppleDevLock struct {
 
 // IdevLock is the maintainer pin for the React Native and Expo stack.
 type IdevLock struct {
+	Python          BinaryPin     `json:"python"`
 	Pymobiledevice3 string        `json:"pymobiledevice3"`
 	Cocoapods       string        `json:"cocoapods"`
 	Erb             string        `json:"erb"`
@@ -75,6 +76,11 @@ func LoadLock() (Lock, error) {
 	}
 	if lock.Idev.Pymobiledevice3 == "" || lock.Idev.Cocoapods == "" || lock.Idev.Erb == "" {
 		return Lock{}, errors.New("lock: idev component pin is empty")
+	}
+	if lock.Idev.Python.Version == "" || lock.Idev.Python.AMD64.URL == "" ||
+		lock.Idev.Python.AMD64.SHA256 == "" || lock.Idev.Python.ARM64.URL == "" ||
+		lock.Idev.Python.ARM64.SHA256 == "" {
+		return Lock{}, errors.New("lock: private Python pin is empty")
 	}
 	if lock.AppleDev.SDKStamp == "" || lock.AppleDev.Rcodesign.Version == "" || lock.AppleDev.Ipsw.Version == "" {
 		return Lock{}, errors.New("lock: apple-dev binary pin is empty")

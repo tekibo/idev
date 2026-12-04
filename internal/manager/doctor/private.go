@@ -37,7 +37,8 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 		privateTool("private.swift", cfg, "swift", "install the private Swift toolchain"),
 		nodeCheck(cfg, runner),
 		privateTool("private.xtool", cfg, "xtool", "install the private xtool"),
-		privateTool("private.pymobiledevice3", cfg, "pymobiledevice3", "install the private pymobiledevice3"),
+		privatePython(cfg, runner),
+		privatePymobile(cfg, runner),
 		privateTool("private.pod", cfg, "pod", "install the private CocoaPods"),
 		privateTool("private.rcodesign", cfg, "rcodesign", "install rcodesign"),
 		privateTool("private.ipsw", cfg, "ipsw", "install ipsw"),
@@ -71,8 +72,8 @@ func ipadScreenCheck(cfg config.Config) Check {
 		return check
 	}
 	missing := []string{}
-	if !config.IsExec(cfg.PymobileBin()) {
-		missing = append(missing, "the private pymobiledevice3 venv is missing")
+	if !config.IsExec(cfg.PymobileBin()) || !config.IsExec(cfg.PymobilePython()) {
+		missing = append(missing, "the private pymobiledevice3 venv is missing: "+cfg.PymobileRoot())
 		check.Hint = "run idev setup --pymobile"
 	}
 	check.Status = system.StatusOK

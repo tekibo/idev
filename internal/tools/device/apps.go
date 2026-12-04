@@ -60,7 +60,7 @@ func (c *Client) UninstallApp(bundleID, udid string, stdout, stderr io.Writer) e
 func (c *Client) pymobileCommand(udid string, stdout, stderr io.Writer, args ...string) error {
 	pmd, ok := c.pymobile()
 	if !ok {
-		return ErrNoDeviceTool
+		return c.pymobileError()
 	}
 	env := os.Environ()
 	if udid != "" {

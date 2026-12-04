@@ -31,6 +31,17 @@
     }
   },
   "idev": {
+    "python": {
+      "version": "3.12.16",
+      "amd64": {
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.12.16%2B20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+        "sha256": "9c494efad4224aa6f6ed2e0083ff26abd2a743c6698451fd99758974b453a617"
+      },
+      "arm64": {
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.12.16%2B20261201-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
+        "sha256": "75e8448caee1ad84d8ed3b923e7f48046da746b5f944acc9ff0834b5d27d4f67"
+      }
+    },
     "pymobiledevice3": "11.58.0",
     "cocoapods": "1.16.2",
     "erb": "4.0.4.1",

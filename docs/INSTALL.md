@@ -48,10 +48,10 @@ This installs the shared toolchain and the private runtime:
 - apple-tools
 - Swift
 - xtool
-- pymobiledevice3
+- a portable Python and the pymobiledevice3 venv made by it
 - rcodesign
 - ipsw
-- Python, Node, Ruby, git, OpenSSL, libimobiledevice and the static helpers
+- Node, Ruby, git, OpenSSL, libimobiledevice and the static helpers
 
 Repair one component at a time:
 
@@ -60,6 +60,7 @@ idev setup --swift
 idev setup --node
 idev setup --xtool
 idev setup --apple-tools
+idev setup --python
 idev setup --pymobile
 idev setup --cocoapods
 idev setup --payloads
@@ -68,7 +69,11 @@ idev setup --ipsw
 idev setup --swift-build
 ```
 
-`--dry-run` prints the command without running it.
+`--dry-run` prints the command without running it. `--pymobile` installs the
+private Python first when it is absent, then creates the venv under
+`$IDEV_HOME/pymobile3-venv` with no system `python3`, `pip`, `venv` or package
+manager. An existing `$HOME/pymobile3-venv` symlink into the private root is
+honoured read-only, but setup never creates or modifies it.
 
 ## Auth state
 
