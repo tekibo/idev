@@ -2,7 +2,9 @@
 package darwin
 
 import (
+	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/tekibo/idev/internal/platform/config"
 )
@@ -14,6 +16,7 @@ type Spec struct {
 	SDKPath     string
 	SwiftBin    string
 	SwiftRoot   string
+	Bins        []string
 	ToolsBin    string
 	MacToolsBin string
 	Plugins     string
@@ -32,6 +35,7 @@ func NewSpec(cfg config.Config) Spec {
 	if spec.SDKPath == "" {
 		return spec
 	}
+	spec.Bins = platformBins(spec.SDKPath)
 	spec.ToolsBin = filepath.Join(spec.SDKPath, "Platforms", "iPhoneOS.platform", "Developer", "usr", "bin")
 	spec.MacToolsBin = filepath.Join(spec.SDKPath, "Platforms", "MacOSX.platform", "Developer", "usr", "bin")
 	spec.Plugins = filepath.Join(spec.SDKPath, "Platforms", "iPhoneOS.platform", "Developer", "usr", "lib", "swift", "host", "plugins")
@@ -39,4 +43,21 @@ func NewSpec(cfg config.Config) Spec {
 		spec.OAMServer = filepath.Join(spec.SDKRoot, "OpenAppleMacrosServer")
 	}
 	return spec
+}
+
+// platformBins returns Developer/usr/bin for every platform the SDK ships,
+// including the simulator platforms.
+func platformBins(sdkPath string) []string {
+	platforms, err := os.ReadDir(filepath.Join(sdkPath, "Platforms"))
+	if err != nil {
+		return nil
+	}
+	bins := make([]string, 0, len(platforms))
+	for _, entry := range platforms {
+		if !entry.IsDir() || !strings.HasSuffix(entry.Name(), ".platform") {
+			continue
+		}
+		bins = append(bins, filepath.Join(sdkPath, "Platforms", entry.Name(), "Developer", "usr", "bin"))
+	}
+	return bins
 }
