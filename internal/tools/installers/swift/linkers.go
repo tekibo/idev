@@ -19,15 +19,22 @@ exec "$root/react-native/tools/ld64.lld" "$@"
 `
 
 // InstallLinkers writes the Darwin linker wrapper into the private toolchain.
+// The base plan does not install the protected RN arm; without its linker
+// payload Swift keeps the stock toolchain linker. The RN and xcode flows
+// install the wrapper when the arm payload is present.
 func InstallLinkers(cfg config.Config) error {
 	tool := cfg.Path("react-native", "tools", "ld64.lld")
 	if !config.IsExec(tool) {
-		return fmt.Errorf("React Native linker wrapper missing at %s; run idev setup", tool)
+		return nil
 	}
 	target := filepath.Join(cfg.SwiftBin(), "ld64.lld")
 	if current, err := os.ReadFile(target); err == nil && string(current) == linkerWrapper {
 		return nil
 	}
+	// ld64.lld is a symlink to the Linux lld binary in the Swift tarball.
+	// Remove it before writing; writing through the symlink would truncate
+	// the real linker and break every Linux link.
+	_ = os.Remove(target)
 	if err := os.WriteFile(target, []byte(linkerWrapper), 0755); err != nil {
 		return fmt.Errorf("write %s: %w", target, err)
 	}

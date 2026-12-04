@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Bundle the non-glibc shared libraries an xtool build links.
+
+The release archive must run on a host that has Linux, glibc and coreutils but
+none of the Swift, OpenSSL, libimobiledevice or transport libraries. The Swift
+runtime is copied from the toolchain that built the binary; this helper follows
+DT_NEEDED for both the binary and the copied libraries and copies everything
+that is not part of glibc.
+
+Usage:
+  bundle-xtool-runtime BINARY DEST [--search DIR]... [--skip NAME]...
+
+Every library is resolved in the given search directories in order. Missing
+libraries are an error; a bundle with an unresolved dependency must not ship.
+"""
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+
+GLIBC_PREFIXES = (
+    "ld-linux",
+    "libanl.so",
+    "libc.so",
+    "libdl.so",
+    "libm.so",
+    "libmvec.so",
+    "libnsl.so",
+    "libpthread.so",
+    "libresolv.so",
+    "librt.so",
+    "libthread_db.so",
+    "libutil.so",
+)
+
+
+def needed(binary):
+    try:
+        output = subprocess.run(
+            ["readelf", "-d", binary],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError) as err:
+        raise SystemExit(f"bundle-xtool-runtime: readelf {binary}: {err}")
+    names = []
+    for line in output.splitlines():
+        if "(NEEDED)" not in line or "[" not in line:
+            continue
+        names.append(line.split("[", 1)[1].split("]", 1)[0])
+    return names
+
+
+def is_glibc(name):
+    return name.startswith(GLIBC_PREFIXES)
+
+
+def resolve(name, search, dest):
+    bundled = os.path.join(dest, name)
+    if os.path.isfile(bundled):
+        return bundled
+    for directory in search:
+        candidate = os.path.join(directory, name)
+        if os.path.isfile(candidate):
+            return os.path.realpath(candidate)
+    return ""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("binary")
+    parser.add_argument("dest")
+    parser.add_argument("--search", action="append", default=[])
+    parser.add_argument("--skip", action="append", default=[])
+    parser.add_argument("--skip-prefix", action="append", default=[])
+    parser.add_argument("--provided", action="append", default=[])
+    args = parser.parse_args()
+
+    binary = os.path.abspath(args.binary)
+    dest = os.path.abspath(args.dest)
+    os.makedirs(dest, exist_ok=True)
+    search = [os.path.abspath(path) for path in args.search if os.path.isdir(path)]
+    skip = set(args.skip)
+    skip_prefix = tuple(args.skip_prefix)
+    provided = tuple(os.path.abspath(path).rstrip(os.sep) + os.sep for path in args.provided)
+
+    pending = [binary]
+    seen = set()
+    copied = []
+    while pending:
+        current = pending.pop()
+        real = os.path.realpath(current)
+        if real in seen:
+            continue
+        seen.add(real)
+        for name in needed(current):
+            if name in skip or is_glibc(name) or (skip_prefix and name.startswith(skip_prefix)):
+                continue
+            target = os.path.join(dest, name)
+            if os.path.isfile(target):
+                pending.append(target)
+                continue
+            source = resolve(name, search, dest)
+            if not source:
+                raise SystemExit(
+                    f"bundle-xtool-runtime: unresolved dependency {name} "
+                    f"(searched {':'.join(search) or 'nothing'})"
+                )
+            if provided and source.startswith(provided):
+                continue
+            shutil.copy2(source, target)
+            copied.append(name)
+            pending.append(target)
+
+    for name in copied:
+        print(f"bundle-xtool-runtime: {name}")
+
+
+if __name__ == "__main__":
+    main()

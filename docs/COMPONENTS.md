@@ -13,7 +13,7 @@ diagnostic, not an installer.
 
 | Component | Purpose |
 |---|---|
-| `Swift` | Official swift.org toolchain and SourceKit-LSP |
+| `Swift` | Official swift.org toolchain, its bundled non-glibc runtime libraries, and SourceKit-LSP |
 | `Python` | Private interpreter for pymobiledevice3 and the helper scripts |
 | `Node` | Official Node runtime, pinned per architecture, for React Native, Expo and the JavaScript shells |
 | `Ruby` | Homebrew portable Ruby for the CocoaPods layer |
@@ -30,19 +30,31 @@ extracts it under `$IDEV_HOME/runtime/rootfs`, and writes self-relative wrappers
 in `$IDEV_HOME/runtime/bin`. No compiler, package manager, system header, or
 host library is used.
 
+The Swift tarball is the official swift.org archive plus a
+`swift-compat-<arch>.tar.gz` release component that carries the non-glibc
+libraries the toolchain links: ncurses, sqlite3, libcurl, libxml2 and their
+transport libraries. `idev setup --swift` installs the compat set into
+`$IDEV_HOME/lib/compat`, which is already first on the Swift
+`LD_LIBRARY_PATH`. `swift --version` and `swift build` therefore run on a host
+with only glibc and coreutils; a full C compile also needs the host's glibc
+development headers and crt objects, which the clean-host container does not
+provide.
+
 `idev setup --xtool` installs the prebuilt xtool archive from the idev release.
-The archive must carry the Swift runtime libraries it links; `xtool --version`
-must report the `sources.lock` pin. Until the release publishes
-`xtool-linux-amd64.tar.gz` and `xtool-linux-arm64.tar.gz`, the manifest records
-the component as blocked and setup fails closed with that reason. The source
-build remains available to maintainers as `idev setup --xtool --source`; it is
-provenance, not the default install path.
+The archive carries the Swift runtime and every non-glibc shared library the
+binary links, so `xtool --version` reports the `sources.lock` pin on a host with
+no compiler or Swift headers. The release publishes `xtool-linux-amd64.tar.gz`
+and `xtool-linux-arm64.tar.gz` and records both in `manifest.json` with URL and
+SHA-256. The source build remains available to maintainers as
+`idev setup --xtool --source`; it is provenance, not the default install path.
 
 Maintainers produce the prebuilt archives with
-`scripts/build-xtool-prebuilt <dist> amd64|arm64` on the matching architecture.
-The script builds the pinned source with the maintainer Swift toolchain, copies
-the Swift runtime libraries next to `xtool`, and writes a single-top-level-dir
-archive that the installer can verify.
+`scripts/build-xtool-prebuilt <dist> amd64|arm64` on the matching architecture
+(or with the cross Swift SDK described in the script). `scripts/build-release`
+calls it for both architectures in the release matrix and
+`scripts/build-release --assemble` consumes the two CI artifacts. A release is
+not valid until both archives are present; `scripts/write-manifest` fails rather
+than recording a blocked xtool.
 
 The multi-platform phase adds a separate `x86sim/xtool` build at
 `$IDEV_HOME/lib/xtool-mp/<sha>`; `idev setup --multi-platform` builds it from
@@ -62,6 +74,15 @@ The native runtime packages keep their upstream licenses and are downloaded
 directly from Alpine: git `GPL-2.0-only`, OpenSSL `Apache-2.0`, libimobiledevice
 `LGPL-2.1-or-later`, usbmuxd `GPL-2.0-or-later`, zip Info-ZIP, rsync
 `GPL-3.0-or-later`, make `GPL-3.0-or-later`, file `BSD-2-Clause`, jq `MIT`.
+
+The release manifest carries the same runtime pins under `runtime.base`,
+`runtime.arch` and `runtime.components`. `idev update` treats the runtime as one
+component, so a local manifest and the embedded lock install the same tree.
+
+The pymobiledevice3 venv is installed from a hash-locked wheel set, per host
+architecture (`requirements-amd64.lock`, `requirements-arm64.lock`), with
+`pip install --require-hashes --no-deps`. The lock pins every transitive wheel
+for Python 3.12; an unlisted or modified wheel fails closed.
 
 SwiftPM HTTPS fetches use the private git and OpenSSL. SSH remotes still use the
 host `ssh` client; SSH is not part of the host floor and is not installed by

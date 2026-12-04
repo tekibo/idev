@@ -147,28 +147,42 @@ cat > "$OUT/manifest.json" <<EOF
       "url": "swift-build-source-$SB_SHA.tar.gz",
       "sha256": "$(sha "swift-build-source-$SB_SHA.tar.gz")",
       "pin_source": "idev"
+    },
+    "swift-compat-amd64": {
+      "version": "$(jq -r '.swift.version' "$ROOT/internal/platform/config/sources.json")",
+      "url": "swift-compat-amd64.tar.gz",
+      "sha256": "$(sha "swift-compat-amd64.tar.gz")",
+      "pin_source": "idev"
+    },
+    "swift-compat-arm64": {
+      "version": "$(jq -r '.swift.version' "$ROOT/internal/platform/config/sources.json")",
+      "url": "swift-compat-arm64.tar.gz",
+      "sha256": "$(sha "swift-compat-arm64.tar.gz")",
+      "pin_source": "idev"
     }
   }
 }
 EOF
 
-# Prebuilt xtool is a release artifact, not an upstream download. When the CI
-# has not produced it, record the exact gap instead of advertising a source
-# build as "prebuilt".
+# The self-contained runtime pins travel with the release manifest. They are
+# the same pins as the embedded lock; the manifest is the release contract.
+RUNTIME_JSON=$(jq -c '.runtime | {base, arch, components}' "$LOCK")
+jq --argjson runtime "$RUNTIME_JSON" '.runtime = $runtime' \
+    "$OUT/manifest.json" > "$OUT/manifest.tmp"
+mv "$OUT/manifest.tmp" "$OUT/manifest.json"
+
+# Prebuilt xtool is a release artifact. Both architectures are required: a
+# release must not advertise a source build or a blocked download as xtool.
 for arch in amd64 arm64; do
     name="xtool-linux-$arch.tar.gz"
     component="xtool-$arch"
-    if [ -f "$OUT/$name" ]; then
-        jq --arg name "$component" --arg url "$name" --arg sha "$(sha "$name")" --arg version "$XTOOL_SHA" \
-            '.components[$name] = {version: $version, url: $url, sha256: $sha, pin_source: "idev"}' \
-            "$OUT/manifest.json" > "$OUT/manifest.tmp"
-        mv "$OUT/manifest.tmp" "$OUT/manifest.json"
-    else
-        reason="prebuilt xtool for $arch is not published for pin $XTOOL_SHA; publish $name with the bundled Swift runtime"
-        jq --arg name "$component" --arg reason "$reason" \
-            --arg source "$(jq -r '.apple_dev.xtool_repo' "$LOCK")@$XTOOL_SHA" \
-            '.blocked = (.blocked // {}) | .blocked[$name] = {reason: $reason, pin_source: "apple-dev", source: $source}' \
-            "$OUT/manifest.json" > "$OUT/manifest.tmp"
-        mv "$OUT/manifest.tmp" "$OUT/manifest.json"
+    if [ ! -f "$OUT/$name" ]; then
+        echo "manifest: $name is missing; run scripts/build-xtool-prebuilt for $arch" >&2
+        exit 1
     fi
+    jq --arg name "$component" --arg url "$name" --arg sha "$(sha "$name")" \
+        --arg version "$XTOOL_SHA" \
+        '.components[$name] = {version: $version, url: $url, sha256: $sha, pin_source: "idev"}' \
+        "$OUT/manifest.json" > "$OUT/manifest.tmp"
+    mv "$OUT/manifest.tmp" "$OUT/manifest.json"
 done

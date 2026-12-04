@@ -5,16 +5,19 @@ import (
 	"fmt"
 
 	"github.com/tekibo/idev/internal/platform/config"
+	"github.com/tekibo/idev/internal/platform/release"
 )
 
-// Spec pins one official Swift tarball.
+// Spec pins one official Swift tarball and its compat library set.
 type Spec struct {
-	Version string
-	Arch    string
-	URL     string
-	SHA256  string
-	Root    string
-	Cache   string
+	Version    string
+	Arch       string
+	URL        string
+	SHA256     string
+	Root       string
+	Cache      string
+	CompatRoot string
+	Compat     release.Component
 }
 
 // ForArch returns the official tarball for one architecture.
@@ -35,13 +38,23 @@ func ForArch(cfg config.Config, arch string) (Spec, error) {
 	if archive.URL == "" || archive.SHA256 == "" {
 		return Spec{}, fmt.Errorf("source config: Swift %s archive is empty", arch)
 	}
+	manifest, err := release.Load(cfg.Sources.Release.Manifest)
+	if err != nil {
+		return Spec{}, err
+	}
+	compat, ok := manifest.Components["swift-compat-"+arch]
+	if !ok {
+		return Spec{}, fmt.Errorf("release: swift-compat-%s is missing; publish it with the Swift tarball", arch)
+	}
 	spec := Spec{
-		Version: sources.Version,
-		Arch:    arch,
-		URL:     archive.URL,
-		SHA256:  archive.SHA256,
-		Root:    cfg.SwiftRoot(),
-		Cache:   cfg.Path("cache", "downloads", "swift-"+sources.Version+"-"+arch+".tar.gz"),
+		Version:    sources.Version,
+		Arch:       arch,
+		URL:        archive.URL,
+		SHA256:     archive.SHA256,
+		Root:       cfg.SwiftRoot(),
+		Cache:      cfg.Path("cache", "downloads", "swift-"+sources.Version+"-"+arch+".tar.gz"),
+		CompatRoot: cfg.Path("lib", "compat"),
+		Compat:     compat,
 	}
 	return spec, nil
 }

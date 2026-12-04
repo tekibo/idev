@@ -6,12 +6,12 @@ import (
 	"io"
 	"os"
 	"runtime"
+	"strings"
 
 	"github.com/tekibo/idev/internal/platform/config"
 	"github.com/tekibo/idev/internal/platform/download"
 	"github.com/tekibo/idev/internal/platform/execx"
 	"github.com/tekibo/idev/internal/platform/release"
-	"github.com/tekibo/idev/internal/tools/installers/installutil"
 )
 
 // Result reports one Node install.
@@ -55,9 +55,16 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 	return Result{Version: spec.Version, Root: spec.Root, Cache: spec.Cache}, nil
 }
 
-// Verify runs the private node and npm and checks the pinned version.
+// Verify runs the private node and npm and checks the pinned version. Node
+// links libatomic, which the compat set carries; use the same environment the
+// manager uses for Node so the check matches real runs.
 func Verify(cfg config.Config, runner execx.Runner) error {
-	if !installutil.VersionMatches(runner, cfg.NodeBin(), []string{"--version"}, cfg.NodeVersion()) {
+	output, err := runner.Output(execx.Command{
+		Name: cfg.NodeBin(),
+		Args: []string{"--version"},
+		Env:  cfg.BaseEnv(),
+	})
+	if err != nil || !strings.Contains(string(output), cfg.NodeVersion()) {
 		return fmt.Errorf("node --version does not match %s at %s", cfg.NodeVersion(), cfg.NodeBin())
 	}
 	if !config.IsExec(cfg.NodeNpm()) {

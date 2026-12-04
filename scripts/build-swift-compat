@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Build the non-glibc shared-library set the official Swift toolchain needs on
+# a clean host: ncurses, sqlite, libcurl/libxml2 and their transport libraries.
+# The toolchain archive does not carry them, and the host floor does not
+# provide them. Release-only; the installer downloads the result from the
+# release manifest.
+#
+#   SWIFT=/path/to/swift scripts/build-swift-compat dist amd64 [SYSROOT]
+#
+# A cross sysroot (for example a Debian arm64 rootfs) lets an amd64 host build
+# the arm64 set without executing the target binaries.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+OUT="${1:?usage: build-swift-compat OUT ARCH [SYSROOT]}"
+ARCH="${2:?usage: build-swift-compat OUT ARCH [SYSROOT]}"
+SYSROOT="${3:-}"
+SWIFT="${SWIFT:-swift}"
+STAGE="$OUT/swift-compat-$ARCH"
+
+[ -x "$SWIFT" ] || SWIFT=$(command -v "$SWIFT") ||
+    { echo "swift-compat: Swift not found: $SWIFT" >&2; exit 2; }
+SWIFT=$(cd "$(dirname "$SWIFT")" && pwd)/$(basename "$SWIFT")
+SWIFT_BIN=$(dirname "$(readlink -f "$SWIFT")")
+RUNTIME="${SWIFT_RUNTIME:-$(dirname "$SWIFT_BIN")/lib/swift/linux}"
+[ -d "$RUNTIME" ] || { echo "swift-compat: runtime not found at $RUNTIME" >&2; exit 2; }
+
+rm -rf "$STAGE"
+mkdir -p "$STAGE"
+if [ -n "$SYSROOT" ]; then
+    case "$ARCH" in
+        amd64) multiarch=x86_64-linux-gnu ;;
+        arm64) multiarch=aarch64-linux-gnu ;;
+        *) multiarch="$ARCH-linux-gnu" ;;
+    esac
+    search=("$SYSROOT/usr/lib/$multiarch" "$SYSROOT/lib/$multiarch"
+        "$SYSROOT/usr/lib" "$SYSROOT/lib")
+else
+    case "$ARCH" in
+        amd64) multiarch=x86_64-linux-gnu ;;
+        arm64) multiarch=aarch64-linux-gnu ;;
+        *) multiarch=$(gcc -print-multiarch 2>/dev/null || true) ;;
+    esac
+    search=("/usr/lib/$multiarch" "/lib/$multiarch" /usr/lib64 /usr/lib /lib64 /lib)
+fi
+
+skip_prefix=(libswift lib_Compiler libdispatch libBlocksRuntime)
+binaries=(swift swift-frontend swift-package clang lld sourcekit-lsp)
+inputs=()
+for name in "${binaries[@]}"; do
+    [ -e "$SWIFT_BIN/$name" ] && inputs+=("$SWIFT_BIN/$name")
+done
+for library in "$RUNTIME"/libFoundation*.so "$RUNTIME"/lib_FoundationICU.so \
+    "$RUNTIME"/libdispatch.so "$RUNTIME"/libBlocksRuntime.so; do
+    [ -e "$library" ] && inputs+=("$library")
+done
+for binary in "${inputs[@]}"; do
+    args=(--provided "$RUNTIME")
+    for directory in "${search[@]}"; do
+        [ -d "$directory" ] && args+=(--search "$directory")
+    done
+    args+=(--search "$RUNTIME")
+    for prefix in "${skip_prefix[@]}"; do
+        args+=(--skip-prefix "$prefix")
+    done
+    "$ROOT/scripts/bundle-xtool-runtime" "$binary" "$STAGE" "${args[@]}" >/dev/null
+done
+
+for extra in libatomic.so.1 libgomp.so.1; do
+    [ -f "$STAGE/$extra" ] && continue
+    for directory in "${search[@]}"; do
+        if [ -f "$directory/$extra" ]; then
+            cp -L "$directory/$extra" "$STAGE/$extra"
+            break
+        fi
+    done
+done
+
+if [ ! -f "$STAGE/libncurses.so.6" ] && [ ! -f "$STAGE/libncursesw.so.6" ]; then
+    echo "swift-compat: no ncurses library found for $ARCH" >&2
+    exit 1
+fi
+tar -czf "$OUT/swift-compat-$ARCH.tar.gz" -C "$OUT" "swift-compat-$ARCH"
+echo "swift-compat: $OUT/swift-compat-$ARCH.tar.gz ($(find "$STAGE" -maxdepth 1 -type f | wc -l) libraries)"

@@ -1,6 +1,41 @@
 # Changelog
 
-## Unreleased — 1.0 target
+## 1.0.0 — 2026-12-05
+
+- Release: `scripts/build-release` builds `dist/` with both `idev` binaries,
+  every payload, both prebuilt xtool archives and `manifest.json`. The release
+  workflow builds xtool on a real Swift toolchain per architecture
+  (`ubuntu-latest` and `ubuntu-24.04-arm`), then assembles and validates the
+  manifest. No tag or GitHub release is published without authorization.
+- Prebuilt xtool: `scripts/build-xtool-prebuilt` builds the `sources.lock` pin
+  with the pinned Swift toolchain and bundles the Swift runtime plus every
+  other non-glibc shared library it links. The archives run on a minimal host
+  with no Swift headers, compiler or transport libraries. Both `amd64` and
+  `arm64` are produced; the arm64 artifact was built with a cross Swift SDK
+  and executed under qemu.
+- Release manifest: `manifest.json` publishes `xtool-amd64`/`xtool-arm64` with
+  URL and SHA-256 instead of a `blocked` entry, and carries the self-contained
+  runtime pins (`runtime.base`, `runtime.arch`, `runtime.components`) next to
+  the payload and toolchain components.
+- Clean-host gate: `scripts/check-clean-host` installs the release from a local
+  HTTP manifest in a minimal Debian container with no sudo, package manager or
+  system runtime, then checks auth hashes, `doctor`, `update check` and
+  `update apply`. The container/chroot capability is recorded as `blocked`
+  with the exact reason when no runner exists.
+- Updates: `update check` reports every manifest component including `xcode`,
+  and `update apply --all` reconciles the components the root already owns
+  before it updates the manager. The runtime version comes from the manifest
+  when present.
+- pymobiledevice3: the venv installs from a hash-locked, per-architecture set
+  of wheels (`requirements-amd64.lock`, `requirements-arm64.lock`) with
+  `pip install --require-hashes --no-deps`; transitive wheels are pinned.
+- Swift runtime: `swift-compat-<arch>.tar.gz` carries ncurses, sqlite3,
+  libcurl, libxml2 and the transport libraries the official Swift toolchain
+  links. `idev setup --swift` installs them into `$IDEV_HOME/lib/compat`, so
+  `swift --version` works on a host with only glibc and coreutils. A full C
+  link still needs the host's glibc development headers/crt; the verification
+  matrix records that clean-container limit.
+- Version: the self-contained base is `1.0.0`.
 
 - Game shells: `idev setup --flow games` installs the Godot export driver and
   the pinned Godot 4.7.2 Linux editor plus its iOS export template under
@@ -156,7 +191,6 @@
   `KONAN_DATA_DIR` stay under `$IDEV_HOME/cache/kmp`; downloads use the private
   Python. A JDK on `PATH` and the project's Gradle wrapper are the only external
   prerequisites, reported by `idev doctor`.
-- Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
   arm adds sweetpad Swift Build, `xcodebuild`, `xcbuild`, `build-project`,
   `xcarchive`, `xcframework` and its own SDK view; `idev build` routes Xcode

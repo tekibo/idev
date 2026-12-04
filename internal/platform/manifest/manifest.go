@@ -2,7 +2,7 @@
 package manifest
 
 // Version is the manager version reported by idev version.
-const Version = "0.1.0"
+const Version = "1.0.0"
 
 // Component is one installable private component.
 type Component struct {

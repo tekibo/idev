@@ -52,5 +52,10 @@ func (s *Service) applyPayload(ctx context.Context, manifestFile release.Manifes
 			return err
 		}
 	}
+	if component == "xcode-tools" {
+		if _, err := s.Components.InstallXcodeTools(ctx, true, stdout, stderr); err != nil {
+			return err
+		}
+	}
 	return core.RecordComponents(s.Config.Home, map[string]string{component: item.Version})
 }
