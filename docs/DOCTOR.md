@@ -100,7 +100,7 @@ Run the same gate by hand against the real token before and after a release:
 1. Record `idev auth status --json` and `sha256sum ~/.config/xtool/data/XTLAuthToken`
    plus the pymobiledevice3 `*.plist` hashes.
 2. Run `idev setup --base`, `idev update check`, `idev auth migrate`, then move
-   `$IDEV_HOME` and run `idev auth migrate` again.
+   `$IDEV_HOME` and run `idev repair`.
 3. Assert the status fields and every hash are unchanged and that no login
    prompt appears. Do not copy the real token into a sandbox or into a report.
 4. Run `idev auth confirm` only after the comparison passes.

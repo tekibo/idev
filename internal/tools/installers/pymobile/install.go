@@ -73,11 +73,20 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 		return Result{}, err
 	}
 	_ = os.Remove(spec.Link)
-	if err := os.Symlink(spec.Bin, spec.Link); err != nil {
+	if err := installutil.RelLink(spec.Link, spec.Bin); err != nil {
 		return Result{}, err
 	}
 	if !installutil.VersionMatches(runner, spec.Link, []string{"version"}, spec.Version) {
 		return Result{}, fmt.Errorf("%w: %s", ErrVersionMismatch, spec.Version)
 	}
 	return Result{Version: spec.Version, Root: spec.Root, Bin: spec.Bin, Link: spec.Link}, nil
+}
+
+// RepairLink rewrites the manager link when the venv is installed.
+func RepairLink(cfg config.Config) (bool, error) {
+	spec := NewSpec(cfg)
+	if !config.IsExec(spec.Bin) {
+		return false, nil
+	}
+	return true, installutil.RelLink(spec.Link, spec.Bin)
 }
