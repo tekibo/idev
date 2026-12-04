@@ -35,7 +35,7 @@ func (s *Service) InstallDotnet(ctx context.Context, force bool, stdout, stderr 
 	if err != nil {
 		return result, err
 	}
-	if err := core.RecordComponents(s.Config.Home, map[string]string{"dotnet": result.Version}); err != nil {
+	if err := core.RecordComponents(s.Config.Home, map[string]string{"dotnet-toolchain": result.Version}); err != nil {
 		return result, err
 	}
 	return result, nil
