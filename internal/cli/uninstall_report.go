@@ -24,6 +24,12 @@ func printUninstallReport(report manager.UninstallServiceReport) {
 	for _, path := range report.Remove {
 		fmt.Printf("  %s\n", path)
 	}
+	if report.PurgeAuth {
+		fmt.Println("Auth state (explicit purge):")
+		for _, path := range report.Auth {
+			fmt.Printf("  %s\n", path)
+		}
+	}
 	fmt.Println("Will keep:")
 	for _, path := range report.Keep {
 		fmt.Printf("  %s\n", path)

@@ -15,7 +15,9 @@ type Receipt struct {
 	Time           string   `json:"time"`
 	Home           string   `json:"home"`
 	Path           string   `json:"path"`
+	PurgeAuth      bool     `json:"purge_auth"`
 	Removed        []string `json:"removed"`
+	Auth           []string `json:"auth,omitempty"`
 	Kept           []string `json:"kept"`
 	KeptComponents []string `json:"kept_components"`
 	Remaining      []string `json:"remaining"`

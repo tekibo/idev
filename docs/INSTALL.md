@@ -74,6 +74,7 @@ idev setup --payloads
 idev setup --rcodesign
 idev setup --ipsw
 idev setup --swift-build
+idev setup --rust
 ```
 
 `--dry-run` prints the plan without installing. `idev setup --xtool --dry-run`
@@ -176,6 +177,7 @@ idev setup --flow reactnative          # Expo + React Native
 idev setup --flow reactnative --no-expo # bare React Native
 idev setup --flow flutter
 idev setup --flow kmp
+idev setup --flow rust
 ```
 
 The xcode arm installs on demand:
@@ -192,6 +194,23 @@ the generic `xcodebuild`/`xcbuild`/sweetpad path.
 The selection is saved in `$IDEV_HOME/config/flows.json`. SwiftUI uses the base
 toolchain and needs no flow.
 
+## Rust
+
+```bash
+idev setup --flow rust     # payload and toolchain
+idev rust setup            # toolchain only, or after a payload update
+idev rust setup --check    # toolchain, targets and the C link check
+idev rust build --simulator
+idev rust build --device
+```
+
+`idev rust setup` downloads the pinned `rustup-init` for `x86_64` or `aarch64`,
+verifies its SHA-256, and installs rustup, rustc and the two iOS targets under
+`$IDEV_HOME/rust`. No system rustup, cargo or rustc is used; `RUSTUP_HOME` and
+`CARGO_HOME` stay private. A simulator or device build also needs the Darwin SDK
+from `Xcode.xip`, so a host without it reports the expected SDK path and stops
+before cargo runs.
+
 ## External storage
 
 `$IDEV_HOME` is relocatable. Move it, then run:
@@ -201,9 +220,36 @@ idev repair
 idev doctor
 ```
 
-The repair re-registers the SDK and rewrites the private wrappers. If a tool
-still has a hardcoded path, use a bind mount at the old `$IDEV_HOME` path. The
-auth state uses the same shim. idev fails closed when the target is absent.
+The repair rewrites the relative wrapper links, the xtool shim, the Swift,
+Python and pymobiledevice3 bin links, the CocoaPods wrapper, the agent links,
+the SwiftPM Darwin SDK registration and the auth links. It also repairs the
+pymobiledevice3 venv (`pyvenv.cfg`, interpreter link and console-script
+shebangs). The command is idempotent and never logs in or out.
+
+`idev repair --json` reports every wrapper and registration it checked. When a
+tool still embeds an old absolute path, it prints the host-admin fallback:
+
+```text
+bind fallback for stale paths (host admin; idev never elevates):
+  mkdir -p '/old/path/idev'
+  mount --bind '/new/path/idev' '/old/path/idev'
+```
+
+The mount needs root, so idev prints it and never runs it or `sudo`. The
+automated gate covers the relative-wrapper and symlink path; a real kernel bind
+mount is host-verified only. See [`docs/RELOCATION.md`](RELOCATION.md) for the
+full procedure.
+
+If `$IDEV_HOME` is explicitly set and the directory is absent, commands fail
+closed with the expected path instead of creating an empty root or showing a
+fresh login:
+
+```text
+idev repair: private root is missing: mount the idev volume at /mnt/idev
+```
+
+The auth state uses the same shim. A move keeps the token and pairing records
+byte-identical; only the links are rewritten.
 
 ## iPad viewer
 

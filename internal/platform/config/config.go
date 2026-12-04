@@ -74,6 +74,15 @@ func (c Config) Path(parts ...string) string {
 	return filepath.Join(all...)
 }
 
+// PayloadPath returns the install root for one release payload. The Rust
+// payload lives beside the private toolchain rather than replacing its root.
+func (c Config) PayloadPath(name string) string {
+	if name == "rust" {
+		return c.RustPayload()
+	}
+	return c.Path(name)
+}
+
 // UserHome returns the real user home.
 func UserHome() string {
 	home, _ := os.UserHomeDir()

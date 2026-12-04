@@ -53,6 +53,8 @@ func armFor(info project.Info) (string, []string, bool) {
 		return "flutter", []string{"build", info.Dir}, true
 	case project.KMP:
 		return "kmp", []string{info.Dir}, true
+	case project.Rust:
+		return "rust", []string{"build", info.Dir}, true
 	case project.Xcode:
 		return "xcode", nil, false
 	default:
@@ -75,6 +77,6 @@ func reasonFor(info project.Info) string {
 		return "Swift package without xtool.yml; add xtool.yml to build an iOS app"
 	default:
 		return "no supported project in " + info.Dir +
-			"; expected xtool.yml, pubspec.yaml, package.json with expo/react-native, or a Kotlin Multiplatform Gradle build"
+			"; expected xtool.yml, Cargo.toml, pubspec.yaml, package.json with expo/react-native, or a Kotlin Multiplatform Gradle build"
 	}
 }
