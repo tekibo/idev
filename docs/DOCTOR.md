@@ -20,8 +20,8 @@ The top-level fields are:
 | `summary` | counts by status |
 
 Each check includes `id`, `class`, `status`, `fixable_by`, `detail`, `hint`,
-and `critical`. The legacy `manager` and `system_plan` fields are gone: there is
-no package plan to report.
+`critical`, and `version` when the tool reports one. The legacy `manager` and
+`system_plan` fields are gone: there is no package plan to report.
 
 ## What it checks
 
