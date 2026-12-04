@@ -50,7 +50,7 @@ SHIMS="$LAYER/shims"
 if [ -d "$ROOT/flutter/shims" ]; then
     SHIMS="$SHIMS:$ROOT/flutter/shims"
 fi
-if [ -f "$APP_ROOT/package.json" ]; then
+if [ -f "$APP_ROOT/node_modules/react-native/package.json" ] || [ -f "$APP_ROOT/node_modules/expo/package.json" ]; then
     SHIMS="$SHIMS:$ROOT/react-native/bin:$ROOT/react-native/tools"
 fi
 if [ -d "$ROOT/xcode/bin" ]; then
