@@ -30,6 +30,28 @@ func xcarchiveCommand() *Command {
 	}
 }
 
+func shipMacCommand() *Command {
+	return &Command{
+		Name:    "ship-mac",
+		Group:   "Build & Run",
+		Summary: "Build, sign, and optionally notarize a macOS .app from a SwiftPM package on Linux.",
+		Usage:   "idev ship-mac [--notarize]",
+		Options: []Option{
+			opt("--notarize", "Notarize and staple; needs a Developer ID identity and App Store Connect API values."),
+		},
+		Env: []Env{
+			{Name: "PRODUCT", Description: "Executable product. Default: the package's only executable."},
+			{Name: "BUNDLE_ID", Description: "Bundle identifier. Default: xtool.yml bundleID."},
+			{Name: "VERSION", Description: "CFBundleShortVersionString. Default: 1.0."},
+			{Name: "BUILD_NUMBER", Description: "CFBundleVersion. Default: UTC yyyymmddHHMM."},
+			{Name: "DEVELOPER_ID_DIR", Description: "Directory with key.pem and cert.pem for Developer ID signing."},
+			{Name: "ASC_KEY_PATH", Description: "App Store Connect API key for --notarize."},
+			{Name: "ASC_ISSUER_ID", Description: "App Store Connect issuer ID for --notarize."},
+			{Name: "ASC_KEY_ID", Description: "App Store Connect key ID for --notarize."},
+		},
+	}
+}
+
 func shipCommand() *Command {
 	return &Command{
 		Name:    "ship",

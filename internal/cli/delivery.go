@@ -14,6 +14,13 @@ func XCArchive(args []string) int {
 	return runUpstream("xcarchive", app, command, err)
 }
 
+// ShipMac builds, signs, and optionally notarizes a macOS .app on Linux.
+func ShipMac(args []string) int {
+	manager := manager.New()
+	command, err := manager.ShipMacCommand(args)
+	return runUpstream("ship-mac", manager, command, err)
+}
+
 // Tomacco registers the optional Tomacco frontend.
 func Tomacco(args []string) int {
 	manager := manager.New()

@@ -15,6 +15,7 @@ func nativeCommands() []*Command {
 		ionicCommand(),
 		cordovaCommand(),
 		shipCommand(),
+		shipMacCommand(),
 		xcarchiveCommand(),
 
 		deviceRunCommand(),

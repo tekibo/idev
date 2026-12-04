@@ -262,7 +262,7 @@ BOOL_GENERATED_KEYS = {
 
 # Per-platform generation: deployment-target build setting, SwiftPM platform
 # token, fallback deployment target when the project sets none (14.0 matches
-# the macOS deployment default), and the version at which Xcode
+# ship-mac.sh's MACOS_MIN default for macOS), and the version at which Xcode
 # resolves SWIFT_ENABLE_BARE_SLASH_REGEX to YES when the setting is unset.
 PLATFORMS = {
     "ios": ("IPHONEOS_DEPLOYMENT_TARGET", ".iOS", "17.0", (16, 0)),
@@ -638,7 +638,8 @@ class Generator:
         if len(ios) == 1:
             return ios[0]
         if not ios:
-            raise SystemExit("error: macOS targets are out of scope; idev builds iOS-family targets only")
+            ios = apps
+            self.warn("no target declares an iOS platform; pick with --target")
         names = [o["name"] for _i, o in ios]
         if len(names) > 1:
             raise SystemExit("error: pass --target NAME; application targets: "

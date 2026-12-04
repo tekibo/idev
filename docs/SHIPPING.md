@@ -88,6 +88,15 @@ icons, and signing metadata when present). `--creation-date` or
 `SOURCE_DATE_EPOCH` makes the archive reproducible. Replacement is atomic; a
 failed run leaves an existing archive intact.
 
+## `idev ship-mac`
+
+`idev ship-mac [--notarize]` builds a macOS `.app` from the current SwiftPM
+package on Linux, bundles resources and extensions, signs with the Developer
+ID in `DEVELOPER_ID_DIR`, and optionally notarizes and staples. It uses
+`DARWIN_SDK_BUNDLE` and the private Python and `rcodesign`. Notarization needs
+the same App Store Connect key variables as `--upload`. This is a Linux build
+feature, not a macOS runtime feature.
+
 ## `idev xcodebuild`
 
 `idev xcodebuild` is the generic xcode arm's front door. It refuses React

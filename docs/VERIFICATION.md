@@ -44,6 +44,7 @@ Host: x86_64 Linux (CachyOS, glibc 2.44), 2026-12-05. Release `1.0.0`.
 | RN delivery: `--simulator`, `--xcarchive`, generic-path refusal | verified fixtures | valid `.xcarchive`; RN engine/Expo adapter unchanged; simulator runtime not run |
 | Expo/Metro | verified | Metro through the private Node; no system Node used |
 | `ship` flags, `--xcarchive`, `TRIPLE` | verified offline | archive layout, device stamp and tvOS TRIPLE; upload not run |
+| macOS app build/sign on Linux (`idev ship-mac`, macOS xcodebuild targets) | verified build / not run (notarization) | macOS `.app` built and signed from a SwiftPM package on Linux; notarization needs a Developer ID and App Store Connect credentials |
 | Device install/upload/signed IPA | not run | needs a physical device, paid identity and App Store Connect credentials |
 | LLDB, console, `ips-symbolicate`, `tailnet-tunnel` | verified fixtures / not run (device peer) | shadow LLDB and symbolication fixtures; no iPhone or Tailscale peer |
 
@@ -67,7 +68,7 @@ Host: x86_64 Linux (CachyOS, glibc 2.44), 2026-12-05. Release `1.0.0`.
 
 | Area | State | Reason |
 |---|---|---|
-| macOS app targets, `ship-mac`, `simctl-remote` | refused | macOS-only surface removed; `xcodebuild`/`xcbuild`/`xcrun` refuse macOS |
+| macOS runtime/simulator and remote-Mac control | refused | Apple's simulator runtime and `simctl-remote` need macOS. macOS app builds, signing and notarization run on Linux and are supported (`idev ship-mac`). |
 | Apple simulator runtime | refused | macOS-only; `ship --simulator` is build-only |
 | watchOS/visionOS installs | refused | out of scope; build and sign only |
 | `xcodebuild test`, UI tests, App Review, wireless iOS 26 installs | refused | require a simulator, XCTRunner or services outside this pipeline |
@@ -87,5 +88,6 @@ Host: x86_64 Linux (CachyOS, glibc 2.44), 2026-12-05. Release `1.0.0`.
   Tailscale peer, aarch64 hardware.
 - Known limitations: Swift Build's `/usr/include` probe, stock shell
   storyboards, NativeScript's external LLVM tree.
-- Refused: all macOS-only functionality and installs that require macOS,
-  XCTRunner or App Review.
+- Refused: macOS runtime-only functionality (simulator, remote Mac) and
+  installs that require macOS, XCTRunner or App Review. macOS app builds and
+  shipping on Linux are supported.

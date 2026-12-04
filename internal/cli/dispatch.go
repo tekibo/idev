@@ -75,6 +75,8 @@ func dispatch(args []string) int {
 		return XCArchive(args[1:])
 	case "xcframework":
 		return Xcframework(args[1:])
+	case "ship-mac":
+		return ShipMac(args[1:])
 	case "tomacco":
 		return Tomacco(args[1:])
 	case "lsp":

@@ -13,7 +13,7 @@ while [ $# -gt 0 ]; do
     --sdk | -sdk)
       case "$2" in
         iphonesimulator*) sdk=$XCODE/sdk-view/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk ;;
-        macosx*) echo "xcrun: macOS targets are out of scope; idev builds iOS-family targets only" >&2; exit 2 ;;
+        macosx*) sdk=$XCODE/sdk-view/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk ;;
         *) sdk=$XCODE/sdk-view/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk ;;
       esac
       shift 2

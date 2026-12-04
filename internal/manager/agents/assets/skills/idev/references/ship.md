@@ -41,6 +41,13 @@ idev xcarchive build/App.app --dsym build/dSYMs -o dist/App.xcarchive
 Runs offline on the private Python. `--creation-date` or `SOURCE_DATE_EPOCH`
 makes it reproducible.
 
+## macOS
+
+`idev ship-mac [--notarize]` builds and signs a macOS `.app` from the current
+SwiftPM package on Linux; notarization needs the same API key variables as
+`--upload`. This is a Linux build feature; the macOS runtime and simulator are
+out of scope.
+
 ## Flutter
 
 ```bash

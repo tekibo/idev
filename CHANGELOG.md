@@ -12,10 +12,11 @@
   global `--private` force the old fully isolated plan. Host use is read-only.
   `idev lsp` uses the private SourceKit-LSP matching the pinned Swift; the LSP
   initialize/root replay protocol is unchanged.
-- macOS-only surface removed: `idev ship-mac`, `provision-mac`, macOS targets
-  in the xcode arm and `idev simctl-remote` are gone. `idev ship --simulator`
-  builds the simulator app and stops build-only; simulator runtime is
-  macOS-only and out of scope.
+- macOS build surface retained: `idev ship-mac` and macOS targets in the xcode
+  arm build, sign and (with credentials) notarize on Linux. macOS
+  runtime-only features are out of scope: the Apple simulator runtime and
+  `idev simctl-remote` are refused/removed, and `idev ship --simulator`
+  builds the simulator app and stops build-only.
 - Release: `scripts/build-release` builds `dist/` with both `idev` binaries,
   every payload, both prebuilt xtool archives and `manifest.json`. The release
   workflow builds xtool on a real Swift toolchain per architecture
