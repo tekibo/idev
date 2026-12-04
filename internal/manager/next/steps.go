@@ -3,6 +3,7 @@ package next
 import (
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/tekibo/idev/internal/manager/doctor"
 	"github.com/tekibo/idev/internal/platform/config"
@@ -56,6 +57,18 @@ func agentsStep(cfg config.Config) Step {
 func sdkStep(checks map[string]doctor.Check) Step {
 	check, ok := checks["private.sdk"]
 	if ok && check.OK() {
+		if multi, found := checks["private.multi_platform"]; found && !multi.OK() {
+			command := "idev sdk build <Xcode.xip> <outdir> --install"
+			if multi.Hint != "" {
+				command = strings.TrimPrefix(multi.Hint, "run ")
+			}
+			return Step{
+				ID:      "sdk",
+				Label:   "Darwin SDK",
+				Detail:  multi.Detail,
+				Command: command,
+			}
+		}
 		return Step{ID: "sdk", Label: "Darwin SDK", Done: true}
 	}
 	return Step{

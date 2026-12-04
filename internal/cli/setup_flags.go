@@ -2,13 +2,14 @@ package cli
 
 import "fmt"
 
-const setupUsage = "Usage: idev setup [--flow <name>] [--no-expo] [--force] [--install-self] [--base] [--runtime] [--swift] [--node] [--xtool] [--source] [--apple-tools] [--python] [--pymobile] [--cocoapods] [--payloads] [--rcodesign] [--ipsw] [--swift-build] [--xcode] [--xcode-tools] [--dotnet] [--rust] [--games] [--shells] [--dry-run]"
+const setupUsage = "Usage: idev setup [--flow <name>] [--no-expo] [--force] [--install-self] [--base] [--runtime] [--swift] [--node] [--xtool] [--multi-platform] [--source] [--apple-tools] [--python] [--pymobile] [--cocoapods] [--payloads] [--rcodesign] [--ipsw] [--swift-build] [--xcode] [--xcode-tools] [--dotnet] [--rust] [--games] [--shells] [--dry-run]"
 
 type setupOptions struct {
 	force          bool
 	installSelf    bool
 	swiftOnly      bool
 	xtoolOnly      bool
+	multiPlatform  bool
 	xtoolSource    bool
 	runtimeOnly    bool
 	appleToolsOnly bool
@@ -33,6 +34,9 @@ func parseSetupOptions(args []string) (setupOptions, bool, error) {
 		case "--swift":
 			options.swiftOnly = true
 		case "--xtool":
+			options.xtoolOnly = true
+		case "--multi-platform":
+			options.multiPlatform = true
 			options.xtoolOnly = true
 		case "--source":
 			options.xtoolSource = true

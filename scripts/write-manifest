@@ -9,6 +9,7 @@ LOCK="$ROOT/internal/platform/config/sources.lock"
 
 APPLE_DEV=$(jq -r '.apple_dev.commit' "$LOCK")
 XTOOL_SHA=$(jq -r '.apple_dev.xtool_sha' "$LOCK")
+MP_XTOOL_SHA=$(jq -r '.apple_dev.multi_platform.xtool_sha' "$LOCK")
 RCS_VERSION=$(jq -r '.apple_dev.rcodesign.version' "$LOCK")
 RCS_AMD64_URL=$(jq -r '.apple_dev.rcodesign.amd64.url' "$LOCK")
 RCS_AMD64_SHA=$(jq -r '.apple_dev.rcodesign.amd64.sha256' "$LOCK")
@@ -103,6 +104,12 @@ cat > "$OUT/manifest.json" <<EOF
       "version": "$XTOOL_SHA",
       "url": "xtool-source-$XTOOL_SHA.tar.gz",
       "sha256": "$(sha "xtool-source-$XTOOL_SHA.tar.gz")",
+      "pin_source": "apple-dev"
+    },
+    "xtool-mp-source": {
+      "version": "$MP_XTOOL_SHA",
+      "url": "xtool-mp-source-$MP_XTOOL_SHA.tar.gz",
+      "sha256": "$(sha "xtool-mp-source-$MP_XTOOL_SHA.tar.gz")",
       "pin_source": "apple-dev"
     },
     "rcodesign-amd64": {

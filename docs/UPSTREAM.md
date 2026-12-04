@@ -69,6 +69,9 @@ from `x86sim/x86sim` `tools/dev/pins.toml`; the exact values live in
 | ipsw | `3.1.743` |
 | SDK stamp base | `epoch=4,darwinTools=1.1.0,oam=1.4.1` |
 | SDK stamp multi-platform | `epoch=6,darwinTools=1.2.0-x86sim.1,oam=1.4.1` |
+| Darwin toolset multi-platform | `v1.2.0-x86sim.1`, commit `b15c86a5b74914caeebddcd0663c4e3d0ff0b0cc`, LLVM `71b333ea9f71eac7078d389e991344315b29db53` |
+| AssetKit multi-platform | `x86sim/AssetKit` `ef657de4db8f395d5510efe997cecec8f94e2cea` (swift-png `8a0bcd4`, h `aa36268`) |
+| OAM runtime multi-platform | `1.4.1` from `xtool-org/OpenAppleMacros` |
 | portable Python | `3.12.16` from python-build-standalone `20261201` |
 | pymobiledevice3 | `11.58.0` (idev pin; upstream installs latest) |
 | Node | `26.14.0` official linux-x64/arm64 tarball + `SHASUMS256.txt` |
@@ -83,6 +86,9 @@ from `x86sim/x86sim` `tools/dev/pins.toml`; the exact values live in
 | Carthage | `0.40.0` |
 | .NET for iOS | SDK `10.0.404` (channel `10.0`), iOS workload `27.2.10000` |
 | Godot | `4.7.2` Linux editor + export templates, per-arch URL and SHA-256 plus the release SHA-512 in `sources.lock` |
+
+The base AssetKit `d797d6e` has no `BrandAssetsCompiler`; the multi-platform
+`ef657de` adds it, so tvOS `.brandassets` compile only after the pin bump.
 
 Swift is idev-owned and pinned in `internal/platform/config/sources.json`.
 Upstream does not pin Swift. idev uses the official 6.4.2 tarball. Node is
@@ -168,8 +174,13 @@ overlays.
 
 `install-toolchain.sh` supplies the xtool commit, OAM commit, rcodesign
 version, ipsw version, checksums, and the SDK stamp. The x86sim
-`tools/dev/pins.toml` supplies the multi-platform pins. Copy those values
-into `sources.lock`. Do not vendor either script.
+`tools/dev/pins.toml` supplies the multi-platform xtool and OAM-runtime pins.
+The full-SDK Darwin toolset is pinned in `Sources/XToolSupport/SDKBuilder.swift`
+(`darwinToolsVersion`/`oamVersion`), not in `pins.toml`; the AssetKit pin lives
+in the actool `Package.resolved` (and `payloads/apple-tools/darwin-tools`).
+Copy the resolved values into `sources.lock`. Do not vendor either script.
+The base and multi-platform pins are separate fields: the multi-platform set is
+selected only by `idev setup --multi-platform` and `idev sdk build`.
 
 The native runtime pins are idev-owned. `sources.lock` lists every Alpine
 package URL and SHA-256 for `amd64` and `arm64`; the package set is a prebuilt
@@ -224,7 +235,7 @@ port.
 | `payloads/apple-tools/device-run.sh` | Keep the upstream build, icon, install order. Use the apple-tools root for `tools/compile-app-icon.sh` and `tools/lldb-ios-shadow.sh`; cache the DDI, DeviceSupport and shadow under `$IDEV_HOME/cache/lldb-ios`. Userspace LLDB is the default; the kernel tunnel is the explicit privileged exception. |
 | `payloads/apple-tools/tools/lldb-ios-shadow.sh` | Read the SDK from `DARWIN_SDK_BUNDLE` (fall back to the SwiftPM location under `IDEV_HOME/.config`), cache under `$IDEV_HOME/cache/lldb-ios`, and use the private Swift on `PATH`. |
 | `payloads/apple-tools/tools/host-manifests.py` | Keep the transitive build-host rewrite. |
-| `payloads/apple-tools/tools/asc.py` | Prefer `DARWIN_SDK` for sdk-free, else `DARWIN_SDK_BUNDLE`; run through the private pymobiledevice3 venv. Keep the capability grants and `stamp-sdk`. |
+| `payloads/apple-tools/tools/asc.py` | Prefer `DARWIN_SDK` for sdk-free, else `DARWIN_SDK_BUNDLE`; run through the private pymobiledevice3 venv. Keep the capability grants and `stamp-sdk`; `stamp-sdk` selects the SDK from the app's `CFBundleSupportedPlatforms` (AppleTVOS/WatchOS/XROS) and patches that Mach-O platform, not iPhoneOS. |
 | `payloads/apple-tools/tools/provision-dev.py` | Run through the private pymobiledevice3 venv. |
 | `payloads/apple-tools/tools/ipad-screen.py` | Read `IPAD_SCREEN_CONFIG` and `IPAD_SCREEN_STATE`; install under `IPAD_SCREEN_BIN`; substitute the unit placeholders. Tailscale is userspace by default. |
 | `payloads/apple-tools/tools/ipad-screen.sh` | Use the private pymobiledevice3 interpreter; default config/state under `$IDEV_HOME`. |

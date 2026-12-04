@@ -44,6 +44,10 @@ API = "https://api.appstoreconnect.apple.com"
 IDENTITY_DIR = Path(os.environ.get("ASC_IDENTITY_DIR", Path.home() / ".config/omarchy-apple-dev/distribution"))
 TEST_IDENTITY_DIR = Path.home() / ".config/omarchy-apple-dev/test-identity"
 TEST_TEAM = "TEST000000"
+PLATFORM_SDKS = {"iPhoneOS": "iPhoneOS", "AppleTVOS": "AppleTVOS", "WatchOS": "WatchOS", "XROS": "XROS"}
+PLATFORM_MACHO = {"iPhoneOS": 2, "AppleTVOS": 3, "WatchOS": 4, "XROS": 11}
+
+
 def sdk_root() -> Path:
     # sdk-free/ship.sh sets DARWIN_SDK to the flat iPhoneOS.sdk; the normal
     # idev flows set DARWIN_SDK_BUNDLE to the xtool artifact bundle.
@@ -108,22 +112,23 @@ def rel(kind, ident):
 
 # -- stamp -------------------------------------------------------------------
 
-def sdk_settings_path():
+def sdk_settings_path(platform="iPhoneOS"):
     """The SDK stand-in directory, xtool layout first.
 
     Anything at the xtool path, even a file or dangling link, selects it: a
     broken xtool SDK must fail, not fall back.
     """
     root = sdk_root()
-    sdk = root / "Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk"
-    if not os.path.lexists(sdk):
+    name = PLATFORM_SDKS.get(platform, platform)
+    sdk = root / f"Developer/Platforms/{name}.platform/Developer/SDKs/{name}.sdk"
+    if name == "iPhoneOS" and not os.path.lexists(sdk):
         sdk = root / "iPhoneOS.sdk"
     return sdk
 
 
-def sdk_version_raw():
+def sdk_version_raw(platform="iPhoneOS"):
     """(Mach-O sdk field integer, SDKSettings) from the SDK stand-in."""
-    sdk = sdk_settings_path()
+    sdk = sdk_settings_path(platform)
     settings = json.loads((sdk / "SDKSettings.json").read_text())
     sdk_major, sdk_minor, sdk_patch = (int(p) for p in (settings["Version"].split(".") + ["0", "0"])[:3])
     if not (0 <= sdk_major <= 0xFFFF and 0 <= sdk_minor <= 0xFF and 0 <= sdk_patch <= 0xFF):
@@ -204,8 +209,8 @@ def stamp(app_dir, build_number):
           f"{', removed ' + str(len(junk)) + ' .DS_Store' if junk else ''}{flattened}")
 
 
-def set_macho_sdk(path, sdk_raw):
-    """Set the sdk version of every iOS LC_BUILD_VERSION in a thin 64-bit Mach-O. True if changed."""
+def set_macho_sdk(path, sdk_raw, platform=2):
+    """Set the sdk version of every matching thin 64-bit Mach-O LC_BUILD_VERSION. True if changed."""
     with path.open("rb") as f:
         if f.read(4) != b"\xcf\xfa\xed\xfe":
             return False
@@ -214,7 +219,7 @@ def set_macho_sdk(path, sdk_raw):
     off, changed = 32, False
     for _ in range(ncmds):
         cmd, size = struct.unpack_from("<2I", data, off)
-        if cmd == 0x32 and struct.unpack_from("<I", data, off + 8)[0] == 2:
+        if cmd == 0x32 and struct.unpack_from("<I", data, off + 8)[0] == platform:
             struct.pack_into("<I", data, off + 16, sdk_raw)
             changed = True
         off += size
@@ -227,20 +232,36 @@ def set_macho_sdk(path, sdk_raw):
 DYLIB_COMMANDS = {0xC, 0xD, 0x80000018, 0x8000001F, 0x80000023}
 
 
+def app_platform(app_dir):
+    """The app's device platform from CFBundleSupportedPlatforms, iPhoneOS by default."""
+    info_path = Path(app_dir) / "Info.plist"
+    if not info_path.is_file():
+        return "iPhoneOS"
+    info = plistlib.loads(info_path.read_bytes())
+    platforms = info.get("CFBundleSupportedPlatforms") or ["iPhoneOS"]
+    return PLATFORM_SDKS.get(platforms[0], platforms[0])
+
+
 def stamp_sdk(app_dir):
     """Device installs: write the real SDK version into every LC_BUILD_VERSION.
 
     The Linux link writes the deployment target into the sdk field, and iOS 26+
     runs an app whose sdk predates the iOS 26 SDK in compatibility mode. The
     App Store path fixes this inside stamp() (ITMS-90725); this is the same
-    Mach-O walk for the device path, with the plist work skipped.
+    Mach-O walk for the device path, with the plist work skipped. The SDK is the
+    one for the app's CFBundleSupportedPlatforms, so a tvOS build never gets the
+    iPhoneOS sdk field.
     """
-    sdk_raw, settings = sdk_version_raw()
+    platform = app_platform(app_dir)
+    if platform not in PLATFORM_SDKS:
+        print(f"Mach-O sdk not stamped: {platform} has no device SDK stand-in")
+        return
+    sdk_raw, settings = sdk_version_raw(platform)
     if not Path(app_dir).is_dir():
         die(f"{app_dir}: not a directory")
     patched = 0
     for path in Path(app_dir).rglob("*"):
-        if path.is_file() and not path.is_symlink() and set_macho_sdk(path, sdk_raw):
+        if path.is_file() and not path.is_symlink() and set_macho_sdk(path, sdk_raw, PLATFORM_MACHO[platform]):
             patched += 1
     print(f"Mach-O sdk {settings['Version']} in {patched} file(s)")
 

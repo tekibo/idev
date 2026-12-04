@@ -12,16 +12,24 @@ import (
 
 // Xtool runs any xtool command with the private environment.
 func Xtool(args []string) int {
-	return runXtool(args)
+	return runXtool(args, false)
+}
+
+// XtoolMultiPlatform runs xtool from the x86sim pin.
+func XtoolMultiPlatform(args []string) int {
+	return runXtool(args, true)
 }
 
 // DS runs xtool ds.
 func DS(args []string) int {
-	return runXtool(append([]string{"ds"}, args...))
+	return runXtool(append([]string{"ds"}, args...), false)
 }
 
-// SDK runs xtool sdk, with a parsed status read.
+// SDK runs xtool sdk, with a parsed status read and the pinned build.
 func SDK(args []string) int {
+	if len(args) > 0 && args[0] == "build" {
+		return SDKBuild(args[1:])
+	}
 	if len(args) == 2 && args[0] == "status" && wantsHelp(args[1:]) {
 		return helptree.Show([]string{"sdk", "status"}, JSON)
 	}
@@ -40,10 +48,10 @@ func SDK(args []string) int {
 		fmt.Println(string(data))
 		return 0
 	}
-	return runXtool(append([]string{"sdk"}, args...))
+	return runXtool(append([]string{"sdk"}, args...), false)
 }
 
-func runXtool(args []string) int {
+func runXtool(args []string, multi bool) int {
 	if len(args) == 0 {
 		fmt.Fprintln(os.Stderr, "Usage: idev xtool <args...>")
 		return 2
@@ -52,22 +60,34 @@ func runXtool(args []string) int {
 		fmt.Fprintln(os.Stderr, "idev xtool: auth is read-only; run xtool auth directly, then idev auth status")
 		return 2
 	}
-	manager := manager.New()
-	if !manager.Xtool.Available() {
+	app := manager.New()
+	path := app.Xtool.Path
+	if !multi && app.Config.MultiPlatformXtoolReady() &&
+		app.Config.SDKStamp() == app.Config.MultiPlatform().SDKStamp {
+		multi = true
+	}
+	if multi || multiPlatformTriple(args) {
+		if !app.Config.MultiPlatformXtoolReady() {
+			fmt.Fprintf(os.Stderr, "idev xtool: multi-platform xtool not installed at %s; run idev setup --multi-platform\n", app.Config.MultiPlatformXtoolBin())
+			return 127
+		}
+		path = app.Config.MultiPlatformXtoolBin()
+	}
+	if path == "" {
 		fmt.Fprintln(os.Stderr, "idev: xtool not found; run idev setup")
 		return 127
 	}
-	env := manager.Config.SwiftEnv()
+	env := app.Config.SwiftEnv()
 	if xtoolSDKCommand(args) {
-		env = manager.Config.BaseEnv()
+		env = app.Config.BaseEnv()
 	}
 	if xtoolBuildCommand(args) {
-		env = manager.Config.SwiftBuildEnv()
+		env = app.Config.SwiftBuildEnv()
 	}
-	if err := manager.RunCommand(context.Background(), manager.Xtool.Path, args, env, "",
+	if err := app.RunCommand(context.Background(), path, args, env, "",
 		os.Stdin, os.Stdout, os.Stderr, JSON); err != nil {
 		fmt.Fprintf(os.Stderr, "idev xtool: %v\n", err)
-		return manager.ExitCode(err)
+		return app.ExitCode(err)
 	}
 	return 0
 }

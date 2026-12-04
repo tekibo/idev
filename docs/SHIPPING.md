@@ -34,6 +34,14 @@ TRIPLE=arm64-apple-tvos idev ship --device # another platform
 `--device` and `--simulator` cannot be combined with `--upload` or
 `--xcarchive`; a device and a simulator build are also mutually exclusive.
 
+With the multi-platform SDK, `TRIPLE` builds through `idev xtool-mp` (the
+x86sim pin). `compile-app-icon.sh` reads the built app's
+`CFBundleSupportedPlatforms`, so a tvOS app compiles its `.brandassets` with
+`--target-device tv`. `asc.py stamp-sdk` selects the same platform's SDK
+(AppleTVOS, WatchOS or XROS) instead of writing the iPhoneOS sdk field into a
+non-iOS Mach-O. Apple TV install/launch remains device-gated; watchOS and
+visionOS are build and sign only.
+
 On a plain Linux host there is no CoreSimulator. `idev ship --simulator`
 still builds and lays out the app, then exits nonzero (`ship.sh` exit 3) with
 the exact reason and keeps the build. The row is **build-only** until a booted simulator is

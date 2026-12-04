@@ -3,6 +3,7 @@ package help
 func toolCommands() []*Command {
 	return append([]*Command{
 		xtoolCommand(),
+		xtoolMultiPlatformCommand(),
 		dsCommand(),
 		sdkCommand(),
 		helpCommand(),
@@ -16,6 +17,17 @@ func xtoolCommand() *Command {
 		Summary:     "Run any xtool command with the private environment.",
 		Usage:       "idev xtool <args...>",
 		Passthrough: true,
+	}
+}
+
+func xtoolMultiPlatformCommand() *Command {
+	return &Command{
+		Name:        "xtool-mp",
+		Group:       "Tools",
+		Summary:     "Run the x86sim xtool for tvOS, watchOS and visionOS.",
+		Usage:       "idev xtool-mp <args...>",
+		Passthrough: true,
+		Description: "Uses the multi-platform xtool from idev setup --multi-platform. idev xtool selects it automatically for a non-iOS --triple.",
 	}
 }
 
@@ -36,10 +48,14 @@ func sdkCommand() *Command {
 		Summary:     "Run xtool sdk and read the parsed status.",
 		Usage:       "idev sdk <args...>",
 		Passthrough: true,
-		Description: "Use 'idev sdk status --json' for the parsed SDK status.",
+		Description: "Use 'idev sdk status --json' for the parsed SDK status. 'idev sdk build' rebuilds from a user-supplied Xcode with the pinned multi-platform archives and asserts the SDK stamp.",
 		Children: []*Command{
 			{Name: "status", Summary: "Show the SDK status.", Usage: "idev sdk status [--json]", Options: []Option{
 				opt("--json", "Emit the parsed SDK status."),
+			}},
+			{Name: "build", Summary: "Build the multi-platform SDK from Xcode.xip.", Usage: "idev sdk build <Xcode.xip|Xcode.app> <outdir> [--install] [--json]", Options: []Option{
+				opt("--install", "Install the bundle after the stamp check."),
+				opt("--json", "Emit the build result."),
 			}},
 		},
 	}

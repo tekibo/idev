@@ -78,6 +78,14 @@ idev never installs or licenses Unity.
 `private.pod` runs the private wrapper and reports the installed Ruby and
 CocoaPods versions next to the pin.
 
+`private.multi_platform` compares the registered SDK's
+`darwin-sdk-version.txt` with
+`epoch=6,darwinTools=1.2.0-x86sim.1,oam=1.4.1`, lists the missing platforms
+out of the nine a full SDK ships, and checks `actool` in every platform's
+`Developer/usr/bin`. A base SDK or a slim SDK without tvOS/watchOS/visionOS is
+a WARN with the `idev sdk build <Xcode.xip> <outdir> --install` command; the
+phase is optional and never fails the host floor.
+
 `private.kmp` checks `$IDEV_HOME/kmp/build-framework.sh` and `build-app.sh`,
 then runs `java -version` and reports the JDK. A missing JDK is a `WARN`
 fixable by the user: the JDK on `PATH` and the project's Gradle wrapper are the

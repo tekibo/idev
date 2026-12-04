@@ -15,7 +15,28 @@ func buildActool(cfg config.Config, runner execx.Runner, payload string, force b
 }
 
 func buildOAM(cfg config.Config, runner execx.Runner, payload string, force bool, stdout, stderr io.Writer) (string, error) {
+	patch := filepath.Join(payload, "patches", "OpenAppleMacros-backticked-state.patch")
+	if err := applyPatch(cfg, runner, filepath.Join(payload, "oam"), patch); err != nil {
+		return "", err
+	}
 	return buildProduct(cfg, runner, filepath.Join(payload, "oam"), "OpenAppleMacrosServer", []string{"--build-system", "native", "--static-swift-stdlib"}, force, stdout, stderr)
+}
+
+// applyPatch applies the backticked-@State fix once. The payload is not a git
+// checkout, so git apply works directly on the tree.
+func applyPatch(cfg config.Config, runner execx.Runner, dir, patch string) error {
+	if !config.IsFile(patch) {
+		return fmt.Errorf("%w: %s", ErrPayloadMissing, patch)
+	}
+	git, ok := cfg.FindBinary("git")
+	if !ok {
+		return fmt.Errorf("OAM patch: private git is missing; run idev setup --runtime")
+	}
+	check := execx.Command{Name: git, Args: []string{"apply", "--reverse", "--check", patch}, Dir: dir, Env: cfg.BaseEnv()}
+	if err := runner.Run(check); err == nil {
+		return nil
+	}
+	return runner.Run(execx.Command{Name: git, Args: []string{"apply", patch}, Dir: dir, Env: cfg.BaseEnv()})
 }
 
 func buildProduct(cfg config.Config, runner execx.Runner, dir, product string, extra []string, force bool, stdout, stderr io.Writer) (string, error) {

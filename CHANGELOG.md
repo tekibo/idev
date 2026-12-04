@@ -11,6 +11,20 @@
   `UNITY_EDITOR` in batchmode, applies the Linux IL2CPP/libtool fixes, and
   `idev unity setup` refuses with the external prerequisite. Doctor reports
   both editors; `idev build` routes `project.godot` and Unity projects.
+- Multi-platform: the x86sim pin set is recorded in
+  `apple_dev.multi_platform` (`xtool 0a2b5d0`, SDK stamp
+  `epoch=6,darwinTools=1.2.0-x86sim.1,oam=1.4.1`, Darwin toolset
+  `v1.2.0-x86sim.1` at `b15c86a`, AssetKit `ef657de`, OAM runtime `1.4.1`).
+  `idev setup --multi-platform` builds the fork xtool beside the base pin;
+  `idev sdk build <Xcode.xip> <outdir> --install` downloads the pinned toolset
+  and OAM archives, builds the SDK, and refuses a wrong stamp or a missing
+  platform before installing. tvOS, watchOS and visionOS device and simulator
+  triples build through `idev xtool dev build --triple`; `TRIPLE` reaches the
+  ship path and `compile-app-icon.sh` handles `.brandassets` for tvOS. Watch
+  apps carry `WKWatchOnly` or the companion keys; arm64_32 links with the
+  toolset's chained-fixup `ld64.lld`. The base xtool pin and the RN arm are
+  unchanged. tvOS install/launch stays device-gated; watchOS and visionOS stay
+  build and sign only.
 - Shell arm: `idev setup --flow shells` installs the locked Capacitor 8.6.3
   and Cordova 13.0.0 CLIs into the private npm prefix at `$IDEV_HOME/shells`.
   `idev capacitor`, `idev ionic` and `idev cordova` run the shell CLI on the

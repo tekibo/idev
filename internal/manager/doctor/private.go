@@ -47,6 +47,7 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 		privateFile("private.swift_build", cfg.Path("bin", "expo-build-bin"), "install expo-build-bin"),
 		privateFile("private.swbbuildservice", cfg.Path("bin", "SWBBuildService"), "install SWBBuildService"),
 		privateFile("private.sdk", sdkInfo, "run xtool setup with Xcode.xip"), privateOptionalFile("private.apple_tools", actool, "run idev setup --apple-tools"),
+		multiPlatformCheck(cfg),
 		flutterCheck(cfg, runner),
 		kmpCheck(cfg, runner),
 		privateOptionalFile("private.reactnative", cfg.Path("react-native", "tools", "node-darwin.js"), "run idev setup"),

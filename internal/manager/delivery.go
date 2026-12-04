@@ -22,7 +22,7 @@ func (a *App) ShipCommand(args []string, extraEnv map[string]string) (UpstreamCo
 	if err != nil {
 		return UpstreamCommand{}, err
 	}
-	command.Env = a.Config.SwiftEnvWith(extraEnv)
+	command.Env = a.Config.SwiftBuildEnvWith(extraEnv)
 	return command, nil
 }
 

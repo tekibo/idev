@@ -67,15 +67,16 @@ type ShellsPin struct {
 
 // AppleDevLock is the maintainer provenance lock.
 type AppleDevLock struct {
-	Repo      string    `json:"repo"`
-	Commit    string    `json:"commit"`
-	XtoolRepo string    `json:"xtool_repo"`
-	XtoolSHA  string    `json:"xtool_sha"`
-	OamRepo   string    `json:"oam_repo"`
-	OamSHA    string    `json:"oam_sha"`
-	SDKStamp  string    `json:"sdk_stamp"`
-	Rcodesign BinaryPin `json:"rcodesign"`
-	Ipsw      BinaryPin `json:"ipsw"`
+	Repo          string            `json:"repo"`
+	Commit        string            `json:"commit"`
+	XtoolRepo     string            `json:"xtool_repo"`
+	XtoolSHA      string            `json:"xtool_sha"`
+	OamRepo       string            `json:"oam_repo"`
+	OamSHA        string            `json:"oam_sha"`
+	SDKStamp      string            `json:"sdk_stamp"`
+	MultiPlatform MultiPlatformLock `json:"multi_platform"`
+	Rcodesign     BinaryPin         `json:"rcodesign"`
+	Ipsw          BinaryPin         `json:"ipsw"`
 }
 
 // IdevLock is the maintainer pin for the React Native and Expo stack.

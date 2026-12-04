@@ -43,6 +43,18 @@ func (s *Services) ResolveSDK() {
 		return
 	}
 	if !s.Xtool.Available() {
+		if !s.Config.MultiPlatformXtoolReady() {
+			return
+		}
+		client := &xtool.Client{Runner: s.Runner, Path: s.Config.MultiPlatformXtoolBin(), Env: s.Config.BaseEnv()}
+		var out bytes.Buffer
+		if err := client.SDKStatus(&out, io.Discard); err != nil {
+			return
+		}
+		root := xtool.ParseSDKPath(out.String())
+		if root != "" && config.IsFile(filepath.Join(root, "info.json")) {
+			s.Config.SDKRootPath = root
+		}
 		return
 	}
 	var out bytes.Buffer
