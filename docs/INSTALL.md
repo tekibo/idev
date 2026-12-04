@@ -80,6 +80,7 @@ idev auth status --json   # before
 idev auth migrate         # copy -> verify -> swap -> verify, rollback on drift
 idev auth status --json   # same account, team and expiry
 idev auth confirm         # remove the backup when satisfied
+idev auth migrate --adopt # re-record the account after an intentional xtool login
 ```
 
 The token stays at `~/.config/xtool/data/XTLAuthToken` for xtool and the

@@ -33,10 +33,10 @@ func updateApply(args []string) (code int) {
 		fmt.Fprintln(os.Stderr, "Usage: idev update apply [--all] [component]")
 		return 2
 	}
-	if code := autoMigrateSources(); code != 0 {
+	if code = authPreflight("idev update", false); code != 0 {
 		return code
 	}
-	if code = authPreflight("idev update", false); code != 0 {
+	if code := autoMigrateSources(); code != 0 {
 		return code
 	}
 	defer func() {
