@@ -56,6 +56,9 @@ func Build(cfg config.Config, projectDir string) Plan {
 		xcodeStep(cfg, info),
 		agentsStep(cfg),
 	}
+	if step := kmpToolchainStep(checks, info); step != nil {
+		steps = append(steps, *step)
+	}
 	projectStep, bundleStep := projectSteps(info)
 	steps = append(steps, projectStep)
 	if bundleStep != nil {

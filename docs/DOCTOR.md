@@ -56,6 +56,12 @@ without a Rust project; `idev rust setup` installs the toolchain.
 `private.pod` runs the private wrapper and reports the installed Ruby and
 CocoaPods versions next to the pin.
 
+`private.kmp` checks `$IDEV_HOME/kmp/build-framework.sh` and `build-app.sh`,
+then runs `java -version` and reports the JDK. A missing JDK is a `WARN`
+fixable by the user: the JDK on `PATH` and the project's Gradle wrapper are the
+only external Kotlin Multiplatform prerequisites, and idev never installs
+either. The check is optional until `idev setup --flow kmp` installs the arm.
+
 `private.xcode_arm` runs `sweetpad --version` and checks the arm commands at
 `$IDEV_HOME/xcode/bin`; its version is the sweetpad pin. `private.xcode_sdk_view`
 reports `$IDEV_HOME/xcode/sdk-view`, the shared SDK it was built from, and
