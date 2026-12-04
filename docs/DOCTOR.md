@@ -20,21 +20,25 @@ The top-level fields are:
 | `summary` | counts by status |
 
 Each check includes `id`, `class`, `status`, `fixable_by`, `detail`, `hint`,
-and `critical`. The legacy `manager` and `system_plan` fields are gone: there is
-no package plan to report.
+`critical`, and `version` when the tool reports one. The legacy `manager` and
+`system_plan` fields are gone: there is no package plan to report.
 
 ## What it checks
 
 | Area | Examples |
 |---|---|
 | Host floor | Linux, architecture, glibc, `/bin/sh`, coreutils, USB access |
-| Private runtime | Swift, Python, Node, Ruby, git, OpenSSL, libimobiledevice, usbmuxd |
+| Private runtime | Swift, Node (with its version), Python, Ruby, git, OpenSSL, libimobiledevice, usbmuxd |
 | Auth state | xtool token, token hash, pairing records, `idev auth status` |
 | Shared toolchain | xtool, pymobiledevice3, CocoaPods, rcodesign, ipsw |
 | Apple tooling | Darwin SDK, `actool`, OAM |
 | Arms | RN, xcode, xcode-tools, Flutter, KMP, dotnet, rust, shells |
 | iPad viewer (optional) | userspace Tailscale, viewer script, device transport |
 | Project | project kind, bundle ID, and build files |
+
+The private Node check runs `$IDEV_HOME/node/bin/node --version` and reports that
+version in text and JSON. A missing executable, or one that differs from the
+lock pin, fails the check with the expected path.
 
 ## Host floor
 

@@ -21,9 +21,13 @@ func (s *Services) ReactNativeCommand(args []string) (execx.Command, error) {
 	if err != nil {
 		return execx.Command{}, err
 	}
+	node, err := s.Config.RequireNode()
+	if err != nil {
+		return execx.Command{}, err
+	}
 	return execx.Command{
-		Name: cli,
-		Args: s.reactNativeDeviceArgs(args),
+		Name: node,
+		Args: append([]string{cli}, s.reactNativeDeviceArgs(args)...),
 		Dir:  s.Config.Project,
 		Env:  s.Config.ReactNativeEnv(hook),
 	}, nil

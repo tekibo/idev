@@ -51,6 +51,8 @@ func (s *Service) ApplySetupFlow(ctx context.Context, plan SetupFlowPlan, force 
 		switch component {
 		case "swift":
 			_, err = s.Components.InstallSwift(ctx, force, stdout)
+		case "node":
+			_, err = s.Components.InstallNode(ctx, force, stdout)
 		case "xtool":
 			_, err = s.Components.InstallXtool(ctx, force, stdout, stderr)
 		case "pymobiledevice3":

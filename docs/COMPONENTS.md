@@ -15,7 +15,7 @@ diagnostic, not an installer.
 |---|---|
 | `Swift` | Official swift.org toolchain and SourceKit-LSP |
 | `Python` | Private interpreter for pymobiledevice3 and the helper scripts |
-| `Node` | Private Node for React Native, Expo and the JavaScript shells |
+| `Node` | Official Node runtime, pinned per architecture, for React Native, Expo and the JavaScript shells |
 | `Ruby` | Homebrew portable Ruby for the CocoaPods layer |
 | `git` | Private git for xtool and Swift packages |
 | `OpenSSL`, `libimobiledevice`, `usbmuxd` | Device transport, built into the private runtime |
@@ -75,6 +75,7 @@ registrations resolve from the root. After a move, `idev repair` re-registers
 them; a bind mount is the fallback for a tool with a hardcoded path.
 
 - Swift: `$IDEV_HOME/toolchains/swift-6.4.2`
+- Node: `$IDEV_HOME/node`; `node`, `npm` and `npx` live in `$IDEV_HOME/node/bin`
 - xtool: `$IDEV_HOME/lib/xtool/<sha>`
 - apple-tools: `$IDEV_HOME/apple-tools`
 - RN arm: `$IDEV_HOME/react-native`

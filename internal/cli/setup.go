@@ -39,14 +39,14 @@ func setupBody(args []string) int {
 			payloadsOnly = true
 		case "--base":
 			baseOnly = true
-		case "--rcodesign", "--ipsw", "--swift-build":
+		case "--rcodesign", "--ipsw", "--swift-build", "--node":
 			b8 = append(b8, arg)
 		case "--dry-run":
 			dryRun = true
 		case "--json":
 			asJSON = true
 		case "-h", "--help":
-			fmt.Println("Usage: idev setup [--flow <name>] [--no-expo] [--force] [--install-self] [--base] [--swift] [--xtool] [--apple-tools] [--pymobile] [--cocoapods] [--payloads] [--rcodesign] [--ipsw] [--swift-build] [--dry-run]")
+			fmt.Println("Usage: idev setup [--flow <name>] [--no-expo] [--force] [--install-self] [--base] [--swift] [--node] [--xtool] [--apple-tools] [--pymobile] [--cocoapods] [--payloads] [--rcodesign] [--ipsw] [--swift-build] [--dry-run]")
 			return 0
 		default:
 			fmt.Fprintf(os.Stderr, "idev setup: unknown option %q\n", arg)
@@ -103,7 +103,7 @@ func setupBody(args []string) int {
 	}
 	if len(b8) > 0 {
 		if swiftOnly || xtoolOnly || appleToolsOnly || pymobileOnly || cocoapodsOnly {
-			fmt.Fprintln(os.Stderr, "idev setup: --rcodesign/--ipsw/--swift-build run as their own setup step")
+			fmt.Fprintln(os.Stderr, "idev setup: --rcodesign/--ipsw/--swift-build/--node run as their own setup step")
 			return 2
 		}
 		return setupB8(b8, force, dryRun)

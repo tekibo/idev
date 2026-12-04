@@ -20,5 +20,8 @@ func Command(cfg config.Config, args []string) (execx.Command, error) {
 	if _, err := HookPath(cfg.Home); err != nil {
 		return execx.Command{}, err
 	}
+	if _, err := cfg.RequireNode(); err != nil {
+		return execx.Command{}, err
+	}
 	return execx.Command{Name: wrapper, Args: args, Dir: cfg.Project, Env: cfg.ReactNativeEnv("")}, nil
 }
