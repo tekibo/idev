@@ -66,6 +66,10 @@ func Build(args []string) int {
 		return Dotnet(armArgs)
 	case "rust":
 		return Rust(armArgs)
+	case "godot":
+		return Godot(armArgs)
+	case "unity":
+		return Unity(armArgs)
 	case "capacitor":
 		return Capacitor(armArgs)
 	case "cordova":

@@ -8,6 +8,8 @@ func nativeCommands() []*Command {
 		flutterCommand(),
 		dotnetCommand(),
 		rustCommand(),
+		godotCommand(),
+		unityCommand(),
 		capacitorCommand(),
 		ionicCommand(),
 		cordovaCommand(),

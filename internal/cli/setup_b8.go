@@ -11,7 +11,7 @@ func setupB8Step(b8 []string, swiftOnly, xtoolOnly, appleToolsOnly, pymobileOnly
 		return 0, false
 	}
 	if swiftOnly || xtoolOnly || appleToolsOnly || pymobileOnly || cocoapodsOnly {
-		fmt.Fprintln(os.Stderr, "idev setup: --rcodesign/--ipsw/--swift-build/--node/--xcode/--xcode-tools/--dotnet/--rust/--shells run as their own setup step")
+		fmt.Fprintln(os.Stderr, "idev setup: --rcodesign/--ipsw/--swift-build/--node/--xcode/--xcode-tools/--dotnet/--rust/--games/--shells run as their own setup step")
 		return 2, true
 	}
 	return setupB8(b8, force, dryRun), true
@@ -50,6 +50,10 @@ func setupB8(flags []string, force, dryRun bool) int {
 			}
 		case "--rust":
 			if code := setupRust(force, dryRun); code != 0 {
+				return code
+			}
+		case "--games":
+			if code := setupGames(force, dryRun); code != 0 {
 				return code
 			}
 		case "--shells":

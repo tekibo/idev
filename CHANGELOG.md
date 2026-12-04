@@ -2,6 +2,15 @@
 
 ## Unreleased — 1.0 target
 
+- Game shells: `idev setup --flow games` installs the Godot export driver and
+  the pinned Godot 4.7.2 Linux editor plus its iOS export template under
+  `$IDEV_HOME/games` (per-arch URL, SHA-256 and the release SHA-512 in
+  `sources.lock`). `idev godot export` writes the iOS Xcode project headless;
+  `idev godot build` then builds it unsigned for arm64 devices with
+  `idev xcodebuild`. Unity is external: `idev unity export` drives
+  `UNITY_EDITOR` in batchmode, applies the Linux IL2CPP/libtool fixes, and
+  `idev unity setup` refuses with the external prerequisite. Doctor reports
+  both editors; `idev build` routes `project.godot` and Unity projects.
 - Shell arm: `idev setup --flow shells` installs the locked Capacitor 8.6.3
   and Cordova 13.0.0 CLIs into the private npm prefix at `$IDEV_HOME/shells`.
   `idev capacitor`, `idev ionic` and `idev cordova` run the shell CLI on the

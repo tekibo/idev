@@ -40,6 +40,12 @@ func detectFront(dir string) (Info, bool) {
 	if path, ok := hasDotnetProject(dir); ok {
 		return inspectDotnet(dir, path), true
 	}
+	if hasFile(dir, "project.godot") {
+		return inspectGodot(dir), true
+	}
+	if hasFile(dir, filepath.Join("ProjectSettings", "ProjectVersion.txt")) {
+		return inspectUnity(dir), true
+	}
 	return Info{}, false
 }
 

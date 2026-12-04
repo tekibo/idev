@@ -33,6 +33,9 @@ done < <(jq -r '.components | to_entries[] | [.key, .value.version, .value.url, 
 source_pin=$(jq -r '.components["xtool-source"].version // empty' "$MANIFEST")
 [ "$source_pin" = "$PIN" ] || fail "xtool-source pin $source_pin does not match $PIN"
 
+jq -e '.components.games | length > 0' "$MANIFEST" >/dev/null || fail "games payload is missing"
+games_version=$(jq -r '.components.games.version // empty' "$MANIFEST")
+[ "$games_version" = "$(jq -r '.version' "$MANIFEST")" ] || fail "games payload version $games_version does not match the release"
 jq -e '.components.rust | length > 0' "$MANIFEST" >/dev/null || fail "rust payload is missing"
 rust_version=$(jq -r '.components.rust.version // empty' "$MANIFEST")
 [ "$rust_version" = "$(jq -r '.version' "$MANIFEST")" ] || fail "rust payload version $rust_version does not match the release"

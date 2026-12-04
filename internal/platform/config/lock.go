@@ -89,6 +89,7 @@ type IdevLock struct {
 	Sweetpad        BinaryPin     `json:"sweetpad"`
 	Dotnet          DotnetPin     `json:"dotnet"`
 	Rust            RustPin       `json:"rust"`
+	Games           GamesPin      `json:"games"`
 	XcodeTools      XcodeToolsPin `json:"xcode_tools"`
 	Shells          ShellsPin     `json:"shells"`
 }

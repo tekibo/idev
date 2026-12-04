@@ -138,6 +138,7 @@ idev setup --flow flutter
 idev setup --flow kmp
 idev setup --flow dotnet
 idev setup --flow rust                    # Rust toolchain and iOS targets
+idev setup --flow games                   # Godot editor/template + game export drivers
 idev setup --xcode                       # generic Xcode and CocoaPods
 idev setup --xcode-tools                 # Carthage, XcodeGen, Tuist
 ```

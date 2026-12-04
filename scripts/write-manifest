@@ -87,6 +87,12 @@ cat > "$OUT/manifest.json" <<EOF
       "sha256": "$(sha "rust-$VERSION.tar.gz")",
       "pin_source": "idev"
     },
+    "games": {
+      "version": "$VERSION",
+      "url": "games-$VERSION.tar.gz",
+      "sha256": "$(sha "games-$VERSION.tar.gz")",
+      "pin_source": "idev"
+    },
     "shells": {
       "version": "$VERSION",
       "url": "shells-$VERSION.tar.gz",

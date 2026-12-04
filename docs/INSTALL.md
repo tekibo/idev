@@ -76,6 +76,7 @@ idev setup --ipsw
 idev setup --swift-build
 idev setup --xcode
 idev setup --rust
+idev setup --games
 ```
 
 `--dry-run` prints the plan without installing. `idev setup --xtool --dry-run`
@@ -180,8 +181,15 @@ idev setup --flow flutter
 idev setup --flow kmp
 idev setup --flow dotnet
 idev setup --flow rust
-idev setup --flow shells   # Capacitor, Ionic, Cordova
+idev setup --flow games           # Godot editor + iOS template, Unity export driver
+idev setup --flow shells          # Capacitor, Ionic, Cordova
 ```
+
+The `games` flow installs the game-shell payload and the pinned Godot 4.7.2
+Linux editor with its iOS export template (about 1.3 GB downloaded once; only
+`templates/ios.zip` is kept). `idev godot setup` reruns just that step. Unity
+is external: the flow installs the export driver only, and `idev unity setup`
+prints the editor prerequisite instead of installing anything.
 
 The Flutter flow installs the arm and the shared CocoaPods layer. The Flutter
 SDK itself is external: install it and put `flutter` on `PATH` (or set

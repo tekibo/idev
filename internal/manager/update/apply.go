@@ -22,7 +22,7 @@ func (s *Service) UpdateApply(ctx context.Context, component string, stdout, std
 		return err
 	}
 	switch component {
-	case "react-native", "apple-tools", "flutter", "kmp", "rust", "dotnet", "shells":
+	case "react-native", "apple-tools", "flutter", "kmp", "rust", "dotnet", "games", "shells":
 		return s.applyPayload(ctx, manifestFile, component, stdout, stderr)
 	case "xtool":
 		_, err := s.Components.InstallXtool(ctx, true, false, stdout, stderr)
@@ -59,6 +59,9 @@ func (s *Service) UpdateApply(ctx context.Context, component string, stdout, std
 		return err
 	case "dotnet-toolchain":
 		_, err := s.Components.InstallDotnet(ctx, true, stdout, stderr)
+		return err
+	case "godot-toolchain":
+		_, err := s.Components.InstallGodot(ctx, true, stdout)
 		return err
 	case "idev":
 		return s.applyManager(ctx, manifestFile, stdout, stderr)

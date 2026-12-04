@@ -50,6 +50,8 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 		flutterCheck(cfg, runner),
 		kmpCheck(cfg, runner),
 		privateOptionalFile("private.reactnative", cfg.Path("react-native", "tools", "node-darwin.js"), "run idev setup"),
+		godotCheck(cfg),
+		unityCheck(cfg, projectDir),
 	}
 	if config.IsFile(cfg.Path("bin", "ipad-screen")) {
 		checks = append(checks, tailscaleCheck(cfg), ipadScreenCheck(cfg))

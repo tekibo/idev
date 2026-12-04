@@ -40,6 +40,7 @@ func specs() []spec {
 		{ID: "kmp", Label: "Kotlin Multiplatform scripts", Paths: homePaths("kmp")},
 		{ID: "dotnet", Label: ".NET for iOS SDK and workload", Paths: dotnetPaths},
 		{ID: "rust", Label: "Rust toolchain and iOS targets", Keepable: true, Paths: rustPaths},
+		{ID: "games", Label: "Godot editor, iOS templates, and game shell drivers", Keepable: true, Paths: homePaths("games")},
 		{ID: "shells", Label: "JavaScript shell CLIs (Capacitor, Cordova)", Keepable: true, Paths: homePaths("shells")},
 		{ID: "apple-tools", Label: "Darwin tools, OAM payload, and iPad viewer", Paths: appleToolsPaths},
 		{ID: "agents", Label: "Agent skill", Paths: agentPaths},

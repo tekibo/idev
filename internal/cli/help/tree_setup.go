@@ -43,6 +43,7 @@ func setupCommand() *Command {
 			opt("--xcode-tools", "Build Carthage, XcodeGen and Tuist from the pinned sources."),
 			opt("--dotnet", "Install the private .NET SDK and iOS workload."),
 			opt("--rust", "Install the private rustup toolchain and iOS targets."),
+			opt("--games", "Install the Godot editor and iOS template, and the Unity export driver."),
 			opt("--shells", "Install the shell payload and pinned shell CLIs into the private npm prefix."),
 			opt("--dry-run", "Print the plan without installing."),
 			opt("--json", "Emit the base plan as JSON. Requires --base --dry-run."),
