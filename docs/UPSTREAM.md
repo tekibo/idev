@@ -184,7 +184,8 @@ port.
 |---|---|
 | `payloads/apple-tools/ship.sh` | Resolve the SDK from `DARWIN_SDK_BUNDLE`; fail loudly when it is absent. Keep `--simulator`, `--xcarchive` and `TRIPLE`. |
 | `payloads/apple-tools/tools/compile-app-icon.sh` | Resolve the SDK from `DARWIN_SDK_BUNDLE`; take the platform from the app; handle `.brandassets`. |
-| `payloads/apple-tools/device-run.sh` | Keep the upstream build, icon, install order. Use the apple-tools root for `tools/compile-app-icon.sh` and `tools/lldb-ios-shadow.sh`. |
+| `payloads/apple-tools/device-run.sh` | Keep the upstream build, icon, install order. Use the apple-tools root for `tools/compile-app-icon.sh` and `tools/lldb-ios-shadow.sh`; cache the DDI, DeviceSupport and shadow under `$IDEV_HOME/cache/lldb-ios`. Userspace LLDB is the default; the kernel tunnel is the explicit privileged exception. |
+| `payloads/apple-tools/tools/lldb-ios-shadow.sh` | Read the SDK from `DARWIN_SDK_BUNDLE` (fall back to the SwiftPM location under `IDEV_HOME/.config`), cache under `$IDEV_HOME/cache/lldb-ios`, and use the private Swift on `PATH`. |
 | `payloads/apple-tools/tools/host-manifests.py` | Keep the transitive build-host rewrite. |
 | `payloads/apple-tools/tools/asc.py` | Prefer `DARWIN_SDK` for sdk-free, else `DARWIN_SDK_BUNDLE`; run through the private pymobiledevice3 venv. Keep the capability grants and `stamp-sdk`. |
 | `payloads/apple-tools/tools/provision-dev.py` | Run through the private pymobiledevice3 venv. |
@@ -262,9 +263,9 @@ port.
 | xcarchive | `idev xcarchive ...` | new |
 | xcframework | `idev xcframework ...` | new |
 | macOS shipping | `idev ship-mac ...` | new |
-| crash symbolication | `idev ips-symbolicate ...` | new |
+| crash symbolication | `idev ips-symbolicate ...` | exists |
 | remote simulator | `idev simctl-remote ...` | new |
-| tailnet tunnel | `idev tailnet-tunnel ...` | new |
+| tailnet tunnel | `idev tailnet-tunnel ...` | exists |
 | Tomacco registration | `idev tomacco ...` | optional passthrough |
 
 `compat-suite.py`, `push-demo.sh`, `m5-install`, `car_check`, `macho-lint`,
