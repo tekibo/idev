@@ -41,6 +41,11 @@ idev doctor        # the full diagnostic report
   in a loop.
 - **No AUR and no package manager.** Swift, Python, Node, Ruby and the helper
   binaries come from `$IDEV_HOME`.
+- **The root is relocatable.** After a move, run `idev repair`; use a bind mount
+  only when a tool still needs the old hardcoded path.
+- **The RN arm is protected.** Never route Expo or React Native through the
+  generic `xcodebuild`, `xcbuild` or sweetpad path. Use `idev expo`, `idev rn`
+  or `idev build`.
 - Secrets stay out of commands, logs, docs, tests, and chat.
 
 ## Command map
@@ -101,7 +106,8 @@ without building. `idev project info --json` prints the typed descriptor.
 - `idev launch-app --bundle-id <id>` launches an installed app.
 - The installed identifier may be `XTL-<team>.<id>`; that is the signed installed
   value, not a new App ID.
-- `idev auth status --json` reads the xtool account. `idev auth login` signs in.
+- `idev auth status --json` reads the xtool account. idev auth is read-only:
+  the user signs in through xtool directly only when needed.
 
 ## When something fails
 

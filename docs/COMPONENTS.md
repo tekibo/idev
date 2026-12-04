@@ -25,7 +25,9 @@ diagnostic, not an installer.
 ## Arms
 
 Each arm has its own root, engine and environment. They share apple-tools,
-xtool, pymobiledevice3, rcodesign and ipsw.
+xtool, pymobiledevice3, rcodesign and ipsw. The RN arm is protected:
+`idev xcodebuild` refuses RN and Expo projects, and the xcode arm never mutates
+the SDK view the RN arm overlays.
 
 | Arm | Purpose |
 |---|---|
@@ -67,6 +69,10 @@ reason. `idev build --json` reports the kind, arm, and command without building.
 | `Agent skill` | Embedded `idev` skill in `$IDEV_HOME/skills/idev` |
 
 ## Paths
+
+The paths below are relative to `$IDEV_HOME`, which is relocatable. Wrappers and
+registrations resolve from the root. After a move, `idev repair` re-registers
+them; a bind mount is the fallback for a tool with a hardcoded path.
 
 - Swift: `$IDEV_HOME/toolchains/swift-6.4.2`
 - xtool: `$IDEV_HOME/lib/xtool/<sha>`
