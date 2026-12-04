@@ -66,6 +66,8 @@ func Build(args []string) int {
 		return Dotnet(armArgs)
 	case "rust":
 		return Rust(armArgs)
+	case "xcodebuild":
+		return XcodeBuild(armArgs)
 	default:
 		fmt.Fprintf(os.Stderr, "idev build: no arm for %q\n", route.Arm)
 		return 2

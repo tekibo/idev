@@ -33,6 +33,8 @@ func dispatch(args []string) int {
 		return Xcode(args[1:])
 	case "xcodebuild":
 		return XcodeBuild(args[1:])
+	case "xcbuild":
+		return Xcbuild(args[1:])
 	case "new":
 		return NewProject(args[1:])
 	case "config":

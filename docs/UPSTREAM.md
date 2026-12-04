@@ -115,8 +115,9 @@ archives against that toolchain's signed manifest. The `aarch64-apple-ios` and
 | `device-run.sh` | `payloads/apple-tools/device-run.sh` |
 | `ship-mac.sh` | `payloads/apple-tools/ship-mac.sh` |
 | `tools/*` payload files | `payloads/apple-tools/tools/` |
-| `tools/build-project`, `tools/buildproject/` | `payloads/apple-tools/` |
-| `tools/xcbuild.py`, `tools/xcarchive`, `tools/xcframework.py` | `payloads/apple-tools/` |
+| `tools/build-project`, `tools/buildproject/` | `payloads/xcode/tools/` |
+| `tools/xcbuild.py`, `tools/xcframework.py`, `tools/xcodeproj2xtool.py` | `payloads/xcode/tools/` |
+| `tools/xcarchive` | `payloads/apple-tools/tools/` |
 | `tools/lldb-ios-shadow.sh` | `payloads/apple-tools/tools/` |
 | `tools/systemd/pymobiledevice3-tunneld.service.in` | payload; userspace path only by default |
 | `tools/ipad-screen.py`, `tools/ipad-screen.sh`, `tools/ipad-screen@.service` | `payloads/apple-tools/tools/`; Tailscale is userspace |
@@ -135,7 +136,7 @@ to run it, so it ships.
 
 | Arm | Upstream path | idev source | Install root |
 |---|---|---|---|
-| xcode | `swiftbuild/`, `linux-bin/`, `tools/xcbuild.py`, `tools/xcarchive`, `tools/xcframework.py` | `payloads/apple-tools/`, `payloads/xcode/` | `$IDEV_HOME/xcode` |
+| xcode | `swiftbuild/`, `linux-bin/`, `tools/xcbuild.py`, `tools/xcframework.py`, `tools/build-project`, `tools/buildproject/` | `payloads/xcode/` | `$IDEV_HOME/xcode` |
 | xcode-tools | `carthage/`, `xcodegen/`, `tuist/`, `fastlane/` | `payloads/xcode-tools/` | `$IDEV_HOME/xcode-tools` |
 | Flutter | `flutter/` | `payloads/flutter/` | `$IDEV_HOME/flutter` |
 | KMP | `kmp/` | `payloads/kmp/` | `$IDEV_HOME/kmp` |
@@ -162,6 +163,11 @@ musl tree, not an upstream source build. Refresh it only as a deliberate pin
 bump and run `scripts/check-manifest` afterward. Prebuilt xtool archives are
 release artifacts: when they are absent, the manifest records the exact blocked
 reason instead of advertising the source archive as prebuilt.
+
+sweetpad's Linux CLI is pinned in `sources.lock` (`idev.sweetpad`) by version and
+per-architecture URL and SHA-256; `payloads/xcode` is a separate idev release
+archive with the arm commands. The xcode arm is built from those two inputs and
+never from an unpinned installer script.
 
 ### Excluded
 
@@ -222,7 +228,7 @@ port.
 | `payloads/flutter/tools/pod-plugins.py` | Use the shared CocoaPods layer; never the RN arm. |
 | `payloads/kmp/build-framework.sh` | Require `IDEV_HOME` and `DARWIN_SDK_BUNDLE`; cache and `KONAN_DATA_DIR` under `$IDEV_HOME/cache/kmp`; download with the private Python and keep the pinned LLVM/libffi digests; the JDK is external. |
 | `payloads/kmp/build-app.sh` | Ship through `apple-tools/ship.sh` under the Swift Build environment (no `DEVELOPER_DIR`); copy the dependency Compose resources into the `.app`; a KMP xtool app routes here, never through the generic xtool build or an RN path. |
-| `payloads/xcode/` | sweetpad, `linux-bin`, `xcbuild`, `xcarchive`, `xcframework`; own SDK view; no mutation of the RN SDK. |
+| `payloads/xcode/` | sweetpad, `linux-bin`, `xcbuild`, `xcframework`, `build-project`; own SDK view; no mutation of the RN SDK. |
 | `payloads/rust/` | Private rustup and targets; SDK and clang from `$IDEV_HOME`; standalone xcrun; `build.py` on private Python. |
 | `internal/tools/installers/cocoapods/` | Portable Ruby + `gems.lock`; no system Ruby, `gem`, Bundler or `python3`; `linux.rb`, `node-linux.js`, shims; one Node preload; RN wrapper and private-Python Expo patch. |
 | `internal/manager/auth/` | `xtool auth status` only; never login/logout; fail closed when the state target is absent. |
@@ -278,7 +284,8 @@ port.
 | development signing | `idev sign-dev ...` | exists |
 | sdk-free | `idev sdk-free ...` | exists |
 | any project | `idev build ...` | exists |
-| generic xcodebuild | `idev xcodebuild ...` | new |
+| generic xcodebuild | `idev xcodebuild ...` | exists |
+| xcode ninja engine | `idev xcbuild ...` | exists |
 | xcarchive | `idev xcarchive ...` | exists |
 | xcframework | `idev xcframework ...` | new |
 | macOS shipping | `idev ship-mac ...` | exists |

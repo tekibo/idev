@@ -53,6 +53,13 @@
   runs on the private Python and fails with its path when that is absent. No
   system Ruby, `gem`, Bundler or `python3` is used, and `idev doctor` reports
   both versions.
+- Xcode arm core: `idev setup --xcode` installs sweetpad 0.1.29 on Swift
+  Build, `idev xcodebuild`, `idev xcbuild` and `build-project` under
+  `$IDEV_HOME/xcode`, plus the arm's own `sdk-view`. The shared Darwin SDK the
+  RN arm overlays is read-only; `version.plist`, binary `SDKSettings.plist` and
+  the per-platform `ibtool` are materialized per view. `idev build` routes
+  `.xcodeproj` and `.xcworkspace` projects to the arm; RN and Expo are refused.
+  `idev doctor` reports the arm, its sweetpad pin and the view source.
 - Device debugging: `idev device-run --lldb` builds a cached LLDB shadow with
   the SDK's Swift resource dir and sets `target.sdk-path`, so Swift `p`, `po`
   and `expression` work; `LLDB_PLAIN=1` keeps the plain toolchain. Console
@@ -82,8 +89,11 @@
   Python. A JDK on `PATH` and the project's Gradle wrapper are the only external
   prerequisites, reported by `idev doctor`.
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
-  arm adds sweetpad Swift Build, `xcodebuild`, `xcarchive`, `xcframework`,
-  Carthage, XcodeGen and Tuist; .NET, Rust and the shells get their own arms.
+- Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
+  arm adds sweetpad Swift Build, `xcodebuild`, `xcbuild`, `build-project`,
+  `xcarchive`, `xcframework` and its own SDK view; `idev build` routes Xcode
+  projects there; Carthage, XcodeGen and Tuist land in the xcode-tools arm;
+  .NET, Rust and the shells get their own arms.
 - Relocatable root: the xtool shim resolves `$IDEV_HOME` from its own path;
   Swift, Python, pymobiledevice3 and runtime links are relative; the SwiftPM
   SDK registration and pymobiledevice3 venv are repaired after a move.

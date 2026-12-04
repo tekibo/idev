@@ -62,6 +62,13 @@ fixable by the user: the JDK on `PATH` and the project's Gradle wrapper are the
 only external Kotlin Multiplatform prerequisites, and idev never installs
 either. The check is optional until `idev setup --flow kmp` installs the arm.
 
+`private.xcode_arm` runs `sweetpad --version` and checks the arm commands at
+`$IDEV_HOME/xcode/bin`; its version is the sweetpad pin. `private.xcode_sdk_view`
+reports `$IDEV_HOME/xcode/sdk-view`, the shared SDK it was built from, and
+whether `version.plist` and `Developer/usr/bin/xcodebuild` are present. A host
+with the arm but no Darwin SDK shows the view as missing with the expected path;
+`idev doctor` is read-only and never creates it.
+
 ## Host floor
 
 `idev system plan` reports the host floor:

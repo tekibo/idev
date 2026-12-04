@@ -50,7 +50,7 @@ func action(info project.Info) string {
 	case project.Rust:
 		return "idev rust build"
 	case project.Xcode:
-		return "idev xcodeproj2xtool"
+		return "idev setup --xcode"
 	case project.SwiftPackage:
 		return "idev swift build"
 	}

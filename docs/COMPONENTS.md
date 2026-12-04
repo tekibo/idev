@@ -60,10 +60,20 @@ xtool, pymobiledevice3, rcodesign and ipsw. The RN arm is protected:
 `idev xcodebuild` refuses RN and Expo projects, and the xcode arm never mutates
 the SDK view the RN arm overlays.
 
+The xcode arm installs sweetpad 0.1.29 and its Swift Build runtime from the
+pinned release archive, then materializes an SDK view under
+`$IDEV_HOME/xcode/sdk-view`. The view symlinks the shared Darwin SDK for content
+and materializes only the files the arm must own: `version.plist`, the binary
+`SDKSettings.plist` for each SDK, the per-platform `ibtool` fallback, the Swift
+bridging headers, and `Developer/usr/bin/{xcodebuild,xcode-select}`. The shared
+SDK is never written. `idev setup --xcode` installs the arm; `idev xcodebuild`
+and `idev xcbuild` run it. `idev build` routes `.xcodeproj`/`.xcworkspace`
+projects to it.
+
 | Arm | Purpose |
 |---|---|
 | `RN` | idev-owned React Native and Expo engine: PIF, `expo-build-bin`, Expo CLI adapter |
-| `xcode` | Generic Xcode and CocoaPods builds: sweetpad, Swift Build, `xcodebuild`, `xcbuild`, `xcarchive`, `xcframework` |
+| `xcode` | Generic Xcode and CocoaPods builds: sweetpad on Swift Build, `idev xcodebuild`, `idev xcbuild`, `build-project`, and its own SDK view |
 | `xcode-tools` | Carthage, XcodeGen and Tuist |
 | `Flutter` | Flutter setup, build, and ship |
 | `KMP` | Kotlin Multiplatform framework and app build, with dependency Compose resources |
@@ -88,12 +98,14 @@ Darwin SDK's `ld64.lld`.
 | `react-native` | `package.json` with `react-native` | `idev rn build-ios` |
 | `flutter` | `pubspec.yaml` | `idev flutter build <dir>` |
 | `kmp` | Gradle settings plus a Kotlin Multiplatform module, or an xtool app whose `xtool.env` sets `KMP_GRADLE_ROOT` | `idev kmp <dir>`, `idev kmp build-app` |
+| `xcode` | `.xcodeproj` or `.xcworkspace` | `idev xcodebuild build` |
 | `dotnet` | `.csproj` with a `net*-ios` target framework | `idev dotnet build` |
 | `rust` | `Cargo.toml` (or `src-tauri/Cargo.toml`) with a package name | `idev rust build <dir>` |
 
-An Xcode project is refused until the generic xcode arm lands; run
-`idev xcodeproj2xtool` to convert it. Unknown projects fail with a one-line
-reason. `idev build --json` reports the kind, arm, and command without building.
+An Xcode project builds with the generic xcode arm. Unknown projects fail with
+a one-line reason. `idev build --json` reports the kind, arm, and command
+without building. React Native and Expo projects never route to the xcode arm;
+`idev xcodebuild` refuses them.
 
 ## Kotlin Multiplatform
 
@@ -141,7 +153,7 @@ resolves its matching stable manifest from NuGet and verifies NuGet's SHA-512.
 
 | Component | Purpose |
 |---|---|
-| `apple-tools` | SwiftUI, shipping, device-run (LLDB shadow, console, crash symbolication), Darwin tools, SDK-free, simview, machoload, iPad viewer, `build-project` |
+| `apple-tools` | SwiftUI, shipping, device-run (LLDB shadow, console, crash symbolication), Darwin tools, SDK-free, simview, machoload, iPad viewer |
 | `asc` | App Store Connect identity, capability grants, offline validation and upload |
 | `host-manifests` | SwiftPM host-manifest rewrite for direct and transitive dependencies |
 | `xtool` | Signing, provisioning, and device install |
@@ -186,7 +198,7 @@ a bind mount is the fallback for a tool with a hardcoded path. See
 - xtool: `$IDEV_HOME/lib/xtool/<sha>`
 - apple-tools: `$IDEV_HOME/apple-tools`
 - RN arm: `$IDEV_HOME/react-native`
-- xcode arm: `$IDEV_HOME/xcode`
+- xcode arm: `$IDEV_HOME/xcode` (`arm/`, `bin/`, `sweetpad-<version>/`, `current`, `sdk-view/`, `sdk-view.json`)
 - xcode-tools: `$IDEV_HOME/xcode-tools`
 - Flutter, KMP, dotnet, shells: `$IDEV_HOME/<arm>`
 - Rust: `$IDEV_HOME/rust` (`rustup/`, `cargo/`), with `rustup`, `cargo` and `rustc` wrappers in `$IDEV_HOME/bin`

@@ -64,7 +64,7 @@ func armFor(info project.Info) (string, []string, bool) {
 	case project.Rust:
 		return "rust", []string{"build", info.Dir}, true
 	case project.Xcode:
-		return "xcode", nil, false
+		return "xcodebuild", []string{"build"}, true
 	default:
 		return "", nil, false
 	}
@@ -79,8 +79,6 @@ func entryFor(arm string) string {
 
 func reasonFor(info project.Info) string {
 	switch info.Kind {
-	case project.Xcode:
-		return "Xcode projects route to the xcode arm, which is not available yet; run idev xcodeproj2xtool to convert it"
 	case project.SwiftPackage:
 		return "Swift package without xtool.yml; add xtool.yml to build an iOS app"
 	default:

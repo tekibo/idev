@@ -1,0 +1,27 @@
+package next
+
+import (
+	"path/filepath"
+
+	"github.com/tekibo/idev/internal/platform/config"
+	"github.com/tekibo/idev/internal/platform/project"
+)
+
+func xcodeStep(cfg config.Config, info project.Info) Step {
+	if info.Kind != project.Xcode {
+		return Step{ID: "xcode", Label: "Xcode arm", Done: true}
+	}
+	if !config.IsExec(cfg.XcodeBuildBin()) {
+		return Step{
+			ID: "xcode", Label: "Xcode arm",
+			Detail: "the generic Xcode arm is not installed", Command: "idev setup --xcode",
+		}
+	}
+	if !config.IsFile(filepath.Join(cfg.XcodeSDKView(), "info.json")) {
+		return Step{
+			ID: "xcode", Label: "Xcode arm",
+			Detail: "the arm SDK view is missing at " + cfg.XcodeSDKView(), Command: "idev setup --xcode",
+		}
+	}
+	return Step{ID: "xcode", Label: "Xcode arm", Done: true}
+}
