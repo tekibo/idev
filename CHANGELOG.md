@@ -37,6 +37,13 @@
   runs on the private Python and fails with its path when that is absent. No
   system Ruby, `gem`, Bundler or `python3` is used, and `idev doctor` reports
   both versions.
+- Xcode arm core: `idev setup --xcode` installs sweetpad 0.1.29 on Swift
+  Build, `idev xcodebuild`, `idev xcbuild` and `build-project` under
+  `$IDEV_HOME/xcode`, plus the arm's own `sdk-view`. The shared Darwin SDK the
+  RN arm overlays is read-only; `version.plist`, binary `SDKSettings.plist` and
+  the per-platform `ibtool` are materialized per view. `idev build` routes
+  `.xcodeproj` and `.xcworkspace` projects to the arm; RN and Expo are refused.
+  `idev doctor` reports the arm, its sweetpad pin and the view source.
 - App Store Connect: `idev asc identity` enables the push, Sign in with Apple
   and Associated Domains capabilities the app requests and recreates the
   profile; the TEST identity grants the same set, so offline validation passes.
@@ -44,8 +51,10 @@
 - SwiftPM host manifests: a transitive host-gated package is copied and
   declared by path override, so the package builds as on a Mac.
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
-  arm adds sweetpad Swift Build, `xcodebuild`, `xcarchive`, `xcframework`,
-  Carthage, XcodeGen and Tuist; .NET, Rust and the shells get their own arms.
+  arm adds sweetpad Swift Build, `xcodebuild`, `xcbuild`, `build-project` and
+  its own SDK view; `idev build` routes Xcode projects there; Carthage,
+  XcodeGen and Tuist land in the xcode-tools arm; .NET, Rust and the shells get
+  their own arms.
 - Apple auth state is preserved across setup, update, repair and relocation.
   The token and pairing records move into `$IDEV_HOME/state` behind a
   symlink/bind mount; idev never logs in, logs out or rotates them.

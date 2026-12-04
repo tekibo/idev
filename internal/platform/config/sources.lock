@@ -59,6 +59,17 @@
       "repo": "https://github.com/swiftlang/swift-build",
       "sha": "2d847030c63961cb1cf8cbb6ad2bc7245fdfeb09"
     },
+    "sweetpad": {
+      "version": "0.1.29",
+      "amd64": {
+        "url": "https://github.com/sweetpad-dev/sweetpad/releases/download/cli-v0.1.29/sweetpad-cli-0.1.29-linux-x64.tar.gz",
+        "sha256": "98a79be69c11670fc5ed053e5f6ea8cfbd52d0a0e44666309b9661bfdc3b2b96"
+      },
+      "arm64": {
+        "url": "https://github.com/sweetpad-dev/sweetpad/releases/download/cli-v0.1.29/sweetpad-cli-0.1.29-linux-arm64.tar.gz",
+        "sha256": "6dcd20f8d021fc52c490b8f5a6da804cf1e696219eed1206d511b0704135ff86"
+      }
+    },
     "node": {
       "version": "26.14.0",
       "shasums": {

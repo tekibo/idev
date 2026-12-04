@@ -39,6 +39,7 @@ func setupCommand() *Command {
 			opt("--rcodesign", "Install rcodesign."),
 			opt("--ipsw", "Install ipsw."),
 			opt("--swift-build", "Install Swift Build."),
+			opt("--xcode", "Install the generic Xcode arm and its own SDK view."),
 			opt("--dry-run", "Print the plan without installing."),
 			opt("--json", "Emit the base plan as JSON. Requires --base --dry-run."),
 		},

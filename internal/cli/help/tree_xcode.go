@@ -1,5 +1,30 @@
 package help
 
+func xcodeBuildCommand() *Command {
+	return &Command{
+		Name:        "xcodebuild",
+		Group:       "Build & Run",
+		Summary:     "Run xcodebuild on the generic Xcode arm (Swift Build).",
+		Usage:       "idev xcodebuild [xcodebuild arguments...]",
+		Description: "Builds an .xcodeproj or .xcworkspace with sweetpad's Linux CLI on Apple's Swift Build, using the arm's own Darwin SDK view. Supports build, clean, archive, -showBuildSettings, -list, -version, -showsdks, -showdestinations and -create-xcframework. Tests are refused on Linux. React Native and Expo projects are refused.",
+		Examples: []Example{
+			example("Build the project in the current directory", "idev xcodebuild build"),
+			example("Print the schemes", "idev xcodebuild -list"),
+			example("Show the SDK catalogue", "idev xcodebuild -showsdks"),
+		},
+	}
+}
+
+func xcbuildCommand() *Command {
+	return &Command{
+		Name:        "xcbuild",
+		Group:       "Build & Run",
+		Summary:     "Run the arm's older ninja builder (xcbuild.py).",
+		Usage:       "idev xcbuild [xcbuild arguments...]",
+		Description: "The compatibility engine used for Swift package directories and XCODEBUILD_ENGINE=xcbuild. It builds an .xcodeproj or .xcworkspace through the arm's ninja generator and the same private SDK view.",
+	}
+}
+
 func xcodeCommand() *Command {
 	return &Command{
 		Name:    "xcode",

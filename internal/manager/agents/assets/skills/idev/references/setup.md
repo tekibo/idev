@@ -137,6 +137,11 @@ idev setup --xcode                       # generic Xcode and CocoaPods
 idev setup --xcode-tools                 # Carthage, XcodeGen, Tuist
 ```
 
+The xcode arm owns its own SDK view under `$IDEV_HOME/xcode/sdk-view`; the
+shared Darwin SDK is never mutated. Drive it with `idev xcodebuild` and
+`idev xcbuild`; `idev build` routes an `.xcodeproj`/`.xcworkspace` there.
+RN and Expo projects are refused by the arm.
+
 `expo` and `reactnative` share the React Native/Expo arm. `--no-expo` keeps bare
 React Native and disables Expo. The selection is saved in
 `$IDEV_HOME/config/flows.json`.

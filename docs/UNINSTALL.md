@@ -42,7 +42,9 @@ them.
 
 ## Removed
 
-- `$IDEV_HOME/apple-tools`, `react-native`, `xcode`, `xcode-tools`
+- `$IDEV_HOME/apple-tools`, `react-native`, `xcode-arm` (the generic Xcode
+  arm and its SDK view), `xcode-tools`
+- imported `Xcode.xip` files in `$IDEV_HOME/xcode` unless `--keep xcode`
 - `$IDEV_HOME/flutter`, `kmp`, `dotnet`, `rust`, `shells`
 - the private runtime: Python, Node, Ruby, git, OpenSSL, libimobiledevice,
   usbmuxd and the prebuilt helpers
@@ -59,7 +61,7 @@ them.
   `$IDEV_HOME/state/auth.json`, the `$IDEV_HOME/state/auth-backup` backup, and
   the `~/.config/xtool` and `~/.pymobiledevice3` shims, unless `--purge-auth`
   is used
-- `$IDEV_HOME/xcode` and `Xcode.xip`
+- `$IDEV_HOME/xcode/*.xip` with `--keep xcode`
 - an existing `$HOME/pymobile3-venv` compatibility symlink; idev never creates
   or removes it
 - `~/.local/share/xtool` (an older xtool sign-in; not read by current xtool)

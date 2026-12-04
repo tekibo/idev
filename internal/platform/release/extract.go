@@ -10,6 +10,20 @@ import (
 	"strings"
 )
 
+// ExtractArchive extracts one tar.gz into target without requiring a
+// single top-level directory.
+func ExtractArchive(archive, target string) (int, error) {
+	file, err := os.Open(archive)
+	if err != nil {
+		return 0, err
+	}
+	defer func() { _ = file.Close() }()
+	if err := os.MkdirAll(target, 0755); err != nil {
+		return 0, err
+	}
+	return extract(file, target)
+}
+
 func extract(reader io.Reader, dest string) (int, error) {
 	gzipReader, err := gzip.NewReader(reader)
 	if err != nil {

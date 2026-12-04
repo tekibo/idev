@@ -57,6 +57,7 @@ type IdevLock struct {
 	Ruby            BinaryPin     `json:"ruby"`
 	SwiftBuild      SwiftBuildPin `json:"swift_build"`
 	Node            NodePin       `json:"node"`
+	Sweetpad        BinaryPin     `json:"sweetpad"`
 }
 
 // Lock is the pinned upstream provenance and idev stack.
@@ -99,6 +100,11 @@ func LoadLock() (Lock, error) {
 		node.AMD64.URL == "" || node.AMD64.SHA256 == "" ||
 		node.ARM64.URL == "" || node.ARM64.SHA256 == "" {
 		return Lock{}, errors.New("lock: Node pin is empty")
+	}
+	sweetpad := lock.Idev.Sweetpad
+	if sweetpad.Version == "" || sweetpad.AMD64.URL == "" || sweetpad.AMD64.SHA256 == "" ||
+		sweetpad.ARM64.URL == "" || sweetpad.ARM64.SHA256 == "" {
+		return Lock{}, errors.New("lock: sweetpad pin is empty")
 	}
 	if err := validateRuntime(lock.Runtime); err != nil {
 		return Lock{}, err

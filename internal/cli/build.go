@@ -62,6 +62,8 @@ func Build(args []string) int {
 		return Flutter(armArgs)
 	case "kmp":
 		return KMP(armArgs)
+	case "xcodebuild":
+		return XcodeBuild(armArgs)
 	default:
 		fmt.Fprintf(os.Stderr, "idev build: no arm for %q\n", route.Arm)
 		return 2

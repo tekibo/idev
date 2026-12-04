@@ -101,8 +101,9 @@ Portable Ruby's per-architecture URL and SHA-256 live in
 | `device-run.sh` | `payloads/apple-tools/device-run.sh` |
 | `ship-mac.sh` | `payloads/apple-tools/ship-mac.sh` |
 | `tools/*` payload files | `payloads/apple-tools/tools/` |
-| `tools/build-project`, `tools/buildproject/` | `payloads/apple-tools/` |
-| `tools/xcbuild.py`, `tools/xcarchive`, `tools/xcframework.py` | `payloads/apple-tools/` |
+| `tools/build-project`, `tools/buildproject/` | `payloads/xcode/tools/` |
+| `tools/xcbuild.py`, `tools/xcframework.py`, `tools/xcodeproj2xtool.py` | `payloads/xcode/tools/` |
+| `tools/xcarchive` | `payloads/apple-tools/tools/` |
 | `tools/lldb-ios-shadow.sh` | `payloads/apple-tools/tools/` |
 | `tools/systemd/pymobiledevice3-tunneld.service.in` | payload; userspace path only by default |
 | `tools/ipad-screen.py`, `tools/ipad-screen.sh`, `tools/ipad-screen@.service` | `payloads/apple-tools/tools/`; Tailscale is userspace |
@@ -121,7 +122,7 @@ to run it, so it ships.
 
 | Arm | Upstream path | idev source | Install root |
 |---|---|---|---|
-| xcode | `swiftbuild/`, `linux-bin/`, `tools/xcbuild.py`, `tools/xcarchive`, `tools/xcframework.py` | `payloads/apple-tools/`, `payloads/xcode/` | `$IDEV_HOME/xcode` |
+| xcode | `swiftbuild/`, `linux-bin/`, `tools/xcbuild.py`, `tools/xcframework.py`, `tools/build-project`, `tools/buildproject/` | `payloads/xcode/` | `$IDEV_HOME/xcode` |
 | xcode-tools | `carthage/`, `xcodegen/`, `tuist/`, `fastlane/` | `payloads/xcode-tools/` | `$IDEV_HOME/xcode-tools` |
 | Flutter | `flutter/` | `payloads/flutter/` | `$IDEV_HOME/flutter` |
 | KMP | `kmp/` | `payloads/kmp/` | `$IDEV_HOME/kmp` |
@@ -148,6 +149,11 @@ musl tree, not an upstream source build. Refresh it only as a deliberate pin
 bump and run `scripts/check-manifest` afterward. Prebuilt xtool archives are
 release artifacts: when they are absent, the manifest records the exact blocked
 reason instead of advertising the source archive as prebuilt.
+
+sweetpad's Linux CLI is pinned in `sources.lock` (`idev.sweetpad`) by version and
+per-architecture URL and SHA-256; `payloads/xcode` is a separate idev release
+archive with the arm commands. The xcode arm is built from those two inputs and
+never from an unpinned installer script.
 
 ### Excluded
 
@@ -258,7 +264,8 @@ port.
 | development signing | `idev sign-dev ...` | exists |
 | sdk-free | `idev sdk-free ...` | exists |
 | any project | `idev build ...` | exists |
-| generic xcodebuild | `idev xcodebuild ...` | new |
+| generic xcodebuild | `idev xcodebuild ...` | exists |
+| xcode ninja engine | `idev xcbuild ...` | exists |
 | xcarchive | `idev xcarchive ...` | new |
 | xcframework | `idev xcframework ...` | new |
 | macOS shipping | `idev ship-mac ...` | new |

@@ -15,6 +15,12 @@ func CopyFile(source, target string, mode fs.FileMode) error {
 		return err
 	}
 	defer func() { _ = input.Close() }()
+	if info, err := os.Lstat(target); err == nil && info.Mode()&os.ModeSymlink != 0 {
+		// Never copy through a symlink into a shared SDK view.
+		if err := os.Remove(target); err != nil {
+			return err
+		}
+	}
 	output, err := os.OpenFile(target, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, mode)
 	if err != nil {
 		return err
