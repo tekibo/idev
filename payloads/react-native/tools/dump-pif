@@ -28,6 +28,18 @@ from lib import xcodeproj  # noqa: E402
 
 _HOST_MACRO_CACHE: dict[str, str | None] = {}
 _BUILD_PRODUCTS_DIRS: dict[str, str] = {}
+_PLATFORM = "iphoneos"
+
+
+def apply_platform(settings: dict[str, str]) -> None:
+    """Pin the PIF to the active delivery platform. Device builds keep the
+    project's own values; simulator builds override the destination only."""
+    if _PLATFORM == "iphoneos":
+        return
+    settings["PLATFORM_NAME"] = _PLATFORM
+    settings["SDKROOT"] = _PLATFORM
+    settings["EFFECTIVE_PLATFORM_NAME"] = "-simulator"
+    settings["ARCHS"] = "arm64"
 
 
 def host_macro_binary(macro_path: str) -> str | None:
@@ -347,6 +359,7 @@ def merged_settings(target: xcodeproj.Target, configuration: str) -> dict[str, s
             if key not in keys:
                 keys.append(key)
     resolved = {key: stack.raw(key) for key in keys}
+    apply_platform(resolved)
 
     # CocoaPods writes $(PODS_CONFIGURATION_BUILD_DIR) into library and
     # framework search paths. Xcode expands BUILD_DIR and
@@ -603,6 +616,7 @@ def project_configurations(project: xcodeproj.Project) -> tuple[list[str], dict[
                 if key not in keys:
                     keys.append(key)
         merged = {key: stack.raw(key) for key in keys}
+        apply_platform(merged)
         add_interop_includes(merged)
         configs[name] = [
             piflib.build_configuration(f"{project.root_id}::{name}", name, merged)
@@ -788,12 +802,14 @@ def main() -> int:
     group.add_argument("-workspace", dest="workspace")
     group.add_argument("-project", dest="project")
     parser.add_argument("--configuration", default="")
+    parser.add_argument("--platform", default="iphoneos", choices=("iphoneos", "iphonesimulator"))
     args = parser.parse_args()
 
-    global _BUILD_PRODUCTS_DIRS
+    global _BUILD_PRODUCTS_DIRS, _PLATFORM
+    _PLATFORM = args.platform
     derived = os.path.dirname(os.path.abspath(args.output))
     _BUILD_PRODUCTS_DIRS = {
-        name: os.path.join(derived, "Build", "Products", name + "-iphoneos")
+        name: os.path.join(derived, "Build", "Products", name + "-" + _PLATFORM)
         for name in ("Debug", "Release")
     }
 

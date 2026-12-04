@@ -43,15 +43,16 @@ def build_settings(
     resolved = stack.resolve()
     name = product_name(target, configuration)
     app = f"{name}.app"
+    platform = os.environ.get("IDEV_RN_PLATFORM", "iphoneos")
     products = os.path.join(
-        derived, "Build", "Products", f"{configuration}-iphoneos"
+        derived, "Build", "Products", f"{configuration}-{platform}"
     )
     resolved.update(
         {
             "TARGET_NAME": target.name,
             "PRODUCT_NAME": name,
             "CONFIGURATION": configuration,
-            "PLATFORM_NAME": "iphoneos",
+            "PLATFORM_NAME": platform,
             "TARGET_BUILD_DIR": products,
             "BUILT_PRODUCTS_DIR": products,
             "CONFIGURATION_BUILD_DIR": products,

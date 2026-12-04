@@ -40,6 +40,8 @@ func dispatch(args []string) int {
 		return SDK(args[1:])
 	case "xcode":
 		return Xcode(args[1:])
+	case "xcodebuild":
+		return XcodeBuild(args[1:])
 	case "new":
 		return NewProject(args[1:])
 	case "config":

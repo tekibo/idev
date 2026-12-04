@@ -142,7 +142,12 @@ def find_release_dir(scratch: str, triple: str, product: str) -> str:
     uses `.build/<triple>/release`.
     """
     candidates = [
+        os.path.join(
+            scratch, ".build", "out", "Products",
+            "Release-iphonesimulator" if triple.endswith("-simulator") else "Release-iphoneos",
+        ),
         os.path.join(scratch, ".build", "out", "Products", "Release-iphoneos"),
+        os.path.join(scratch, ".build", "out", "Products", "Release-iphonesimulator"),
         os.path.join(scratch, ".build", triple, "release"),
         os.path.join(scratch, ".build", "release"),
     ]

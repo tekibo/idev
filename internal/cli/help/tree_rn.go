@@ -52,6 +52,11 @@ func rnBuildIOS() *Command {
 			opt("--buildFolder DIR", "Derived data output directory."),
 			opt("--only-pods", "Run CocoaPods only, without building."),
 			opt("--force-pods", "Force CocoaPods installation."),
+			opt("--simulator", "Build the simulator layout with the RN arm's own engine."),
+			opt("--xcarchive [PATH]", "Package the built .app and dSYMs as an .xcarchive. Default: ios/build/<App>.xcarchive."),
+		},
+		Env: []Env{
+			{Name: "IDEV_RN_PLATFORM", Description: "Engine platform: iphoneos (default) or iphonesimulator; --simulator sets it."},
 		},
 	}
 }

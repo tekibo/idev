@@ -13,6 +13,12 @@ import (
 // ReactNativeCommand builds the project React Native CLI command with the
 // same environment and shims the Expo arm uses.
 func (s *Services) ReactNativeCommand(args []string) (execx.Command, error) {
+	return s.ReactNativeCommandFor(args, nil)
+}
+
+// ReactNativeCommandFor adds delivery environment overrides to the same CLI
+// command. Nil overrides leave the protected arm environment byte-identical.
+func (s *Services) ReactNativeCommandFor(args []string, overrides map[string]string) (execx.Command, error) {
 	cli := filepath.Join(s.Config.Project, "node_modules", ".bin", "react-native")
 	if !config.IsExec(cli) {
 		return execx.Command{}, fmt.Errorf("no React Native CLI at %s; install project dependencies first", cli)
@@ -29,7 +35,7 @@ func (s *Services) ReactNativeCommand(args []string) (execx.Command, error) {
 		Name: node,
 		Args: append([]string{cli}, s.reactNativeDeviceArgs(args)...),
 		Dir:  s.Config.Project,
-		Env:  s.Config.ReactNativeEnv(hook),
+		Env:  config.EnvApply(s.Config.ReactNativeEnv(hook), overrides),
 	}, nil
 }
 
