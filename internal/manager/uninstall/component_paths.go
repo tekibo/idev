@@ -21,6 +21,17 @@ func xtoolPaths(cfg config.Config) []string {
 	return append(paths, cfg.Path("bin", "xtool"))
 }
 
+// runtimePaths returns the native runtime tree and its wrapper links.
+func runtimePaths(cfg config.Config) []string {
+	paths := []string{cfg.RuntimeRoot()}
+	for _, component := range cfg.Lock.Runtime.Components {
+		for _, bin := range component.Bins {
+			paths = append(paths, cfg.Path("bin", bin))
+		}
+	}
+	return paths
+}
+
 // pymobilePaths returns the private venv and its manager link.
 func pymobilePaths(cfg config.Config) []string {
 	return []string{cfg.PymobileRoot(), cfg.Path("bin", "pymobiledevice3")}

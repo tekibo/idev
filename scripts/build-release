@@ -37,6 +37,7 @@ tar -czf "$OUT/kmp-$VERSION.tar.gz" -C "$ROOT/payloads" kmp
 
 "$ROOT/scripts/build-sources" "$OUT" "$CACHE"
 "$ROOT/scripts/write-manifest" "$OUT" "$VERSION"
+"$ROOT/scripts/check-manifest" "$OUT"
 cp "$ROOT/install.sh" "$OUT/install.sh"
 
 (

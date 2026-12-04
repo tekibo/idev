@@ -26,6 +26,8 @@ func dispatch(args []string) int {
 		return System(args[1:])
 	case "devices":
 		return Devices(args[1:])
+	case "runtime":
+		return Runtime(args[1:])
 	case "auth":
 		return Auth(args[1:])
 	case "xtool":

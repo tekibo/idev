@@ -24,41 +24,25 @@ type Result struct {
 	ShimOnPath bool
 }
 
-// Install fetches, builds, and links the pinned xtool.
-func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force bool, stdout, stderr io.Writer) (Result, error) {
-	spec := NewSpec(cfg)
+// InstallSource fetches, builds, and links the pinned xtool from source.
+func InstallSource(ctx context.Context, cfg config.Config, runner execx.Runner, spec Spec, force bool, stdout, stderr io.Writer) (Result, error) {
 	if cfg.SourcesErr != nil {
 		return Result{}, cfg.SourcesErr
 	}
 	if !config.IsExec(filepath.Join(cfg.SwiftBin(), "swift")) {
 		return Result{}, ErrSwiftMissing
 	}
-	manifest, err := release.Load(cfg.Sources.Release.Manifest)
-	if err != nil {
-		return Result{}, err
-	}
-	component, ok := manifest.Components["xtool"]
-	if !ok {
-		return Result{}, fmt.Errorf("release: xtool component missing")
-	}
-	if component.Version != spec.Pin {
-		return Result{}, fmt.Errorf("release: xtool %s does not match lock %s", component.Version, spec.Pin)
+	if spec.Archive == "" || spec.SHA256 == "" {
+		return Result{}, fmt.Errorf("xtool: source archive is not pinned")
 	}
 	if !force && config.IsExec(spec.Bin) {
-		shim, onPath, err := writeShim(cfg)
-		if err != nil {
-			return Result{}, err
-		}
 		if err := verify(cfg, runner); err == nil {
-			_ = os.RemoveAll(spec.Source)
-			return Result{Pin: spec.Pin, Root: spec.Root, Link: spec.Link, Source: spec.Source, Already: true, Shim: shim, ShimOnPath: onPath}, nil
+			return already(cfg, spec)
 		}
 		return Result{}, fmt.Errorf("existing xtool is incomplete; run with --force")
 	}
 	if force {
-		_ = os.RemoveAll(spec.Root)
-		_ = os.Remove(spec.Link)
-		_ = os.RemoveAll(spec.Source)
+		rollback(cfg)
 	}
 	if err := os.MkdirAll(spec.Root, 0755); err != nil {
 		return Result{}, err
@@ -69,6 +53,7 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 			rollback(cfg)
 		}
 	}()
+	component := release.Component{Version: spec.Pin, URL: spec.Archive, SHA256: spec.SHA256}
 	if _, err := release.Fetch(ctx, cfg.Sources.Release.Manifest, component, spec.Source, cfg.Path("cache", "downloads")); err != nil {
 		return Result{}, err
 	}
@@ -88,14 +73,10 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 	if err := copyRuntime(cfg, runner, binDir, spec.Root); err != nil {
 		return Result{}, err
 	}
-	shim, onPath, err := writeShim(cfg)
+	result, err := finish(cfg, runner, spec, true)
 	if err != nil {
-		return Result{}, err
-	}
-	if err := verify(cfg, runner); err != nil {
-		return Result{}, err
+		return result, err
 	}
 	keep = true
-	_ = os.RemoveAll(spec.Source)
-	return Result{Pin: spec.Pin, Root: spec.Root, Link: spec.Link, Source: spec.Source, Shim: shim, ShimOnPath: onPath}, nil
+	return result, nil
 }

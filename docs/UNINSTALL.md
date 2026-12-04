@@ -43,7 +43,7 @@ idev will no longer update them.
 - `$IDEV_HOME/apple-tools`, `react-native`, `xcode`, `xcode-tools`
 - `$IDEV_HOME/flutter`, `kmp`, `dotnet`, `rust`, `shells`
 - the private runtime: Python, Node, Ruby, git, OpenSSL, libimobiledevice,
-  usbmuxd and the static helpers
+  usbmuxd and the prebuilt helpers
 - `$IDEV_HOME/skills/idev` and the links in `~/.claude/skills` and `~/.agents/skills`
 - `$IDEV_HOME/bin/ipad-screen`, its desktop entry, and its user unit
 - the private Darwin SDK

@@ -26,6 +26,7 @@ type spec struct {
 func specs() []spec {
 	return []spec{
 		{ID: "swift", Label: "Swift toolchain and SourceKit-LSP", Keepable: true, Paths: swiftPaths},
+		{ID: "runtime", Label: "Private native runtime (git, OpenSSL, libimobiledevice, helpers)", Keepable: true, Paths: runtimePaths},
 		{ID: "xtool", Label: "xtool signer", Keepable: true, Paths: xtoolPaths},
 		{ID: "pymobiledevice3", Label: "pymobiledevice3 device tool", Keepable: true, Paths: pymobilePaths},
 		{ID: "cocoapods", Label: "CocoaPods gem tree", Keepable: true, Paths: cocoapodsPaths},

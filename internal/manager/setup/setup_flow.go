@@ -52,7 +52,9 @@ func (s *Service) ApplySetupFlow(ctx context.Context, plan SetupFlowPlan, force 
 		case "swift":
 			_, err = s.Components.InstallSwift(ctx, force, stdout)
 		case "xtool":
-			_, err = s.Components.InstallXtool(ctx, force, stdout, stderr)
+			_, err = s.Components.InstallXtool(ctx, force, false, stdout, stderr)
+		case "runtime":
+			_, err = s.Components.InstallRuntime(ctx, force, stdout)
 		case "pymobiledevice3":
 			_, err = s.Components.InstallPymobile(ctx, force, stdout, stderr)
 		case "cocoapods":

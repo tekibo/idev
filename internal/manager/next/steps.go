@@ -43,7 +43,9 @@ func hostStep(report doctor.Report) Step {
 
 func baseStep(cfg config.Config, checks map[string]doctor.Check) Step {
 	ids := []string{
-		"private.swift", "private.xtool", "private.pymobiledevice3",
+		"private.runtime", "private.git", "private.openssl",
+		"private.libimobiledevice", "private.usbmuxd", "private.helpers",
+		"private.xtool", "private.swift", "private.pymobiledevice3",
 		"private.rcodesign", "private.ipsw",
 	}
 	missing := []string{}
@@ -58,11 +60,15 @@ func baseStep(cfg config.Config, checks map[string]doctor.Check) Step {
 	if len(missing) == 0 {
 		return Step{ID: "base", Label: "Private toolchain", Done: true}
 	}
+	command := "idev setup --base"
+	if check, ok := checks["private.runtime"]; !ok || !check.OK() {
+		command = "idev setup --runtime"
+	}
 	return Step{
 		ID:      "base",
 		Label:   "Private toolchain",
 		Detail:  "missing: " + strings.Join(missing, ", "),
-		Command: "idev setup --base",
+		Command: command,
 	}
 }
 

@@ -56,6 +56,7 @@ func (c Config) ReactNativeEnv(hook string) []string {
 		c.Path("react-native", "expo", "bin"),
 		c.Path("react-native", "bin"),
 		c.Path("apple-tools", "tools"),
+		c.RuntimeBin(),
 		c.Path("bin"),
 	}
 	if sdk := c.SDKPath(); sdk != "" {
@@ -72,6 +73,9 @@ func (c Config) ReactNativeEnv(hook string) []string {
 	if sdk := c.SDKPath(); sdk != "" {
 		overrides["DEVELOPER_DIR"] = sdk
 		overrides["DARWIN_SDK_BUNDLE"] = c.SDKRoot()
+	}
+	if socket := c.UsbmuxdSocketAddress(); socket != "" {
+		overrides["USBMUXD_SOCKET_ADDRESS"] = socket
 	}
 	setIfMissing(overrides, "ENGINE", c.Path("react-native", "bin", "build"))
 	setIfMissing(overrides, "EXPO_BUILD_BIN", c.Path("bin", "expo-build-bin"))

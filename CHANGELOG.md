@@ -10,8 +10,18 @@
   packages and no `sudo`. The host floor is Linux, glibc, `/bin/sh` with
   coreutils, and USB access.
 - Portable runtime: Swift, Python, Node, Ruby, git, OpenSSL, libimobiledevice,
-  usbmuxd and the static helpers. CocoaPods runs on Homebrew portable Ruby
+  usbmuxd and the prebuilt helpers. CocoaPods runs on Homebrew portable Ruby
   3.4.6 with a pinned `gems.lock`.
+- Native runtime: `idev setup --runtime` installs a prebuilt musl tree from
+  pinned Alpine packages under `$IDEV_HOME/runtime`, with private `git`,
+  `openssl`, `idevice*`, `usbmuxd`, `zip`, `unzip`, `rsync`, `make`, `file` and
+  `jq`. `idev runtime status` reports each component; `idev devices` uses the
+  private clients and the host usbmuxd socket. The private usbmuxd is opt-in
+  (`idev runtime usbmuxd`) and never starts automatically.
+- Prebuilt xtool: `idev setup --xtool` installs the release archive for the
+  host architecture and checks `xtool --version` against the pin. The archive is
+  blocked in the release manifest until `xtool-linux-{amd64,arm64}.tar.gz` are
+  published; the source build remains as `idev setup --xtool --source`.
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
   arm adds sweetpad Swift Build, `xcodebuild`, `xcarchive`, `xcframework`,
   Carthage, XcodeGen and Tuist; .NET, Rust and the shells get their own arms.

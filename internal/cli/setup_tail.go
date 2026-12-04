@@ -2,7 +2,7 @@ package cli
 
 import "github.com/tekibo/idev/internal/manager"
 
-func setupTail(force, dryRun, installSelf, swiftOnly, xtoolOnly, expoSet bool, selection manager.FlowSelection) int {
+func setupTail(force, dryRun, installSelf, swiftOnly, xtoolOnly, xtoolSource, expoSet bool, selection manager.FlowSelection) int {
 	if swiftOnly && xtoolOnly {
 		return setupBoth(force, dryRun)
 	}
@@ -10,7 +10,7 @@ func setupTail(force, dryRun, installSelf, swiftOnly, xtoolOnly, expoSet bool, s
 		return setupSwift(force, dryRun)
 	}
 	if xtoolOnly {
-		return setupXtool(force, dryRun)
+		return setupXtool(force, dryRun, xtoolSource)
 	}
 	if installSelf {
 		return setupPayload(force, true)

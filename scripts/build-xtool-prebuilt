@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Build one prebuilt xtool archive for the host architecture.
+# Release-only: it uses the maintainer Swift toolchain, never the user install.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+OUT="${1:-$ROOT/dist}"
+ARCH="${2:-}"
+CACHE="${IDEV_SYNC_CACHE:-/var/tmp/idev-sync}"
+LOCK="$ROOT/internal/platform/config/sources.lock"
+SWIFT="${SWIFT:-swift}"
+
+case "$ARCH" in
+    "") ARCH=$(uname -m) ;;
+esac
+case "$ARCH" in
+    x86_64|amd64) ARCH=amd64 ;;
+    aarch64|arm64) ARCH=arm64 ;;
+    *) echo "xtool-prebuilt: unsupported architecture $ARCH" >&2; exit 2 ;;
+esac
+
+REPO=$(jq -r '.apple_dev.xtool_repo' "$LOCK")
+SHA=$(jq -r '.apple_dev.xtool_sha' "$LOCK")
+DIR="$CACHE/xtool-$SHA"
+BIN="$DIR/.build/release"
+STAGE="$OUT/xtool-linux-$ARCH"
+
+if [ ! -d "$DIR/.git" ]; then
+    rm -rf "$DIR"
+    mkdir -p "$DIR"
+    git -C "$DIR" init -q
+    git -C "$DIR" fetch -q --depth 1 "$REPO" "$SHA"
+    git -C "$DIR" checkout -q FETCH_HEAD
+fi
+
+echo "xtool-prebuilt: building $SHA for $ARCH"
+(cd "$DIR" && XTOOL_VERSION="$SHA" "$SWIFT" build -c release --product xtool -Xswiftc -no-toolchain-stdlib-rpath >/dev/null)
+
+rm -rf "$STAGE"
+mkdir -p "$STAGE"
+install -m755 "$BIN/xtool" "$STAGE/xtool"
+if [ -f "$BIN/libXADI.so" ]; then
+    install -m644 "$BIN/libXADI.so" "$STAGE/libXADI.so"
+fi
+RUNTIME="$(dirname "$(dirname "$(readlink -f "$(command -v "$SWIFT")")")")/lib/swift/linux"
+ldd "$STAGE/xtool" | awk -v rt="$RUNTIME/" 'index($3, rt) == 1 { print $3 }' |
+    xargs -r install -m644 -t "$STAGE"
+printf '%s\n' "$SHA" > "$STAGE/XTOOL_VERSION"
+tar -czf "$OUT/xtool-linux-$ARCH.tar.gz" -C "$OUT" "xtool-linux-$ARCH"
+echo "xtool-prebuilt: $OUT/xtool-linux-$ARCH.tar.gz"

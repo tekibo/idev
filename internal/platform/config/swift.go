@@ -34,7 +34,9 @@ func (c Config) baseOverrides() map[string]string {
 	overrides := map[string]string{
 		"IDEV_HOME":      c.Home,
 		"IDEV_SWIFT_BIN": c.SwiftBin(),
-		"PATH":           c.SwiftBin() + string(os.PathListSeparator) + c.Path("bin") + string(os.PathListSeparator) + os.Getenv("PATH"),
+		"PATH": strings.Join([]string{
+			c.RuntimeBin(), c.SwiftBin(), c.Path("bin"), os.Getenv("PATH"),
+		}, string(os.PathListSeparator)),
 	}
 	for key, value := range c.StateEnv() {
 		overrides[key] = value
@@ -44,6 +46,9 @@ func (c Config) baseOverrides() map[string]string {
 		libs += string(os.PathListSeparator) + existing
 	}
 	overrides["LD_LIBRARY_PATH"] = libs
+	if socket := c.UsbmuxdSocketAddress(); socket != "" {
+		overrides["USBMUXD_SOCKET_ADDRESS"] = socket
+	}
 	return overrides
 }
 

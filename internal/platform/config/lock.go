@@ -53,6 +53,7 @@ type IdevLock struct {
 type Lock struct {
 	AppleDev AppleDevLock `json:"apple_dev"`
 	Idev     IdevLock     `json:"idev"`
+	Runtime  RuntimeLock  `json:"runtime"`
 }
 
 // LoadLock reads the embedded maintainer lock.
@@ -72,6 +73,9 @@ func LoadLock() (Lock, error) {
 	}
 	if lock.Idev.SwiftBuild.SHA == "" {
 		return Lock{}, errors.New("lock: Swift Build pin is empty")
+	}
+	if err := validateRuntime(lock.Runtime); err != nil {
+		return Lock{}, err
 	}
 	return lock, nil
 }

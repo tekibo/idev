@@ -69,6 +69,7 @@ from `x86sim/x86sim` `tools/dev/pins.toml`; the exact values live in
 | SDK stamp multi-platform | `epoch=6,darwinTools=1.2.0-x86sim.1,oam=1.4.1` |
 | pymobiledevice3 | `11.58.0` (idev pin; upstream installs latest) |
 | portable Ruby | `3.4.6` (Homebrew portable Ruby) |
+| native runtime base | Alpine `3.22` packages, `edge/community` usbmuxd, per-arch URLs and SHA-256 in `sources.lock` |
 | CocoaPods | `1.16.2` + `gems.lock`; `1.17.0` is a later bump |
 | sweetpad | `0.1.29` |
 | XcodeGen | `2.49.0` |
@@ -129,6 +130,13 @@ overlays.
 version, ipsw version, checksums, and the SDK stamp. The x86sim
 `tools/dev/pins.toml` supplies the multi-platform pins. Copy those values
 into `sources.lock`. Do not vendor either script.
+
+The native runtime pins are idev-owned. `sources.lock` lists every Alpine
+package URL and SHA-256 for `amd64` and `arm64`; the package set is a prebuilt
+musl tree, not an upstream source build. Refresh it only as a deliberate pin
+bump and run `scripts/check-manifest` afterward. Prebuilt xtool archives are
+release artifacts: when they are absent, the manifest records the exact blocked
+reason instead of advertising the source archive as prebuilt.
 
 ### Excluded
 
@@ -272,7 +280,8 @@ product surface needs them.
 | simview | `simview/build.sh` when its source changes |
 | machoload | `machoload/build.sh` when its source changes |
 | iPad viewer | `idev ipad-screen install` under a temporary `IDEV_HOME`; start/status needs Tailscale and an iPad |
-| xtool | source build and `xtool --version` pin match |
+| Native runtime | install from pinned packages into a temp root; `git`, `openssl`, `libimobiledevice`, `usbmuxd` and helper probes; SwiftPM fetch of a local git fixture through private git; `idev devices` with no device and a private socket |
+| xtool | prebuilt install and `xtool --version` pin match for amd64 and arm64; source build remains the maintainer path |
 | Updates | `idev update check` lists every component; apply from a local manifest |
 
 The RN and auth checks are mandatory. A port that breaks either is wrong.

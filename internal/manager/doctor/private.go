@@ -34,7 +34,6 @@ func privateChecks(cfg config.Config, projectDir string) []Check {
 		sourcePinCheck(cfg),
 		flowCheck(cfg),
 		privateTool("private.swift", cfg, "swift", "install the private Swift toolchain"),
-		privateTool("private.xtool", cfg, "xtool", "install the private xtool"),
 		privateTool("private.pymobiledevice3", cfg, "pymobiledevice3", "install the private pymobiledevice3"),
 		privateTool("private.pod", cfg, "pod", "install the private CocoaPods"),
 		privateTool("private.rcodesign", cfg, "rcodesign", "install rcodesign"),
@@ -50,6 +49,7 @@ func privateChecks(cfg config.Config, projectDir string) []Check {
 	if config.IsFile(cfg.Path("bin", "ipad-screen")) {
 		checks = append(checks, tailscaleCheck(cfg), ipadScreenCheck(cfg))
 	}
+	checks = append(checks, runtimeChecks(cfg)...)
 	return append(checks, projectChecks(projectDir)...)
 }
 

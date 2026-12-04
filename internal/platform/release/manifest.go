@@ -22,10 +22,18 @@ type Component struct {
 	PinSource string `json:"pin_source,omitempty"`
 }
 
+// Blocked is one release component that has no published artifact.
+type Blocked struct {
+	Reason    string `json:"reason"`
+	PinSource string `json:"pin_source,omitempty"`
+	Source    string `json:"source,omitempty"`
+}
+
 // Manifest is the idev release manifest.
 type Manifest struct {
 	Version    string               `json:"version"`
 	Components map[string]Component `json:"components"`
+	Blocked    map[string]Blocked   `json:"blocked,omitempty"`
 }
 
 // Load reads a manifest from a URL or a local path.
@@ -40,6 +48,9 @@ func Load(source string) (Manifest, error) {
 	}
 	if len(manifest.Components) == 0 {
 		return Manifest{}, errors.New("release: manifest has no components")
+	}
+	if err := validateManifest(manifest); err != nil {
+		return Manifest{}, err
 	}
 	return manifest, nil
 }

@@ -9,10 +9,14 @@ import (
 )
 
 func verify(cfg config.Config, runner execx.Runner) error {
+	return verifyEnv(cfg, runner, cfg.SwiftEnv())
+}
+
+func verifyEnv(cfg config.Config, runner execx.Runner, env []string) error {
 	output, err := runner.Output(execx.Command{
 		Name: cfg.XtoolLink(),
 		Args: []string{"--version"},
-		Env:  cfg.SwiftEnv(),
+		Env:  env,
 	})
 	if err != nil {
 		return fmt.Errorf("xtool --version: %w", err)
