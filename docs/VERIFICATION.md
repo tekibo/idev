@@ -1,9 +1,13 @@
 # Verification matrix
 
 One row per user-facing feature. Each row records the state (`device-verified`,
-`verified`, `build-only`, `blocked` or `refused`), the command that was run, the date, and the evidence.
-Upstream receipts and tests are not evidence. The full release matrix grows here
-as the arms land.
+`verified`, `build-only`, `credential-gated`, `blocked` or `refused`), the
+command that was run, the date, and the evidence. Upstream receipts and tests
+are not evidence. The full release matrix grows here as the arms land.
+
+`credential-gated` means the code path is implemented and the failure is the
+documented missing Apple identity/provisioning profile, not the arm; the row
+records the exact gate and the unsigned command that ran before it.
 
 ## Arms
 
@@ -43,3 +47,26 @@ as the arms land.
 | `idev build` routes Capacitor, Ionic and Cordova | verified | `idev build --json`; `idev build` on the Capacitor and Cordova fixtures | `.../build-route-cap.out`, `.../build-route-cordova.out`; routes `capacitor build` / `cordova build` |
 | Doctor and next report the shells | verified | `idev doctor --private --json`, `idev next --json`, `idev setup --flow shells --dry-run` | `.../doctor.json` (`private.shells ok`), next flow row, setup plan lists `shells` |
 | Shell add/sync/build on a stock device | build-only | needs a signed app and an iPhone; the fixtures are simulator builds | no device on this host |
+| Xcode arm `archive` and `idev xcarchive` project mode | verified | `idev xcodebuild ... archive`, `idev xcarchive -project Template.xcodeproj -scheme Template -o ...` | `/tmp/opencode/verify-18/xcode-archive.log`, `.../archive/xcarchive.log`, `.../archive-layout.txt`; `Products/Applications/Template.app`, `dSYMs/Template.app.dSYM`, root `Info.plist` (`ArchiveVersion`, `CreationDate`, `Name`, `SchemeName`, `ApplicationProperties`) |
+| Xcode arm `-exportArchive` | credential-gated | `idev xcodebuild -exportArchive -archivePath ... -exportPath ...`; ad-hoc archive built, self-signed identity reaches the profile lookup | `/tmp/opencode/verify-18/export-refused.log`: unsigned archive needs `SWEETPAD_CODE_SIGN_P12`/`SWEETPAD_PROVISIONING_PROFILES`; signed IPA/package needs an Apple identity and profile |
+| `idev xcarchive` keeps the #12 `.app`/dSYM packager | verified | `idev xcarchive build/App.app --dsym dsym -o ...` | `/tmp/opencode/verify-18/legacy-pack.log`, `.../legacy-pack/App2.xcarchive`; xtool/RN packager path unchanged |
+| `idev xcframework` framework slices and dSYMs | verified | `idev xcframework -framework ios/App.framework -debug-symbols ... -framework ios-fat/App.framework -output ...` | `/tmp/opencode/verify-18/xcframework-layout.txt`, `.../fixtures/xcframework/Cli.xcframework`; `Info.plist` (`XCFrameworkFormatVersion` 1.0, `CFBundlePackageType` XFWK), `ios-arm64`, `ios-arm64_x86_64-simulator`, per-framework `Info.plist`, `dSYMs/` |
+| `idev xcframework` libraries, headers and architecture/platform detection | verified | `idev xcframework -library libApp-ios.a -headers headers -library libApp-sim.a -headers headers -output ...` | `.../xcframework-layout.txt`, `.../CliLib.xcframework`; `HeadersPath`, `SupportedArchitectures`, arm64/x86_64 simulator slice; no `llvm-lipo`/`llvm-otool` needed |
+| CocoaPods workspace after a real `pod install` | verified | `idev setup --cocoapods`, `idev pod install`, `idev xcodebuild -workspace Template.xcworkspace -scheme Template build` (Debug + Release simulator/device) | `/tmp/opencode/verify-18/cocoapods-setup.log`, `.../pod-install.log`, `.../pods-build-debug.log`, `.../pods-release-{sim,device}.log`, `.../cocoapods-layout.txt`; `Podfile.lock`, `Pods/Manifest.lock`, schemes `LocalKit`/`Pods-Template`/`Template`, Pods xcconfig, `LocalKit.framework` compile/link/embed |
+| CocoaPods workspace archive | verified | `idev xcarchive -workspace Template.xcworkspace -scheme Template -derivedDataPath ... -o ...` | `/tmp/opencode/verify-18/pods-archive.log`, `.../pods-archive/Template.xcarchive`; app archive with LocalKit embedded and `LocalKit.framework.dSYM` |
+| Doctor reports the packaging tools | verified | `idev doctor --private --json` | `/tmp/opencode/verify-18/doctor.json`, `private.xcode_packaging` ok with the arm `xcodebuild` and `tools/xcframework.py` paths |
+| RN arm unaffected | verified | `idev xcodebuild -project ios/Rn.xcodeproj -list`; `git diff -- payloads/react-native` | `/tmp/opencode/verify-18/rn-refusal.out` exit 2 with the RN-arm message; no RN payload change |
+| KMP install plan includes the arm, private Python and apple-tools | verified | `idev setup --flow kmp --dry-run` | `.../verify-21/install-plan.out` (`Payloads: apple-tools, kmp`) (2026-12-04) |
+| KMP device framework link and xcframework | verified | `idev kmp <gradle root> --module :app --target ios_arm64 --dynamic --xcframework` | `.../verify-21/framework-device.out`, `app/build/omarchy-kmp/ios_arm64/Shared.framework` (Mach-O arm64, iPhoneOS 27.2) (2026-12-04) |
+| KMP simulator framework link and xcframework | verified | same with `--target ios_simulator_arm64` | `.../verify-21/framework-sim.out`, slice `ios-arm64-simulator` (2026-12-04) |
+| KMP dependency Compose resources reach the framework and the app | verified | `<target>AggregateResources` through `idev kmp build-app` | `.../verify-21/aggregate.out` (aggregate has `probe.app.resources` and `probe.shared.resources`), `app-device.out`, `app-tree.txt` (`dep-marker.txt` in both) (2026-12-04) |
+| KMP init fallback for a plugin without `AggregateResources` | verified | `assemble<Target>MainResources` fixture | `.../verify-21/fallback.out` (RESOURCES points at `assembledResources/iosSimulatorArm64Main`) (2026-12-04) |
+| KMP device app build through `idev build` | verified | `idev build --project <iosApp>` | `.../verify-21/app-device.out`, `app-tree.txt` (`App` Mach-O arm64, embedded `Shared.framework`, both resource sets) (2026-12-04) |
+| KMP app build through `idev kmp build-app --device` | verified | `idev kmp build-app --device <iosApp>` | same `app-device.out` path; `ship.sh --device` exits 0 after `device app ready` (2026-12-04) |
+| KMP simulator `.app` build with no booted simulator | build-only | `idev kmp build-app --simulator <iosApp>` | `.../verify-21/app-sim.out`: `.app` built, resources copied, ship exits 3 (no booted simulator) (2026-12-04) |
+| `idev build` routes a KMP xtool app to `build-app`, not the generic build | verified | `idev build --json --project <iosApp>` | `.../verify-21/build-route-app.json` (`idev kmp build-app --device`), `build-route-root.json`, `build-route-rn.json` (RN stays `idev rn build-ios`) |
+| KMP doctor reports the external JDK or its absence | verified | `idev doctor --private --json` with and without `java` | `.../verify-21/doctor.json` (`JDK 17.0.21.1`), `doctor-nojava.json`, `next-nojava.json` (`kmp_toolchain` step) (2026-12-04) |
+| KMP build refuses without the JDK or the Darwin SDK | verified | `build-framework.sh` with `PATH` without `java`, then without `DARWIN_SDK_BUNDLE` | `.../verify-21/nojava.out` (exit 1), `nosdk.out` (exit 2) (2026-12-04) |
+| KMP downloads use the private Python and the pinned digests | verified | `kmp_download` of the pinned libffi archive | `.../verify-21/python-download.out` (`9d817bb...` matches the pin), no `curl` invocation (2026-12-04) |
+| KMP LLVM/libffi and aarch64 pins match the x86sim pin set | verified | compare `payloads/kmp/build-framework.sh` with `x86sim-pins.toml` | `.../verify-21/pins-compare.out` (`PINS-MATCH`) (2026-12-04) |
+| KMP aarch64 host link | build-only | pinned distribution and digests only; host is x86_64 | `.../verify-21/pins-compare.out`; no aarch64 host in this checkout (2026-12-04) |

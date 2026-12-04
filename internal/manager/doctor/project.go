@@ -53,6 +53,18 @@ func projectChecks(cfg config.Config, dir string) []Check {
 			projectFile("project.cordova_cli", cli, "install the project dependencies or run idev setup --flow shells"),
 			projectOptional("project.ios_project", info.NativeDir != "", "run idev cordova add"),
 		}
+	case proj.KMP:
+		if info.KMPApp {
+			return []Check{
+				projectPath("project.xtool_yml", info.XtoolFile, "add xtool.yml"),
+				projectPath("project.xtool_env", filepath.Join(info.Dir, "xtool.env"),
+					"add xtool.env with KMP_GRADLE_ROOT"),
+			}
+		}
+		return []Check{
+			projectFile("project.gradlew", filepath.Join(info.Dir, "gradlew"),
+				"add the Gradle wrapper (gradle wrapper)"),
+		}
 	}
 	return nil
 }

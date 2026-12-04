@@ -65,6 +65,8 @@ func dispatch(args []string) int {
 		return Ship(args[1:])
 	case "xcarchive":
 		return XCArchive(args[1:])
+	case "xcframework":
+		return Xcframework(args[1:])
 	case "ship-mac":
 		return ShipMac(args[1:])
 	case "simctl-remote":
