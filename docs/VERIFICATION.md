@@ -44,7 +44,7 @@ Host: x86_64 Linux (CachyOS, glibc 2.44), 2026-12-05. Release `1.0.0`.
 | RN delivery: `--simulator`, `--xcarchive`, generic-path refusal | verified fixtures | valid `.xcarchive`; RN engine/Expo adapter unchanged; simulator runtime not run |
 | Expo/Metro | verified | Metro through the private Node; no system Node used |
 | `ship` flags, `--xcarchive`, `TRIPLE` | verified offline | archive layout, device stamp and tvOS TRIPLE; upload not run |
-| macOS app build/sign on Linux (`idev ship-mac`, macOS xcodebuild targets) | verified build / not run (notarization) | macOS `.app` built and signed from a SwiftPM package on Linux; notarization needs a Developer ID and App Store Connect credentials |
+| macOS app build/sign on Linux (`idev ship-mac`, macOS xcodebuild targets) | not run (support restored; no macOS app fixture executed) | `idev ship-mac`, `provision-mac` and macOS xcodebuild targets restored; syntax/help checks pass; notarization needs a Developer ID and App Store Connect credentials |
 | Device install/upload/signed IPA | not run | needs a physical device, paid identity and App Store Connect credentials |
 | LLDB, console, `ips-symbolicate`, `tailnet-tunnel` | verified fixtures / not run (device peer) | shadow LLDB and symbolication fixtures; no iPhone or Tailscale peer |
 
@@ -85,7 +85,7 @@ Host: x86_64 Linux (CachyOS, glibc 2.44), 2026-12-05. Release `1.0.0`.
 - Build-only: simulator app layouts, Unity export driver, Flutter payload
   fixtures.
 - Not run: real device install/run/signing/upload, Apple TV, real Apple token,
-  Tailscale peer, aarch64 hardware.
+  Tailscale peer, aarch64 hardware, macOS app build/notarization fixture.
 - Known limitations: Swift Build's `/usr/include` probe, stock shell
   storyboards, NativeScript's external LLVM tree.
 - Refused: macOS runtime-only functionality (simulator, remote Mac) and
