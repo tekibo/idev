@@ -59,19 +59,19 @@ func flutterCommand() *Command {
 	return &Command{
 		Name:    "flutter",
 		Group:   "Build & Run",
-		Summary: "Run the pinned Flutter setup, build, and ship scripts.",
+		Summary: "Run the pinned Flutter setup, build, and ship scripts on the private toolchain.",
 		Usage:   "idev flutter <setup|build|ship> [args...] [--dry-run]",
 		Options: []Option{
 			opt("--dry-run", "Print the exact command without running it."),
 		},
 		Children: []*Command{
-			{Name: "setup", Summary: "Install the pinned Flutter toolchain.", Usage: "idev flutter setup [args...] [--dry-run]", Options: []Option{
+			{Name: "setup", Summary: "Build the Linux gen_snapshot for the Flutter SDK on PATH (idev does not bundle Flutter).", Usage: "idev flutter setup [args...] [--dry-run]", Options: []Option{
 				opt("--dry-run", "Print the exact command without running it."),
 			}},
-			{Name: "build", Summary: "Build the Flutter iOS app.", Usage: "idev flutter build [args...] [--dry-run]", Options: []Option{
+			{Name: "build", Summary: "Build the Flutter iOS app for a device, including Runner resources and pod-only plugins.", Usage: "idev flutter build [args...] [--dry-run]", Options: []Option{
 				opt("--dry-run", "Print the exact command without running it."),
 			}},
-			{Name: "ship", Summary: "Build and ship the Flutter app.", Usage: "idev flutter ship [args...] [--dry-run]", Options: []Option{
+			{Name: "ship", Summary: "Sign and ship the Flutter app; simulator builds are refused.", Usage: "idev flutter ship [args...] [--dry-run]", Options: []Option{
 				opt("--dry-run", "Print the exact command without running it."),
 			}},
 		},

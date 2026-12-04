@@ -60,6 +60,14 @@
   the per-platform `ibtool` are materialized per view. `idev build` routes
   `.xcodeproj` and `.xcworkspace` projects to the arm; RN and Expo are refused.
   `idev doctor` reports the arm, its sweetpad pin and the view source.
+- Flutter arm: `idev setup --flow flutter` installs the ported payload and the
+  shared CocoaPods layer. `idev flutter setup|build|ship` run on the private
+  runtime, Python and CocoaPods; the SDK itself is external and the arm refuses
+  with its path when it is absent. Pod-only plugins build through
+  `$IDEV_HOME/bin/pod` and the xcode arm, the Runner's Copy Bundle Resources
+  phase and app extensions are packaged, and the post-link weak rewrite
+  downgrades both load commands and chained-fixups symbol imports. Device-only;
+  simulator builds are refused.
 - Device debugging: `idev device-run --lldb` builds a cached LLDB shadow with
   the SDK's Swift resource dir and sets `target.sdk-path`, so Swift `p`, `po`
   and `expression` work; `LLDB_PLAIN=1` keeps the plain toolchain. Console

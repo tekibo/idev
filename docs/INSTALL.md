@@ -182,6 +182,11 @@ idev setup --flow dotnet
 idev setup --flow rust
 ```
 
+The Flutter flow installs the arm and the shared CocoaPods layer. The Flutter
+SDK itself is external: install it and put `flutter` on `PATH` (or set
+`FLUTTER`), then run `idev flutter setup` to build the Linux-hosted iOS
+`gen_snapshot`. Pod-only plugins also need `idev setup --xcode`.
+
 The xcode arm installs on demand:
 
 ```bash

@@ -107,6 +107,25 @@ a one-line reason. `idev build --json` reports the kind, arm, and command
 without building. React Native and Expo projects never route to the xcode arm;
 `idev xcodebuild` refuses them.
 
+## Flutter arm
+
+`idev setup --flow flutter` installs the payload under `$IDEV_HOME/flutter` and
+the shared CocoaPods layer. `idev flutter setup` builds the Linux-hosted iOS
+`gen_snapshot` from the Dart revision of the Flutter SDK on `PATH`; idev does
+not bundle Flutter. `idev flutter build` produces an unsigned arm64 device
+`Runner.ipa`, packaging the Runner target's Copy Bundle Resources phase, app
+extensions, and pod-only plugins. Pod-only plugins build through
+`$IDEV_HOME/bin/pod` and the xcode arm's `tools/xcbuild.py` (or the arm's
+`xcodebuild` when neither `ninja` nor `samu` is on `PATH`); they never use the
+RN arm or a system `pod`. `idev flutter ship` signs and ships the built app.
+The arm is device-only: simulator builds are refused.
+
+The post-link rewrite turns a strong load of a named framework into
+`LC_LOAD_WEAK_DYLIB` and downgrades its chained-fixups symbol imports, so a
+framework newer than the deployment target does not abort dyld at launch.
+`idev doctor` reports the payload, the external SDK when present, and the
+CocoaPods/xcode dependencies as `private.flutter`.
+
 ## Kotlin Multiplatform
 
 `idev setup --flow kmp` installs the arm under `$IDEV_HOME/kmp`.
