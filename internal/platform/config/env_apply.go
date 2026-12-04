@@ -11,7 +11,7 @@ func EnvApply(env []string, overrides map[string]string) []string {
 	if len(overrides) == 0 {
 		return env
 	}
-	filtered := env[:0]
+	filtered := make([]string, 0, len(env)+len(overrides))
 	for _, entry := range env {
 		key, _, _ := strings.Cut(entry, "=")
 		if _, replace := overrides[key]; !replace {
