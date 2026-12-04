@@ -21,8 +21,8 @@ func ascCommand() *Command {
 	return &Command{
 		Name:        "asc",
 		Group:       "Tools",
-		Summary:     "Run the App Store Connect helper.",
-		Usage:       "idev asc <stamp|frameworks|identity|given-identity|test-identity|validate|upload|publish> [args...]",
+		Summary:     "Run the App Store Connect helper; identity grants the capabilities the app requests.",
+		Usage:       "idev asc <stamp|stamp-sdk|frameworks|identity|given-identity|test-identity|validate|upload|publish> [args...]",
 		Passthrough: true,
 	}
 }
