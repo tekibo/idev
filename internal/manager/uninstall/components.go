@@ -39,7 +39,7 @@ func specs() []spec {
 		{ID: "apple-tools", Label: "Darwin tools, OAM payload, and iPad viewer", Paths: appleToolsPaths},
 		{ID: "agents", Label: "Agent skill", Paths: agentPaths},
 		{ID: "sdk", Label: "Darwin SDK", Paths: sdkPaths},
-		{ID: "state", Label: "idev state and logs", Paths: homePaths("state")},
+		{ID: "state", Label: "idev state and logs", Paths: statePaths},
 		{ID: "xcode", Label: "Xcode.xip", Paths: homePaths("xcode")},
 		{ID: "config", Label: "idev config and flow plan", Paths: homePaths("config")},
 		{ID: "cache", Label: "idev caches", Paths: homePaths("cache")},

@@ -38,9 +38,11 @@ Every post-setup capability is a passthrough to the real script or CLI.
 
 Apple auth state is xtool-owned and path-stable. The token at
 `~/.config/xtool/data/XTLAuthToken` and the pymobiledevice3 pairing records
-are exposed through a symlink or bind mount. idev never runs `xtool auth`
-login or logout during setup, update, repair or relocation; it runs `status`
-only.
+are exposed through a symlink or bind mount from `$IDEV_HOME/state`; the
+original paths stay valid and `HOME` is not rewritten. idev never runs `xtool
+auth` login or logout during setup, update, repair or relocation; it runs
+`status` only. The migration copies, verifies, swaps, verifies again and rolls
+back on any difference; the backup stays until `idev auth confirm`.
 
 ## Source of truth
 
@@ -261,7 +263,7 @@ product surface needs them.
 |---|---|
 | Manager | `go build ./...`, `scripts/check-layout`, `scripts/check-imports`, `scripts/check-architecture` |
 | Self-contained | install on a host with no extra packages; no `sudo`; no writes outside `$IDEV_HOME`; host-floor report |
-| Auth | before/after every phase: `idev auth status --json` same account/team/expiry; token hash unchanged; pairing records unchanged; no login prompt |
+| Auth | before/after every phase: `idev auth status --json` same account/team/expiry; token hash unchanged; pairing records unchanged; no login prompt. Fixture gate: `/tmp/opencode/idev-auth-gate.sh`. Real-token manual gate recorded before and after the release. |
 | apple-tools | Darwin tools build, OAM build, SDK patch |
 | SwiftUI | build, run, ship, device-run |
 | RN | pod install, build, run, Metro, install, launch; xcarchive and simulator flags |

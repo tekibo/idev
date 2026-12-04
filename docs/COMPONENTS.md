@@ -90,11 +90,21 @@ them; a bind mount is the fallback for a tool with a hardcoded path.
 ## Auth state
 
 xtool owns the Apple ID token at `~/.config/xtool/data/XTLAuthToken`. The
-self-contained layout exposes it through a symlink or bind mount into
-`$IDEV_HOME/state/xtool`. The pymobiledevice3 pairing records are exposed the
-same way. `idev` never logs in, logs out, rotates or rewrites the token during
-setup, update, repair or relocation; it runs `status` only. If the state target
-is missing, idev fails closed.
+self-contained layout keeps the authoritative copy at `$IDEV_HOME/state/xtool`
+and exposes it through `~/.config/xtool`. The pymobiledevice3 pairing records
+live at `$IDEV_HOME/state/pymobiledevice3` and are exposed through
+`~/.pymobiledevice3` and `$IDEV_HOME/.local/share/pymobiledevice3`. `idev`
+never logs in, logs out, rotates or rewrites the token during setup, update,
+repair or relocation; it runs `status` only. The first setup or
+`idev auth migrate` copies, verifies `idev auth status --json`, swaps, verifies
+again, and rolls back on any difference. The backup stays under
+`$IDEV_HOME/state/auth-backup` until `idev auth confirm`. If the state target is
+missing, idev fails closed with the expected path.
+
+A filesystem without symlinks uses the bind-mount shim. `idev auth migrate
+--bind` copies and verifies the state, then prints the host commands; the mount
+itself is a host-admin step, never `sudo` from idev. That branch is
+host-verified only because the mount needs root.
 
 ## Updates
 

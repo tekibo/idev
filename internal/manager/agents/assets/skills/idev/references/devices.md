@@ -49,8 +49,10 @@ idev auth status --json
 
 `status` prints the parsed account state; the token never displays. idev auth is
 read-only: never run `xtool auth` login or logout, and never rotate or rewrite
-the token. The user signs in through xtool directly only when needed. Never ask
-the user for their Apple ID password or 2FA code in chat.
+the token. `idev auth migrate` moves the token and pairing records under
+`$IDEV_HOME/state`; `idev auth confirm` removes the backup. The user signs in
+through xtool directly only when needed. Never ask the user for their Apple ID
+password or 2FA code in chat.
 
 ## Rules
 
