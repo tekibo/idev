@@ -2,6 +2,11 @@
 
 ## Unreleased — 1.0 target
 
+- React Native delivery: `idev rn build-ios --xcarchive [PATH]` packages the
+  built `.app` and `*.dSYM` through the apple-tools helper, and `--simulator`
+  drives the RN engine's `iphonesimulator` destination. An RN project's
+  `idev ship` routes through the same RN path; `idev xcodebuild` refuses RN and
+  Expo projects before any build starts.
 - Host floor: `idev system plan` reports Linux, glibc, `/bin/sh` with
   coreutils, and USB access. The package-plan and package-apply flow is
   removed; `idev setup` writes only under `$IDEV_HOME` and stops before writing

@@ -1,5 +1,28 @@
 package help
 
+func xcodeBuildCommand() *Command {
+	return &Command{
+		Name:        "xcodebuild",
+		Group:       "Build & Run",
+		Summary:     "Run xcodebuild from the generic xcode arm.",
+		Usage:       "idev xcodebuild [-project PATH | -workspace PATH] [actions and options...]",
+		Passthrough: true,
+		Description: "The xcode arm only. React Native and Expo projects are refused before a build starts; use idev rn or idev expo.",
+		Options: []Option{
+			opt("-project PATH", "Build an .xcodeproj."),
+			opt("-workspace PATH", "Build an .xcworkspace."),
+			opt("-scheme NAME", "Build one scheme."),
+			opt("-configuration NAME", "Build configuration."),
+			opt("-destination SPEC", "Run destination."),
+			opt("-derivedDataPath PATH", "Derived data directory."),
+			opt("-version", "Print the xcodebuild and Xcode versions."),
+		},
+		Examples: []Example{
+			example("Build a workspace", "idev xcodebuild -workspace App.xcworkspace -scheme App build"),
+		},
+	}
+}
+
 func xcodeCommand() *Command {
 	return &Command{
 		Name:    "xcode",
