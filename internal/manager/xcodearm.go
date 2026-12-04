@@ -10,6 +10,9 @@ import (
 
 // XcodeBuildCommand returns the generic xcodebuild arm command.
 func (a *App) XcodeBuildCommand(args []string) (UpstreamCommand, error) {
+	if kind, owned := a.XcodeNodeOwned(args); owned {
+		return UpstreamCommand{}, fmt.Errorf("%s belongs to the RN arm; use idev rn or idev expo", kind)
+	}
 	if !config.IsExec(a.Config.XcodeBuildBin()) {
 		return UpstreamCommand{}, fmt.Errorf("the generic Xcode arm is missing at %s; run idev setup --xcode", a.Config.XcodeBuildBin())
 	}
@@ -18,6 +21,9 @@ func (a *App) XcodeBuildCommand(args []string) (UpstreamCommand, error) {
 
 // XcbuildCommand returns the arm's older ninja builder.
 func (a *App) XcbuildCommand(args []string) (UpstreamCommand, error) {
+	if kind, owned := a.XcodeNodeOwned(args); owned {
+		return UpstreamCommand{}, fmt.Errorf("%s belongs to the RN arm; use idev rn or idev expo", kind)
+	}
 	if !config.IsExec(a.Config.XcodeXcbuildBin()) {
 		return UpstreamCommand{}, fmt.Errorf("the generic Xcode arm is missing at %s; run idev setup --xcode", a.Config.XcodeXcbuildBin())
 	}
