@@ -17,6 +17,9 @@ func upstreamExtraCommands() []*Command {
 		provisionDevCommand(),
 		signDevCommand(),
 		sdkFreeCommand(),
+		tomaccoCommand(),
+		ipsSymbolicateCommand(),
+		tailnetTunnelCommand(),
 	}
 }
 
