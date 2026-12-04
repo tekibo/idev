@@ -97,3 +97,33 @@ signs the framework in `Frameworks/` with the app.
 Compose Multiplatform checks `CADisableMinimumFrameDurationOnPhone` in the
 app's `Info.plist` at launch (`PlistSanityCheck`) and stops the app without
 it: keep it in the project's `Info.plist`, which the converter carries over.
+
+## One step: `kmp/build-app.sh`
+
+`kmp/build-app.sh` does the steps above in one command, for the simulator or a
+device: it links the framework (`--dynamic --xcframework`) only when a source of
+the Gradle build is newer than it (`KMP_FORCE=1` always links), copies it to
+`Frameworks/`, builds the app with `idev ship`'s script (`apple-tools/ship.sh`,
+`--simulator` or `--device`) and copies the Compose resources into the `.app`.
+The app's `xtool.env` says where the Gradle build is:
+
+```
+# <app>/xtool.env
+KMP_GRADLE_ROOT=..      # the Gradle root (has gradlew), relative to the app
+KMP_MODULE=:shared      # the module declaring binaries.framework
+KMP_FRAMEWORK=Shared    # the framework's base name
+```
+
+```
+idev kmp build-app --device path/to/iosApp     # an .app for an iPhone
+idev kmp build-app --simulator path/to/iosApp  # .app; install needs a booted simulator
+idev build --project path/to/iosApp            # routes to the device build
+```
+
+`build-framework.sh` reads the Compose resources from
+`<target>AggregateResources` (`kotlin-multiplatform-resources/aggregated-resources/<target>`),
+so the resources of dependency modules are linked and bundled with the app's
+own; it falls back to `assemble<Target>MainResources` for a plugin without the
+aggregate task. The downloads use idev's private Python. A JDK on `PATH` and
+the project's Gradle wrapper are the only external prerequisites; idev installs
+neither and `idev doctor` reports the JDK.
