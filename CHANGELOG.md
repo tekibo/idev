@@ -43,6 +43,13 @@
   `idev asc stamp-sdk` writes the SDK version into device Mach-O files.
 - SwiftPM host manifests: a transitive host-gated package is copied and
   declared by path override, so the package builds as on a Mac.
+- Kotlin Multiplatform arm: `<target>AggregateResources` bundles the Compose
+  resources of dependency modules, `idev kmp build-app` links the framework,
+  ships the xtool app and copies the resources into the `.app`, and `idev build`
+  routes a KMP xtool app to it instead of the generic xtool build. Caches and
+  `KONAN_DATA_DIR` stay under `$IDEV_HOME/cache/kmp`; downloads use the private
+  Python. A JDK on `PATH` and the project's Gradle wrapper are the only external
+  prerequisites, reported by `idev doctor`.
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
   arm adds sweetpad Swift Build, `xcodebuild`, `xcarchive`, `xcframework`,
   Carthage, XcodeGen and Tuist; .NET, Rust and the shells get their own arms.

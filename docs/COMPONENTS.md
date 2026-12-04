@@ -66,7 +66,7 @@ the SDK view the RN arm overlays.
 | `xcode` | Generic Xcode and CocoaPods builds: sweetpad, Swift Build, `xcodebuild`, `xcbuild`, `xcarchive`, `xcframework` |
 | `xcode-tools` | Carthage, XcodeGen and Tuist |
 | `Flutter` | Flutter setup, build, and ship |
-| `KMP` | Kotlin Multiplatform framework and app build |
+| `KMP` | Kotlin Multiplatform framework and app build, with dependency Compose resources |
 | `dotnet` | .NET for iOS |
 | `rust` | Rust iOS apps |
 | `shells` | Capacitor, Ionic, Cordova, NativeScript, Godot, Unity |
@@ -81,11 +81,34 @@ the SDK view the RN arm overlays.
 | `expo` | `package.json` with `expo` | `idev expo run:ios` |
 | `react-native` | `package.json` with `react-native` | `idev rn build-ios` |
 | `flutter` | `pubspec.yaml` | `idev flutter build <dir>` |
-| `kmp` | Gradle settings plus a Kotlin Multiplatform module | `idev kmp <dir>` |
+| `kmp` | Gradle settings plus a Kotlin Multiplatform module, or an xtool app whose `xtool.env` sets `KMP_GRADLE_ROOT` | `idev kmp <dir>`, `idev kmp build-app` |
 
 An Xcode project is refused until the generic xcode arm lands; run
 `idev xcodeproj2xtool` to convert it. Unknown projects fail with a one-line
 reason. `idev build --json` reports the kind, arm, and command without building.
+
+## Kotlin Multiplatform
+
+`idev setup --flow kmp` installs the arm under `$IDEV_HOME/kmp`.
+`idev kmp <gradle root>` links the iOS framework from the klibs Gradle builds
+on Linux; `idev kmp build-app --device` links it when a Gradle source or a
+Compose resource is newer, copies the xcframework into `Frameworks/`, builds
+the xtool app through `apple-tools/ship.sh`, and copies the Compose resources
+into `compose-resources/` at the root of the `.app`. `idev build` routes a KMP
+xtool app to that command and never through the generic xtool build; the RN and
+Expo arms keep their own routes.
+
+The Gradle init script uses `<target>AggregateResources` (with
+`kotlin-multiplatform-resources/aggregated-resources/<target>`) so the Compose
+resources of dependency modules are bundled, falling back to the project's own
+`assemble<Target>MainResources` for a plugin without it.
+
+Kotlin/Native, its iOS runtime, LLVM and libffi are downloaded by the arm into
+`$IDEV_HOME/cache/kmp` with the private Python; `KONAN_DATA_DIR` stays under the
+private root. The JDK on `PATH` and the project's Gradle wrapper are the only
+external prerequisites. idev does not install a JDK or Gradle, and `idev
+doctor` reports the JDK it finds or the missing prerequisite. `--simulator`
+needs `idev ship --simulator`; until that flag lands, use `--device`.
 
 ## Shared components
 

@@ -52,6 +52,12 @@ func armFor(info project.Info) (string, []string, bool) {
 	case project.Flutter:
 		return "flutter", []string{"build", info.Dir}, true
 	case project.KMP:
+		if info.KMPApp {
+			// A KMP xtool app links the shared framework first and ships
+			// through the apple-tools script; the generic xtool build would
+			// not link it.
+			return "kmp", []string{"build-app", "--device", info.Dir}, true
+		}
 		return "kmp", []string{info.Dir}, true
 	case project.Xcode:
 		return "xcode", nil, false

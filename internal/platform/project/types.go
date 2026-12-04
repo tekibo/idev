@@ -47,6 +47,7 @@ type Info struct {
 	AppEntry         bool     `json:"app_entry"`
 	HasExtensions    bool     `json:"has_extensions"`
 	XtoolFile        string   `json:"xtool_file,omitempty"`
+	KMPApp           bool     `json:"kmp_app,omitempty"`
 	PackageFile      string   `json:"package_file,omitempty"`
 	InfoPath         string   `json:"info_path,omitempty"`
 	IconPath         string   `json:"icon_path,omitempty"`

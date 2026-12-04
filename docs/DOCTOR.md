@@ -47,6 +47,12 @@ lock pin, fails the check with the expected path.
 `private.pod` runs the private wrapper and reports the installed Ruby and
 CocoaPods versions next to the pin.
 
+`private.kmp` checks `$IDEV_HOME/kmp/build-framework.sh` and `build-app.sh`,
+then runs `java -version` and reports the JDK. A missing JDK is a `WARN`
+fixable by the user: the JDK on `PATH` and the project's Gradle wrapper are the
+only external Kotlin Multiplatform prerequisites, and idev never installs
+either. The check is optional until `idev setup --flow kmp` installs the arm.
+
 ## Host floor
 
 `idev system plan` reports the host floor:

@@ -46,7 +46,7 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 		privateFile("private.sdk", sdkInfo, "run xtool setup with Xcode.xip"),
 		privateOptionalFile("private.apple_tools", actool, "run idev setup --apple-tools"),
 		privateOptionalFile("private.flutter_arm", cfg.Path("flutter", "setup.sh"), "run idev setup"),
-		privateOptionalFile("private.kmp", cfg.Path("kmp", "build-framework.sh"), "run idev setup --flow kmp"),
+		kmpCheck(cfg, runner),
 		privateOptionalFile("private.reactnative", cfg.Path("react-native", "tools", "node-darwin.js"), "run idev setup"),
 	}
 	if config.IsFile(cfg.Path("bin", "ipad-screen")) {
