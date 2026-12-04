@@ -65,7 +65,7 @@ reason. `idev build --json` reports the kind, arm, and command without building.
 | `pymobiledevice3` | Device transport and the iPad viewer |
 | `rcodesign` | Code signing helper |
 | `ipsw` | IPSW downloads and inspection |
-| `CocoaPods` | Portable Ruby, pinned gems, `linux.rb`, shims and the `pod` wrapper |
+| `CocoaPods` | Portable Ruby, pinned gems, `linux.rb`, shims, one Node preload and the `pod` wrapper |
 | `Agent skill` | Embedded `idev` skill in `$IDEV_HOME/skills/idev` |
 
 ## Paths
@@ -82,7 +82,7 @@ them; a bind mount is the fallback for a tool with a hardcoded path.
 - xcode-tools: `$IDEV_HOME/xcode-tools`
 - Flutter, KMP, dotnet, rust, shells: `$IDEV_HOME/<arm>`
 - pymobiledevice3: `$IDEV_HOME/pymobile3-venv`
-- CocoaPods: `$IDEV_HOME/cocoapods`
+- CocoaPods: `$IDEV_HOME/cocoapods` (`ruby/`, `gems/`, `hooks/`, `shims/`), with the wrapper at `$IDEV_HOME/bin/pod`
 - Agent skill: `$IDEV_HOME/skills/idev`
 - Xcode.xip: `$IDEV_HOME/xcode`
 

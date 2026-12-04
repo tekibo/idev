@@ -29,7 +29,7 @@ func setupCommand() *Command {
 			opt("--xtool", "Install xtool."),
 			opt("--apple-tools", "Install the Darwin tools and OAM."),
 			opt("--pymobile", "Create the pymobiledevice3 venv."),
-			opt("--cocoapods", "Create the private CocoaPods tree."),
+			opt("--cocoapods", "Install portable Ruby and the pinned CocoaPods gem set."),
 			opt("--payloads", "Install the release payloads."),
 			opt("--rcodesign", "Install rcodesign."),
 			opt("--ipsw", "Install ipsw."),

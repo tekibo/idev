@@ -33,7 +33,17 @@
   "idev": {
     "pymobiledevice3": "11.58.0",
     "cocoapods": "1.16.2",
-    "erb": "4.0.4.1",
+    "ruby": {
+      "version": "3.4.6",
+      "amd64": {
+        "url": "https://github.com/Homebrew/homebrew-portable-ruby/releases/download/3.4.6/portable-ruby-3.4.6.x86_64_linux.bottle.tar.gz",
+        "sha256": "40932a3950ccc8bf9d13d98e692e5518427cc66b4f9520956cec349629d25259"
+      },
+      "arm64": {
+        "url": "https://github.com/Homebrew/homebrew-portable-ruby/releases/download/3.4.6/portable-ruby-3.4.6.arm64_linux.bottle.tar.gz",
+        "sha256": "8e99050efd36456f4740f1c5f048b75290dd646554b0c1b153eb831a9ae1e3e8"
+      }
+    },
     "swift_build": {
       "repo": "https://github.com/swiftlang/swift-build",
       "sha": "2d847030c63961cb1cf8cbb6ad2bc7245fdfeb09"

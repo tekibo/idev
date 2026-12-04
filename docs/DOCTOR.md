@@ -36,6 +36,9 @@ no package plan to report.
 | iPad viewer (optional) | userspace Tailscale, viewer script, device transport |
 | Project | project kind, bundle ID, and build files |
 
+`private.pod` runs the private wrapper and reports the installed Ruby and
+CocoaPods versions next to the pin.
+
 ## Host floor
 
 `idev system plan` reports the host floor:

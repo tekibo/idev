@@ -22,7 +22,7 @@ func printDoctor(report manager.DoctorReport) {
 		}
 		status := doctorStatus(check)
 		fmt.Printf("  %-4s %s\n", status, doctorLabel(check.ID))
-		if status == "ok" {
+		if status == "ok" && check.ID != "private.pod" {
 			continue
 		}
 		detail := check.Detail

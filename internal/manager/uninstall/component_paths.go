@@ -26,9 +26,9 @@ func pymobilePaths(cfg config.Config) []string {
 	return []string{cfg.PymobileRoot(), cfg.Path("bin", "pymobiledevice3")}
 }
 
-// cocoapodsPaths returns the private gem tree and its wrapper.
+// cocoapodsPaths returns the portable Ruby, gem tree, hooks, and wrapper.
 func cocoapodsPaths(cfg config.Config) []string {
-	return []string{cfg.GemRoot(), cfg.Path("bin", "pod")}
+	return []string{cfg.CocoaPodsRoot(), cfg.Path("bin", "pod")}
 }
 
 // swiftBuildPaths returns the build service, the Expo engine, and its bundles.

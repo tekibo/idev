@@ -48,6 +48,7 @@ check_dirs internal/cli help
 check_dirs internal/platform config download execx manifest project redact release system terminal
 check_dirs internal/tools device flutter installers reactnative xtool
 check_dirs internal/tools/installers cocoapods darwin installutil official pymobile swift swiftbuild xtool
+check_dirs internal/tools/installers/cocoapods shims
 check_dirs payloads react-native apple-tools flutter kmp
 require_dirs internal/cli/help payloads/react-native
 require_dirs docs/adr docs/agents

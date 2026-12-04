@@ -45,7 +45,7 @@ type AppleDevLock struct {
 type IdevLock struct {
 	Pymobiledevice3 string        `json:"pymobiledevice3"`
 	Cocoapods       string        `json:"cocoapods"`
-	Erb             string        `json:"erb"`
+	Ruby            BinaryPin     `json:"ruby"`
 	SwiftBuild      SwiftBuildPin `json:"swift_build"`
 }
 
@@ -64,8 +64,13 @@ func LoadLock() (Lock, error) {
 	if lock.AppleDev.Commit == "" || lock.AppleDev.XtoolSHA == "" {
 		return Lock{}, errors.New("lock: apple-dev commit or xtool SHA is empty")
 	}
-	if lock.Idev.Pymobiledevice3 == "" || lock.Idev.Cocoapods == "" || lock.Idev.Erb == "" {
+	if lock.Idev.Pymobiledevice3 == "" || lock.Idev.Cocoapods == "" {
 		return Lock{}, errors.New("lock: idev component pin is empty")
+	}
+	if lock.Idev.Ruby.Version == "" || lock.Idev.Ruby.AMD64.URL == "" ||
+		lock.Idev.Ruby.ARM64.URL == "" || lock.Idev.Ruby.AMD64.SHA256 == "" ||
+		lock.Idev.Ruby.ARM64.SHA256 == "" {
+		return Lock{}, errors.New("lock: portable Ruby pin is empty")
 	}
 	if lock.AppleDev.SDKStamp == "" || lock.AppleDev.Rcodesign.Version == "" || lock.AppleDev.Ipsw.Version == "" {
 		return Lock{}, errors.New("lock: apple-dev binary pin is empty")

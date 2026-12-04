@@ -61,7 +61,6 @@ func cleanPaths(cfg config.Config) []string {
 		cfg.Path(".config", "swiftpm", "cache"),
 		cfg.Path(".local", "share", "vite-plus"),
 		cfg.Path(".local", "share", "recently-used.xbel"),
-		cfg.Path("gems", "cache"),
 		cfg.Path("config", "editor.json"),
 		filepath.Join(config.UserHome(), ".local", "state", "idev", "logs"),
 	}

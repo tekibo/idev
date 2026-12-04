@@ -36,7 +36,7 @@ func privateChecks(cfg config.Config, projectDir string) []Check {
 		privateTool("private.swift", cfg, "swift", "install the private Swift toolchain"),
 		privateTool("private.xtool", cfg, "xtool", "install the private xtool"),
 		privateTool("private.pymobiledevice3", cfg, "pymobiledevice3", "install the private pymobiledevice3"),
-		privateTool("private.pod", cfg, "pod", "install the private CocoaPods"),
+		cocoapodsCheck(cfg),
 		privateTool("private.rcodesign", cfg, "rcodesign", "install rcodesign"),
 		privateTool("private.ipsw", cfg, "ipsw", "install ipsw"),
 		privateFile("private.swift_build", cfg.Path("bin", "expo-build-bin"), "install expo-build-bin"),
