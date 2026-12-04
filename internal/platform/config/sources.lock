@@ -1,7 +1,7 @@
 {
   "apple_dev": {
     "repo": "https://github.com/joshuaswarren/omarchy-apple-dev",
-    "commit": "d0f4980cb39c43ee75506811435f1bacf0b10816",
+    "commit": "32ec8dcbdf4c91f8145fa3cf987e0aed4e2bb1f8",
     "xtool_repo": "https://github.com/joshuaswarren/xtool",
     "xtool_sha": "7cc56c391a67652e86d164eddbbd62065a26599f",
     "oam_repo": "https://github.com/joshuaswarren/OpenAppleMacros",
@@ -32,7 +32,7 @@
   },
   "idev": {
     "pymobiledevice3": "11.58.0",
-    "cocoapods": "1.17.0",
+    "cocoapods": "1.16.2",
     "erb": "4.0.4.1",
     "swift_build": {
       "repo": "https://github.com/swiftlang/swift-build",

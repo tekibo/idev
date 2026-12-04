@@ -34,7 +34,7 @@ idev asc publish <app>
 post-upload release steps; it is opt-in and prints what it will do.
 
 `idev asc` and `idev provision-dev` run through the private pymobiledevice3 venv,
-so `cryptography` is available. `idev auth`/`idev ship` use the xtool account.
+so `cryptography` is available. `idev auth status`/`idev ship` use the xtool account.
 
 ## Development profile and signing
 

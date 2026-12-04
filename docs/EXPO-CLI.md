@@ -90,7 +90,7 @@ The Expo flow does not own Apple auth. It uses the xtool token and pairing recor
 
 ## Self-contained runtime
 
-Node, Python, Ruby and the helper binaries come from `$IDEV_HOME`. The Expo arm must not call a host `node`, `npm`, `python3` or `pod`. A missing runtime fails closed with the expected `$IDEV_HOME` path.
+Node, Python, Ruby and the helper binaries come from `$IDEV_HOME`. The Expo arm must not call a host `node`, `npm`, `python3` or `pod`. A missing runtime fails closed with the expected `$IDEV_HOME` path. The root is relocatable: after a move, `idev repair` rewrites the wrappers and `idev doctor` verifies the Expo environment.
 
 ## Upgrade and downgrade checklist
 
