@@ -43,6 +43,8 @@ func setupBase(force, dryRun, asJSON bool) int {
 			if err == nil && !asJSON {
 				printXtoolShim(result.Shim, result.ShimOnPath)
 			}
+		case "python":
+			_, err = manager.InstallPython(ctx, force, os.Stdout)
 		case "pymobiledevice3":
 			_, err = manager.InstallPymobile(ctx, force, os.Stdout, os.Stderr)
 		case "rcodesign":

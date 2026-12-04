@@ -21,6 +21,9 @@ func printDoctor(report manager.DoctorReport) {
 		status := doctorStatus(check)
 		fmt.Printf("  %-4s %s\n", status, doctorLabel(check.ID))
 		if status == "ok" {
+			if check.Version != "" {
+				fmt.Printf("       version %s\n", check.Version)
+			}
 			continue
 		}
 		detail := check.Detail
@@ -69,6 +72,7 @@ func doctorLabel(id string) string {
 		"private.flows":           "Flows",
 		"private.swift":           "Swift",
 		"private.xtool":           "xtool",
+		"private.python":          "Python",
 		"private.pymobiledevice3": "pymobiledevice3",
 		"private.pod":             "CocoaPods",
 		"private.rcodesign":       "rcodesign",

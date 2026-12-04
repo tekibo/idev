@@ -37,7 +37,8 @@ func (c *Client) InstallPlan(bundle, bundleID, udid, devURL string) (InstallPlan
 	plan.Launch = func() (execx.Command, error) {
 		pmd, ok := c.pymobile()
 		if !ok {
-			return execx.Command{}, ErrNoLaunchTool
+			return execx.Command{}, fmt.Errorf("%w: expected %s; run idev setup --pymobile",
+				ErrNoLaunchTool, c.Config.PymobileBin())
 		}
 		args := []string{"developer", "core-device", "launch-application", c.ResolveBundle(bundleID, udid), "--kill-existing"}
 		if devURL != "" {

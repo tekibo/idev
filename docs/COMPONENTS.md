@@ -62,7 +62,7 @@ reason. `idev build --json` reports the kind, arm, and command without building.
 |---|---|
 | `apple-tools` | SwiftUI, shipping, device-run, Darwin tools, SDK-free, simview, machoload, iPad viewer, `build-project` |
 | `xtool` | Signing, provisioning, and device install |
-| `pymobiledevice3` | Device transport and the iPad viewer |
+| `pymobiledevice3` | Device transport and the iPad viewer, in a venv made by the private Python |
 | `rcodesign` | Code signing helper |
 | `ipsw` | IPSW downloads and inspection |
 | `CocoaPods` | Portable Ruby, pinned gems, `linux.rb`, shims and the `pod` wrapper |
@@ -75,6 +75,7 @@ registrations resolve from the root. After a move, `idev repair` re-registers
 them; a bind mount is the fallback for a tool with a hardcoded path.
 
 - Swift: `$IDEV_HOME/toolchains/swift-6.4.2`
+- Python: `$IDEV_HOME/python` (pinned python-build-standalone)
 - xtool: `$IDEV_HOME/lib/xtool/<sha>`
 - apple-tools: `$IDEV_HOME/apple-tools`
 - RN arm: `$IDEV_HOME/react-native`

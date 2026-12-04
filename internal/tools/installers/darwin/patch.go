@@ -9,8 +9,8 @@ import (
 )
 
 func patchSDK(cfg config.Config, runner execx.Runner, spec Spec, stdout, stderr io.Writer) error {
-	python, ok := cfg.FindBinary("python3")
-	if !ok {
+	python := cfg.PythonBin()
+	if !config.IsExec(python) {
 		return ErrPythonMissing
 	}
 	return runner.Run(execx.Command{

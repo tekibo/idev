@@ -12,6 +12,11 @@ func (c Config) PymobileBin() string {
 	return filepath.Join(c.PymobileRoot(), "bin", "pymobiledevice3")
 }
 
+// PymobilePython returns the venv Python interpreter.
+func (c Config) PymobilePython() string {
+	return filepath.Join(c.PymobileRoot(), "bin", "python")
+}
+
 // PymobileLink returns the manager pymobiledevice3 link.
 func (c Config) PymobileLink() string {
 	return c.Path("bin", "pymobiledevice3")

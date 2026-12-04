@@ -22,7 +22,6 @@ func coreSpecs() []spec {
 		{ID: "system.libedit", Packages: pkgs("libedit", "libedit-dev", "libedit-devel"), Library: "libedit.so", Critical: true},
 		{ID: "system.z3", Packages: pkgs("z3", "libz3-dev", "z3-devel"), Library: "libz3.so", Critical: true},
 		{ID: "system.util_linux_libs", Packages: pkgs("util-linux-libs", "uuid-dev", "libuuid-devel"), Library: "libuuid.so.1", Critical: true},
-		{ID: "system.python", Packages: pkgs("python", "python3", "python3"), Command: "python3", Critical: true},
 		{ID: "system.ruby", Packages: pkgs("ruby", "ruby", "ruby"), Command: "ruby", Critical: true},
 		{ID: "system.ruby_bundler", Packages: pkgs("ruby-bundler", "bundler", "rubygem-bundler"), Command: "bundle", Critical: true},
 		{ID: "system.libyaml", Packages: pkgs("libyaml", "libyaml-dev", "libyaml-devel"), Library: "libyaml-0.so.2", Critical: true},

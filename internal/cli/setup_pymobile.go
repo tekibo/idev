@@ -9,6 +9,9 @@ import (
 )
 
 func setupPymobile(force, dryRun bool) int {
+	if code := setupPython(force, dryRun); code != 0 {
+		return code
+	}
 	manager := manager.New()
 	spec := manager.PymobilePlan()
 	if dryRun {

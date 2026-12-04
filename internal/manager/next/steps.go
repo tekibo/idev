@@ -36,7 +36,7 @@ func systemStep(report doctor.Report) Step {
 
 func baseStep(cfg config.Config, checks map[string]doctor.Check) Step {
 	ids := []string{
-		"private.swift", "private.xtool", "private.pymobiledevice3",
+		"private.swift", "private.xtool", "private.python", "private.pymobiledevice3",
 		"private.rcodesign", "private.ipsw",
 	}
 	missing := []string{}
