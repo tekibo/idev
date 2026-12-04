@@ -1,6 +1,6 @@
 ---
 name: idev
-description: Build, run, sign, ship, and debug iOS apps on Linux with idev and xtool. Use for SwiftUI, Expo, React Native, Flutter, or Kotlin Multiplatform on a Linux host; for idev setup, doctor, next, update, config, devices, signing, TestFlight, App Store Connect, app icons, or the iPad screen viewer. Triggers on "idev", "xtool", "iOS on Linux", "run on my iPhone", "ship to TestFlight", "build the IPA", "Flutter iOS", "KMP framework", "iPad screen", or a project containing xtool.yml, app.json, pubspec.yaml, or an Xcode project.
+description: Build, run, sign, ship, and debug iOS apps on Linux with idev and xtool. Use for SwiftUI, Expo, React Native, Flutter, Kotlin Multiplatform, or .NET for iOS on a Linux host; for idev setup, doctor, next, update, config, devices, signing, TestFlight, App Store Connect, app icons, or the iPad screen viewer. Triggers on "idev", "xtool", "iOS on Linux", "run on my iPhone", "ship to TestFlight", "build the IPA", "Flutter iOS", "KMP framework", ".NET for iOS", "dotnet ios", "iPad screen", or a project containing xtool.yml, app.json, pubspec.yaml, a net*-ios .csproj, or an Xcode project.
 ---
 
 # idev
@@ -59,6 +59,7 @@ idev doctor        # the full diagnostic report
 | Expo or bare React Native | `idev expo run:ios`, `idev rn run-ios` | [expo](references/expo.md) |
 | Flutter | `idev flutter build`, `idev flutter ship` | [flutter](references/flutter.md) |
 | Kotlin Multiplatform | `idev kmp` | [kmp](references/kmp.md) |
+| .NET for iOS | `idev dotnet build`, `idev dotnet doctor` | [dotnet](references/dotnet.md) |
 | Devices, install, launch, auth | `idev devices`, `idev auth status` | [devices](references/devices.md) |
 | TestFlight, App Store Connect | `idev ship`, `idev asc` | [ship](references/ship.md) |
 | iPad screen and control | `idev ipad-screen` | [ipad-screen](references/ipad-screen.md) |
@@ -80,7 +81,7 @@ idev runtime status       # private runtime components and versions
 # put Xcode.xip somewhere, then:
 idev sdk install /path/to/Xcode.xip
 idev setup --apple-tools
-idev setup --flow reactnative    # or flutter, kmp
+idev setup --flow reactnative    # or flutter, kmp, dotnet
 idev setup --xcode               # generic Xcode and CocoaPods
 idev doctor
 ```
@@ -96,11 +97,14 @@ sequence blindly after a failure.
 - **Bare React Native:** `idev rn run-ios`; `idev rn start` runs Metro.
 - **Flutter:** `idev flutter build`; `idev flutter ship`.
 - **KMP:** `idev kmp` links the framework from Gradle's klibs.
+- **.NET for iOS:** `idev dotnet build` builds NativeAOT for the simulator or
+  device with the private SDK; `idev dotnet doctor` reports the workload.
 
 A project is detected by `xtool.yml`, `app.json`, `pubspec.yaml`, a Gradle
-Kotlin Multiplatform module, or an Xcode project. `idev build` routes a
-detected project to its arm; `idev build --json` reports the kind and route
-without building. `idev project info --json` prints the typed descriptor.
+Kotlin Multiplatform module, a `net*-ios` `.csproj`, or an Xcode project.
+`idev build` routes a detected project to its arm; `idev build --json` reports
+the kind and route without building. `idev project info --json` prints the
+typed descriptor.
 
 ## Device and signing rules
 

@@ -74,6 +74,8 @@ func dispatch(args []string) int {
 		return Update(args[1:])
 	case "flutter":
 		return Flutter(args[1:])
+	case "dotnet":
+		return Dotnet(args[1:])
 	case "kmp":
 		return KMP(args[1:])
 	case "host-manifests":

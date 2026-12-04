@@ -44,6 +44,11 @@ The private Node check runs `$IDEV_HOME/node/bin/node --version` and reports tha
 version in text and JSON. A missing executable, or one that differs from the
 lock pin, fails the check with the expected path.
 
+`private.dotnet` runs `$IDEV_HOME/dotnet/sdk/dotnet --version` and reports the
+SDK version plus the recorded iOS workload. A missing SDK, workload record,
+startup hook, or Xcode.app stand-in is a WARN with the `idev setup --flow dotnet`
+hint; the arm is optional and does not fail the whole doctor.
+
 `private.pod` runs the private wrapper and reports the installed Ruby and
 CocoaPods versions next to the pin.
 

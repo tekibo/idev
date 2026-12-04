@@ -31,6 +31,12 @@
   at `$IDEV_HOME/python` and creates the pymobiledevice3 11.58.0 venv. Device
   tools and shared helpers use that venv; `idev setup --python` and
   `idev doctor` expose the component and both versions.
+- .NET arm: `idev setup --flow dotnet` installs the ported `dotnet/` payload,
+  the exact .NET SDK 10.0.404 tarball pinned per architecture, and the iOS
+  workload `27.2.10000` (or the matching NuGet manifest for another Darwin SDK)
+  under `$IDEV_HOME/dotnet`. `idev dotnet setup|build|doctor`, `idev build`
+  routing for `net*-ios` projects, the NativeAOT build path, and the private
+  clang/Python/rcodesign shims are exposed; no system .NET SDK is used.
 - CocoaPods layer: `idev setup --cocoapods` installs portable Ruby 3.4.6,
   CocoaPods 1.16.2 and the pinned gem set under `$IDEV_HOME/cocoapods`, with
   upstream's `linux.rb`, shims and one Node preload. The Expo autolinking patch

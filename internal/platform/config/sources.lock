@@ -73,6 +73,27 @@
         "url": "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-arm64.tar.gz",
         "sha256": "206121672327663b8b41d73a3a72bd412f4e5d336aad55cbdb3abe4af06787c7"
       }
+    },
+    "dotnet": {
+      "channel": "10.0",
+      "version": "10.0.404",
+      "amd64": {
+        "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
+        "sha256": "c0610757a818fde4b960d27a0ac421f273068a05dc5ec7abafc01dbf84e9cb4d"
+      },
+      "arm64": {
+        "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-arm64.tar.gz",
+        "sha256": "dcc820a4277ab6bb3f648c609d86f2a7912ba9a3d166545e7b95dff419c12f0f"
+      },
+      "workload": {
+        "ios_version": "27.2",
+        "manifest_id": "microsoft.net.sdk.ios.manifest-10.0.100",
+        "version": "27.2.10000",
+        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.net.sdk.ios.manifest-10.0.100/27.2.10000/microsoft.net.sdk.ios.manifest-10.0.100.27.2.10000.nupkg",
+        "sha256": "fad6a07269438ff8fd36f151838b9e9550064f9ca43ff5e926a5d03a5383eedc",
+        "sha512": "kxYbwKuLf7hTFsqTAGGIYc8Bfcfm37NP7w9u4t+e41QnVmQZMj9VahqDyZ//Qd6vBddCZNm2Ea4k5UMAQn5B8Q==",
+        "source": "https://api.nuget.org/v3/registration5-semver1/microsoft.net.sdk.ios.manifest-10.0.100/27.2.10000.json"
+      }
     }
   },
   "runtime": {

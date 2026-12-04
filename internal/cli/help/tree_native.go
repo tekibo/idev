@@ -6,6 +6,7 @@ func nativeCommands() []*Command {
 		podCommand(),
 		lspCommand(),
 		flutterCommand(),
+		dotnetCommand(),
 		shipCommand(),
 		deviceRunCommand(),
 	}

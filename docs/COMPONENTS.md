@@ -82,10 +82,28 @@ the SDK view the RN arm overlays.
 | `react-native` | `package.json` with `react-native` | `idev rn build-ios` |
 | `flutter` | `pubspec.yaml` | `idev flutter build <dir>` |
 | `kmp` | Gradle settings plus a Kotlin Multiplatform module | `idev kmp <dir>` |
+| `dotnet` | `.csproj` with a `net*-ios` target framework | `idev dotnet build` |
 
 An Xcode project is refused until the generic xcode arm lands; run
 `idev xcodeproj2xtool` to convert it. Unknown projects fail with a one-line
 reason. `idev build --json` reports the kind, arm, and command without building.
+
+## .NET arm
+
+`idev setup --flow dotnet` installs the `payloads/dotnet` scripts under
+`$IDEV_HOME/dotnet/payload` and the private SDK under `$IDEV_HOME/dotnet`.
+`idev dotnet setup` installs only the component, for hosts that already have
+the payload. The SDK, iOS workload, startup hook and Xcode.app stand-in live in
+`$IDEV_HOME/dotnet`; the manager link is `$IDEV_HOME/bin/dotnet`. NuGet
+packages are cached in `$IDEV_HOME/cache/nuget`.
+
+The SDK is the exact `10.0.404` tarball pinned per architecture. The default
+workload is `27.2.10000`, matching iOS 27.2; a different Darwin SDK version
+resolves its matching stable manifest from NuGet and verifies NuGet's SHA-512.
+`idev dotnet build [--simulator|--device]` delegates to the payload
+`build.sh`, which uses NativeAOT through the private SDK. The hook and the
+`xcrun` clang mapping use the private Swift clang, never a system compiler.
+`idev dotnet doctor` reports the SDK, workload, hook and stand-in.
 
 ## Shared components
 

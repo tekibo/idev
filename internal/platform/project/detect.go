@@ -30,6 +30,9 @@ func detectNonNode(dir string) (Info, bool) {
 	if hasKMPProject(dir) {
 		return inspectKMP(dir), true
 	}
+	if path, ok := hasDotnetProject(dir); ok {
+		return inspectDotnet(dir, path), true
+	}
 	if path := hasXcodeProject(dir); path != "" {
 		return inspectXcode(dir, path), true
 	}

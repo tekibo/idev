@@ -45,6 +45,12 @@ type XtoolResult = components.XtoolResult
 // RuntimeSpec is the pinned native runtime install plan.
 type RuntimeSpec = components.RuntimeSpec
 
+// DotnetSpec is the private .NET SDK install plan.
+type DotnetSpec = components.DotnetSpec
+
+// DotnetResult is one .NET arm install result.
+type DotnetResult = components.DotnetResult
+
 // RuntimeResult is one native runtime install result.
 type RuntimeResult = components.RuntimeResult
 

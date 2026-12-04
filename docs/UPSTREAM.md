@@ -79,7 +79,7 @@ from `x86sim/x86sim` `tools/dev/pins.toml`; the exact values live in
 | XcodeGen | `2.49.0` |
 | Tuist | `4.218.5` |
 | Carthage | `0.40.0` |
-| .NET for iOS | `10.0` channel |
+| .NET for iOS | SDK `10.0.404` (channel `10.0`), iOS workload `27.2.10000` |
 | Godot | `4.7.2` |
 
 Swift is idev-owned and pinned in `internal/platform/config/sources.json`.
@@ -90,6 +90,13 @@ official nodejs.org tarball and verifies it against the pinned `SHASUMS256.txt`.
 Portable Ruby's per-architecture URL and SHA-256 live in
 `internal/platform/config/sources.lock`; the complete gem set is
 `internal/tools/installers/cocoapods/gems.lock`.
+
+The .NET arm replaces upstream's unpinned `dotnet-install.sh` call with the
+exact `10.0.404` SDK tarballs pinned by URL and SHA-256. The default iOS
+workload manifest is `27.2.10000`; another Darwin SDK version resolves the
+matching stable manifest from NuGet with the SHA-512 NuGet publishes. The
+payload keeps upstream's `build.sh`, `xcrun`, `codesign`, `derq`, and startup
+hook, adapted to the private clang, Python, rcodesign, and NuGet cache.
 
 ## Classification
 

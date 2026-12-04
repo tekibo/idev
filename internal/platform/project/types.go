@@ -11,6 +11,7 @@ const (
 	Expo         Kind = "expo"
 	ReactNative  Kind = "react-native"
 	KMP          Kind = "kmp"
+	Dotnet       Kind = "dotnet"
 	Xcode        Kind = "xcode"
 	SwiftPackage Kind = "swift-package"
 	Unknown      Kind = "unknown"
@@ -80,6 +81,8 @@ func LabelFor(kind Kind) string {
 		return "React Native"
 	case KMP:
 		return "Kotlin Multiplatform"
+	case Dotnet:
+		return ".NET for iOS"
 	case Xcode:
 		return "Xcode"
 	case SwiftPackage:
