@@ -38,8 +38,12 @@ func (c Config) RustPathEntry() string {
 	return ""
 }
 
-// RustTargetsInstalled reports both pinned standard libraries on disk.
+// RustTargetsInstalled reports both pinned standard libraries on disk. In
+// host-first mode the provider decision already proved the host targets.
 func (c Config) RustTargetsInstalled() bool {
+	if c.HostProvider("rust") {
+		return true
+	}
 	for _, target := range c.RustTargets() {
 		matches, _ := filepath.Glob(filepath.Join(c.RustupHome(), "toolchains", "*", "lib", "rustlib", target, "lib"))
 		if len(matches) == 0 {

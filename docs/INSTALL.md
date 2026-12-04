@@ -60,9 +60,20 @@ This installs the shared toolchain and the private runtime:
 - ipsw
 - Node and Ruby
 
-The native runtime installs first. It is a prebuilt musl tree pinned by URL and
-SHA-256 in `sources.lock`; it needs no compiler, system headers or host
-libraries.
+Setup is host-first. It probes git, Python, Node, Ruby, Rust, .NET, Java,
+clang, OpenSSL, the helpers and the device tools; an adequate host tool is
+linked into the stable private path and no duplicate downloader runs. Swift is
+the pinned private cross-compiler, so `idev lsp` uses the matching private
+SourceKit-LSP. `idev doctor` lists each `host.<tool>` path/version and the
+selected `provider.<component>`. The private installers remain the fallback
+when the host tool is absent or below the component minimum. `idev setup
+--private` (or a global `idev --private`) forces full private isolation, which
+is the pre-host-first behavior. Host use is read-only: setup never runs a
+package manager, adds a rustup target or installs a .NET workload on the host.
+
+The native runtime installs first when any of its tools is missing. It is a
+prebuilt musl tree pinned by URL and SHA-256 in `sources.lock`; it needs no
+compiler, system headers or host libraries.
 
 Repair one component at a time:
 

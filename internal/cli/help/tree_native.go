@@ -55,9 +55,10 @@ func lspCommand() *Command {
 	return &Command{
 		Name:        "lsp",
 		Group:       "Tools",
-		Summary:     "Run the private SourceKit-LSP over stdio.",
+		Summary:     "Run SourceKit-LSP over stdio using the host or private Swift provider.",
 		Usage:       "idev lsp [args...]",
 		Passthrough: true,
+		Description: "Uses a compatible host swift/sourcekit-lsp when selected by setup; otherwise runs $IDEV_HOME/bin/sourcekit-lsp. The LSP initialize/root replay is unchanged.",
 	}
 }
 

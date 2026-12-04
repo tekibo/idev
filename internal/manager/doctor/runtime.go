@@ -6,6 +6,17 @@ import (
 )
 
 func runtimeChecks(cfg config.Config) []Check {
+	if cfg.HostProvider("runtime") {
+		check := Check{
+			ID:        "private.runtime",
+			Class:     "private",
+			Status:    system.StatusOK,
+			FixableBy: system.FixIdev,
+			Detail:    "host runtime tools; no private runtime installed",
+			Hint:      "use idev --private setup --runtime to force isolation",
+		}
+		return []Check{check, runtimeSocketCheck(cfg), xtoolCheck(cfg)}
+	}
 	check := Check{
 		ID:        "private.runtime",
 		Class:     "private",

@@ -44,7 +44,11 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 		}
 		_ = os.Remove(spec.Link)
 	}
-	if err := installRuby(ctx, cfg, runner, spec, force, stdout); err != nil {
+	if spec.UseHost {
+		if err := installHostRuby(spec); err != nil {
+			return Result{}, err
+		}
+	} else if err := installRuby(ctx, cfg, runner, spec, force, stdout); err != nil {
 		return Result{}, err
 	}
 	if err := installGems(ctx, cfg, runner, spec, stdout, stderr); err != nil {

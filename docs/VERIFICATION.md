@@ -22,7 +22,29 @@ Host for this matrix: x86_64 Linux (CachyOS, glibc 2.44), 2026-12-05. Release
 `/tmp/opencode/release11` is transient by design; the commands reproduce it.
 No upstream receipt or test is used as evidence.
 
-Summary: 70 `device-verified`, 4 `build-only`, 25 `blocked`, 7 `refused`.
+Summary: 86 `device-verified`, 5 `build-only`, 25 `blocked`, 7 `refused`.
+
+## Host-first runtime (ticket #30)
+
+| Feature | State | Command | Evidence and exact gate |
+|---|---|---|---|
+| Host tool probes with path and version | device-verified | `idev doctor --json` with a fixture host `PATH` | `verify-30/doctor-host-final.json`: `host.git`, `host.python3`, `host.node`, `host.ruby`, `host.rustc`, `host.cargo`, `host.dotnet`, `host.java`, `host.clang`, `host.swift`, `host.openssl`, `host.make`, `host.zip`, `host.rsync`, `host.jq`, `host.file`, `host.ideviceinfo`, `host.usbmuxd`, `host.flutter`, `host.godot`, `host.sourcekit-lsp`; `verify-30/doctor-host-unity.json` covers `host.unity` via `UNITY_EDITOR`; each found tool reports its path and version |
+| Provider selection per component | device-verified | `idev doctor --json` after `idev setup --node/--python/--runtime` | `verify-30/doctor-host-final.json`: `provider.node`, `provider.python`, `provider.runtime`, `provider.ruby`, `provider.rust`, `provider.dotnet`, `provider.lsp` all `ok`; host paths and versions are in `detail` |
+| Host Node is linked, not downloaded | device-verified | `idev setup --node` with host `node` 99.0.0 and no manifest | `verify-30/host-node.log`: `node: host ...`; `verify-30/doctor-host-final.json`: `provider.node` host. `$IDEV_HOME` stayed 28K and has no Node tarball |
+| Host Python is linked and may create the private venv | device-verified | `idev setup --python` with host `python3` | `verify-30/host-python.log`: `provider.python` host; `$IDEV_HOME/python/bin/python3` is a link to the host interpreter. The pymobile path still uses `cfg.PythonBin()` and creates its venv under `$IDEV_HOME` |
+| Host runtime tools skip the private Alpine tree | device-verified | `idev setup --runtime` with host git/openssl/make/zip/rsync/jq/file/ideviceinfo/usbmuxd | `verify-30/host-runtime.log`: `runtime: host tools`; `provider.runtime` host; no `$IDEV_HOME/runtime` download |
+| Host Ruby with development headers + private gem tree | device-verified with fixture host Ruby/gem | `idev setup --cocoapods` with a fixture host `ruby`/`gem` that reports headers and a pod binstub | `verify-30/cocoapods-host.log`: `CocoaPods: 1.16.2`, `Ruby: ruby 3.3.0`; `cocoapods/ruby/bin` contains host links, gems stay under `$IDEV_HOME/cocoapods/gems` |
+| Host Rust with iOS targets | device-verified with fixture host rustc/cargo | `idev setup --rust` with fake host Rust that reports both target libdirs | `verify-30/rust-host.log`: `rust: host`; `rust/cargo/bin` links host tools; no rustup target mutation |
+| Host .NET with iOS workload | build-only | `idev setup --dotnet` with a host dotnet and fixture workload | the host install path requires a Darwin SDK and builds the private Linux hook/Xcode stand-in; this host's fixture has no real Darwin SDK, so the private fallback remains the exercised path |
+| `--private` forces full isolation | device-verified | `idev --private setup --node` with host node present | `verify-30/private-node.log`: downloads Node 26.14.0 into `$IDEV_HOME/node`; `provider.node` source `private` |
+| Host-present sandbox has no duplicate private downloads | device-verified | fixture `PATH` with fake host tools; `setup --node`, `--python`, `--runtime` | `verify-30/host-node.log`, `host-python.log`, `host-runtime.log`; `$IDEV_HOME` is 28K, no private node/python/runtime archive |
+| Host-absent private fallback still installs and works | device-verified | minimal `PATH=/usr/bin:/bin`; `idev setup --node` from the release manifest | `verify-30/private-node-minimal-path.log`: Node 26.14.0 installed from the pinned tarball/cache and `$IDEV_HOME/node/bin/node --version` reports `v26.14.0`; provider source `private` |
+| Host use is read-only | device-verified | fixture host tools are plain scripts; no package manager or sudo in the run | `verify-30/doctor-host-final.json` plus the setup logs; only `$IDEV_HOME/config/providers.json`, links, venv/gem trees and caches were written |
+| LSP uses host Swift/SourceKit-LSP when selected | device-verified | `idev lsp` with host `sourcekit-lsp`; initialize with a `file://` root | `verify-30/lsp-pwd.txt` shows the workspace root; the initialize message is replayed intact in `verify-30/lsp-in.txt`; the protocol code is unchanged |
+| LSP falls back to the private SourceKit-LSP | device-verified | `idev --private lsp` with no private sourcekit-lsp | `verify-30/lsp-private.err`: exit 127 names `$IDEV_HOME/bin/sourcekit-lsp`; no host path is used |
+| Host setup leaves auth/pairing untouched | device-verified | fixture token/pairing; `idev setup --node` with host Node; hash before/after | `verify-30/host-auth-before.txt`, `verify-30/host-auth-after.txt` identical; `verify-30/host-auth.log` shows the migration and host link only |
+| Protected RN arm untouched | device-verified | `git diff integration/self-contained-1.0 -- payloads/react-native` | empty diff; no RN payload path is used by host selection |
+| Doctor does not mark host-provided private components missing | device-verified | `idev doctor --json` after host setup | `verify-30/doctor-host-final.json` (`private.node`, `private.python`, `private.runtime` ok with host details); `verify-30/doctor-host-rust.json` (`private.rust` ok via host targets); `verify-30/doctor-host-cocoapods.json` (`private.pod` ok via host Ruby + private gems). Dotnet host setup is build-only on this host because it needs a Darwin SDK |
 
 ## Host, install and update
 
@@ -178,6 +200,11 @@ scripts/build-release --assemble dist
 scripts/check-manifest dist
 IDEV_CLEAN_HOST_CACHE=<download-cache> scripts/check-clean-host dist
 IDEV_HOME=/tmp/verify-home idev build --json --project <fixture>
+PATH=<host-tool-fixture>:$PATH idev setup --node
+PATH=<host-tool-fixture>:$PATH idev setup --python
+PATH=<host-tool-fixture>:$PATH idev setup --runtime
+idev --private setup --node   # force the private fallback
+idev lsp < initialize.json    # host or private SourceKit-LSP
 ```
 
 The clean-host gate exits `3` with `blocked: no container runner` when Docker

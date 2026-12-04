@@ -1,8 +1,11 @@
 package cli
 
-import "fmt"
+import (
+	"fmt"
+	"os"
+)
 
-const setupUsage = "Usage: idev setup [--flow <name>] [--nativescript] [--no-expo] [--force] [--install-self] [--base] [--runtime] [--swift] [--node] [--xtool] [--multi-platform] [--source] [--apple-tools] [--python] [--pymobile] [--cocoapods] [--payloads] [--rcodesign] [--ipsw] [--swift-build] [--xcode] [--xcode-tools] [--dotnet] [--rust] [--games] [--shells] [--dry-run]"
+const setupUsage = "Usage: idev setup [--flow <name>] [--nativescript] [--no-expo] [--force] [--private] [--install-self] [--base] [--runtime] [--swift] [--node] [--xtool] [--multi-platform] [--source] [--apple-tools] [--python] [--pymobile] [--cocoapods] [--payloads] [--rcodesign] [--ipsw] [--swift-build] [--xcode] [--xcode-tools] [--dotnet] [--rust] [--games] [--shells] [--dry-run]"
 
 type setupOptions struct {
 	force          bool
@@ -20,6 +23,7 @@ type setupOptions struct {
 	baseOnly       bool
 	asJSON         bool
 	dryRun         bool
+	private        bool
 	b8             []string
 }
 
@@ -58,6 +62,9 @@ func parseSetupOptions(args []string) (setupOptions, bool, error) {
 			options.b8 = append(options.b8, arg)
 		case "--dry-run":
 			options.dryRun = true
+		case "--private":
+			options.private = true
+			_ = os.Setenv("IDEV_PRIVATE", "1")
 		case "--json":
 			options.asJSON = true
 		case "-h", "--help":

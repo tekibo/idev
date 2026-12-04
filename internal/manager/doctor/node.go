@@ -6,10 +6,18 @@ import (
 
 	"github.com/tekibo/idev/internal/platform/config"
 	"github.com/tekibo/idev/internal/platform/execx"
+	"github.com/tekibo/idev/internal/platform/host"
 	"github.com/tekibo/idev/internal/platform/system"
 )
 
 func nodeCheck(cfg config.Config, runner execx.Runner) Check {
+	if provider := cfg.Provider("node"); provider.Source == host.SourceHost {
+		return Check{
+			ID: "private.node", Class: "private", Status: system.StatusOK,
+			FixableBy: system.FixIdev, Hint: "host Node in use",
+			Detail: "project toolchain (host) " + provider.Path, Version: provider.Version,
+		}
+	}
 	path := cfg.NodeBin()
 	check := Check{
 		ID:        "private.node",

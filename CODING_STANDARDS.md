@@ -31,6 +31,19 @@ No package imports `cmd` or `internal/cli`.
 - Package comments are mandatory.
 - New top-level directories update the layout rules and `scripts/check-layout`.
 
+## Host-first contract
+
+- Probe the host before installing a component. An adequate host tool is used
+  and linked into the stable private path; the private component is the
+  fallback.
+- The selected provider is persisted and reported by `doctor`. A private check
+  must not fail when an adequate host provider is in use.
+- Host use is read-only: no package manager, no sudo, no rustup target or .NET
+  workload mutation, and no writes outside `$IDEV_HOME`.
+- `idev setup --private` / global `--private` forces the fully isolated plan.
+- LSP follows the Swift provider without changing the initialize/root replay
+  protocol.
+
 ## Self-contained contract
 
 - `idev` never installs a system package and never runs `sudo`.

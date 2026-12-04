@@ -33,12 +33,26 @@ idev system plan
 coreutils, and USB access. It does not print a package command and it never runs
 `sudo`. A missing item is a host problem, not an idev install step.
 
+## Host-first selection
+
+`idev setup` probes host git, Python, Node, Ruby, Rust, .NET, Java, clang,
+OpenSSL, the helpers and the device tools before it installs anything. Swift
+is the pinned private cross-compiler, not a host-selected component. An adequate host tool is linked into the stable private
+path and no duplicate private copy is downloaded; the private installers are
+the fallback. `idev doctor` prints each `host.<tool>` path/version and the
+selected `provider.<component>`. Use `idev setup --private` or the global
+`idev --private` to force full private isolation. Host use is read-only: no
+package manager, no rustup target or .NET workload mutation.
+
+`idev lsp` runs the private `$IDEV_HOME/bin/sourcekit-lsp` that matches the
+pinned Swift toolchain. The LSP initialize/workspace-root replay is unchanged.
+
 ## Private runtime
 
-`$IDEV_HOME/runtime` holds a prebuilt musl tree with git, OpenSSL,
+`$IDEV_HOME/runtime` is the private fallback for git, OpenSSL,
 libimobiledevice, usbmuxd and the helpers (`zip`, `unzip`, `rsync`, `make`,
 `file`, `jq`). Nothing comes from the system and no compiler is used. Python,
-Node and Ruby are separate private runtimes; Node is the official nodejs.org
+Node and Ruby are separate private fallbacks; Node is the official nodejs.org
 tarball, verified against `SHASUMS256.txt`, at `$IDEV_HOME/node`.
 
 ```bash

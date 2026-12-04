@@ -92,6 +92,7 @@ func allCommands() []*Command {
 func globalOptions() []Option {
 	return []Option{
 		opt("--json", "Emit machine-readable output where the command supports it."),
+		opt("--private", "Force full private isolation; do not use host tools."),
 		opt("-h, --help", "Show help for the command or subcommand."),
 		opt("-v, --version", "Show the manager version."),
 	}

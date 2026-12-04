@@ -31,6 +31,11 @@ func setupPython(force, dryRun bool) int {
 		return 1
 	}
 	if dryRun {
+		if provider := manager.Provider("python"); provider.Source == "host" {
+			fmt.Printf("python: host %s (%s)\n", provider.Path, provider.Version)
+			fmt.Printf("Root:   %s\n", spec.Root)
+			return 0
+		}
 		fmt.Printf("python: %s (%s)\n", spec.Version, spec.Arch)
 		fmt.Printf("URL:   %s\n", spec.URL)
 		fmt.Printf("SHA:   %s\n", spec.SHA256)

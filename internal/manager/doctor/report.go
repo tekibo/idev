@@ -3,6 +3,7 @@ package doctor
 import (
 	"github.com/tekibo/idev/internal/platform/config"
 	"github.com/tekibo/idev/internal/platform/execx"
+	"github.com/tekibo/idev/internal/platform/host"
 	"github.com/tekibo/idev/internal/platform/manifest"
 	"github.com/tekibo/idev/internal/platform/system"
 )
@@ -20,8 +21,10 @@ type Report struct {
 // Build creates the report with the host floor and private checks.
 func Build(cfg config.Config, project string) Report {
 	runner := execx.Exec{}
+	cfg = withProviders(cfg, runner)
 	floor := system.BuildFloor()
 	checks := append([]Check{}, floor.Checks...)
+	checks = append(checks, hostToolChecks(cfg, runner)...)
 	checks = append(checks, privateChecks(cfg, project, runner)...)
 	return Report{
 		Version:   manifest.Version,
@@ -35,7 +38,10 @@ func Build(cfg config.Config, project string) Report {
 
 // BuildPrivate creates a report without the host-floor probes.
 func BuildPrivate(cfg config.Config, project string) Report {
-	checks := privateChecks(cfg, project, execx.Exec{})
+	runner := execx.Exec{}
+	cfg = withProviders(cfg, runner)
+	checks := hostToolChecks(cfg, runner)
+	checks = append(checks, privateChecks(cfg, project, runner)...)
 	return Report{
 		Version: manifest.Version,
 		Home:    cfg.Home,
@@ -43,6 +49,15 @@ func BuildPrivate(cfg config.Config, project string) Report {
 		Checks:  checks,
 		Summary: summarize(checks),
 	}
+}
+
+// withProviders probes the host when setup has not persisted a selection yet.
+func withProviders(cfg config.Config, runner execx.Runner) config.Config {
+	if cfg.PrivateMode() || len(cfg.Providers.Providers) > 0 {
+		return cfg
+	}
+	cfg.Providers = host.Decide(runner, cfg.Home)
+	return cfg
 }
 
 func summarize(checks []Check) map[string]int {

@@ -9,19 +9,42 @@ The host supplies the kernel, glibc, `/bin/sh` with coreutils, and USB access
 for a connected device. `idev system plan` reports what it finds; it is a
 diagnostic, not an installer.
 
+## Host-first selection
+
+`idev setup` probes the host before it installs a component. When an adequate
+host tool is present, setup does not download a duplicate private copy:
+git, python3, node, ruby, rustc/cargo, dotnet, java, clang, Swift/SourceKit-LSP,
+openssl, make, zip, rsync, jq, file, ideviceinfo, usbmuxd, Flutter, Godot and
+Unity are all eligible. `idev doctor` reports each `host.<tool>` path/version
+and the selected `provider.<component>` (`host` or `private`).
+
+The selected provider is persisted in `$IDEV_HOME/config/providers.json`.
+Host-selected binaries are linked into the stable private paths (`node/bin`,
+`python/bin`, `cocoapods/ruby/bin`, `rust/cargo/bin`, `dotnet/sdk`), while the
+private module, gem and venv trees stay under `$IDEV_HOME`. Host use is
+read-only: no package manager, no rustup target or .NET workload mutation, and
+no writes outside `$IDEV_HOME`. `idev setup --private` or the global
+`idev --private` forces the fully isolated private plan, and an absent or
+below-minimum host tool falls back to the pinned private component.
+
+`idev lsp` follows the Swift provider. A compatible host
+`swift`/`sourcekit-lsp` is used when setup selected it; otherwise the private
+`$IDEV_HOME/bin/sourcekit-lsp` runs. The initialize/workspace-root replay is
+unchanged, so editors see the same protocol in both modes.
+
 ## Self-contained runtime
 
 | Component | Purpose |
 |---|---|
 | `Swift` | Official swift.org toolchain, its bundled non-glibc runtime libraries, and SourceKit-LSP |
 | `glibc development sysroot` | Pinned Debian `libc6-dev`, `libgcc-14-dev`, `libstdc++-14-dev`, `libsqlite3-dev` and `linux-libc-dev` headers, crt objects and link stubs for host builds |
-| `Python` | Private interpreter for pymobiledevice3 and the helper scripts |
-| `Node` | Official Node runtime, pinned per architecture, for React Native, Expo and the JavaScript shells |
-| `Ruby` | Homebrew portable Ruby for the CocoaPods layer |
-| `git` | Private git for xtool and Swift packages |
-| `OpenSSL` | Private `openssl` and TLS libraries for git and helper scripts |
-| `libimobiledevice` | Private `idevice*` clients and libraries for device transport |
-| `usbmuxd` | Private usbmuxd binary; the host daemon owns USB and idev never starts one automatically |
+| `Python` | Host interpreter or private portable fallback; the pymobiledevice3 venv is always private |
+| `Node` | Host Node or official nodejs.org fallback, pinned per architecture, for React Native, Expo and the JavaScript shells |
+| `Ruby` | Host Ruby with development headers or Homebrew portable Ruby fallback for the CocoaPods layer |
+| `git` | Host git or private fallback for xtool and Swift packages |
+| `OpenSSL` | Host OpenSSL or private fallback for git and helper scripts |
+| `libimobiledevice` | Host clients or private fallback for device transport |
+| `usbmuxd` | Host daemon; the private binary is an opt-in fallback and idev never starts one automatically |
 | `prebuilt helpers` | `zip`, `unzip`, `rsync`, `make`, `file`, `jq` and the shims the scripts call |
 | `Darwin SDK` | Private SDK from `Xcode.xip`; no system Xcode |
 

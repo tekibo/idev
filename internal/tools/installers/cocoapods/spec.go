@@ -3,9 +3,11 @@ package cocoapods
 
 import (
 	"fmt"
+	"path/filepath"
 	"runtime"
 
 	"github.com/tekibo/idev/internal/platform/config"
+	"github.com/tekibo/idev/internal/platform/host"
 )
 
 // Spec is the private CocoaPods layer install plan.
@@ -23,6 +25,9 @@ type Spec struct {
 	Cache       string
 	Hooks       string
 	Shims       string
+	UseHost     bool
+	HostRuby    string
+	HostGem     string
 }
 
 // NewSpec returns the private layer paths and the portable Ruby pin.
@@ -41,6 +46,12 @@ func NewSpec(cfg config.Config) Spec {
 		Hooks:       cfg.CocoaPodsHooks(),
 		Shims:       cfg.CocoaPodsShims(),
 	}
+	if provider := cfg.Provider("ruby"); provider.Source == host.SourceHost {
+		spec.UseHost = true
+		spec.HostRuby = provider.Path
+		spec.HostGem = filepath.Join(filepath.Dir(provider.Path), "gem")
+		spec.RubyVersion = provider.Version
+	}
 	switch runtime.GOARCH {
 	case "amd64":
 		spec.URL, spec.SHA256 = pin.AMD64.URL, pin.AMD64.SHA256
@@ -51,6 +62,12 @@ func NewSpec(cfg config.Config) Spec {
 }
 
 func (s Spec) validateRuby() error {
+	if s.UseHost {
+		if s.HostRuby == "" || s.HostGem == "" {
+			return fmt.Errorf("%w: host Ruby is incomplete", ErrRubyPinMissing)
+		}
+		return nil
+	}
 	if s.RubyVersion == "" || s.URL == "" || s.SHA256 == "" {
 		return fmt.Errorf("%w: %s", ErrRubyPinMissing, s.Arch)
 	}

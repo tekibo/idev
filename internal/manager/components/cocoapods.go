@@ -19,8 +19,11 @@ func (s *Service) CocoaPodsPlan() CocoaPodsSpec {
 	return cocoapods.NewSpec(s.Config)
 }
 
-// InstallCocoaPods creates the portable Ruby, gem tree, hooks and pod wrapper.
+// InstallCocoaPods creates the Ruby layer, gem tree, hooks and pod wrapper.
 func (s *Service) InstallCocoaPods(ctx context.Context, force bool, stdout, stderr io.Writer) (CocoaPodsResult, error) {
+	if _, err := s.EnsureProviders(); err != nil {
+		return CocoaPodsResult{}, err
+	}
 	result, err := cocoapods.Install(ctx, s.Config, s.Runner, force, stdout, stderr)
 	if err != nil {
 		return result, err

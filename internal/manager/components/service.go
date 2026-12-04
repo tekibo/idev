@@ -8,6 +8,7 @@ import (
 // Service owns the component installers.
 type Service struct {
 	*core.Services
+	providersEnsured bool
 }
 
 // New builds the component service.

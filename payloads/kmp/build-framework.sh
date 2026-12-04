@@ -51,7 +51,14 @@ here=$(dirname "$(readlink -f "$0")")
 : "${IDEV_HOME:?IDEV_HOME is not set; run through idev}"
 KMP_INIT="${KMP_INIT:-$here/ios-kmp.init.gradle}"
 KMP_CACHE="$IDEV_HOME/cache/kmp"
-export KONAN_DATA_DIR="${KONAN_DATA_DIR:-$KMP_CACHE/konan}"
+if [ -z "${KONAN_DATA_DIR:-}" ]; then
+    if [ "${IDEV_PRIVATE:-0}" = "1" ]; then
+        KONAN_DATA_DIR="$KMP_CACHE/konan"
+    else
+        KONAN_DATA_DIR="${HOME:-$KMP_CACHE}/.konan"
+    fi
+fi
+export KONAN_DATA_DIR
 PY="${IDEV_PYTHON:-python3}"
 [ -n "${DARWIN_SDK_BUNDLE:-}" ] || { echo "kmp: DARWIN_SDK_BUNDLE not set; run idev doctor" >&2; exit 2; }
 XCFRAMEWORK=false

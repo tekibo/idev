@@ -2,6 +2,16 @@
 
 ## 1.0.0 — 2026-12-05
 
+- Host-first runtime: `idev setup` probes git, python3, node, ruby,
+  rustc/cargo, dotnet, java, clang, Swift/SourceKit-LSP, openssl,
+  make/zip/rsync/jq/file, ideviceinfo/usbmuxd and the external Flutter, Godot
+  and Unity editors. An adequate host tool is linked into the stable private
+  path and the private installer is skipped; the pinned private component is
+  the fallback. `idev doctor` reports `host.<tool>` paths/versions and
+  `provider.<component>` (`host` or `private`). `idev setup --private` and the
+  global `--private` force the old fully isolated plan. Host use is read-only.
+  `idev lsp` follows the selected Swift provider and keeps the LSP
+  initialize/root replay protocol unchanged.
 - Release: `scripts/build-release` builds `dist/` with both `idev` binaries,
   every payload, both prebuilt xtool archives and `manifest.json`. The release
   workflow builds xtool on a real Swift toolchain per architecture
