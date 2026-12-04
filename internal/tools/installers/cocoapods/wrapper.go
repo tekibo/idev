@@ -76,10 +76,10 @@ func writeWrapper(path string) error {
 	return os.Chmod(path, 0755)
 }
 
-// RepairWrapper rewrites the self-relative pod wrapper when the layer is
-// installed.
+// RepairWrapper rewrites the self-relative pod wrapper when the layer or a
+// stale wrapper is present.
 func RepairWrapper(cfg config.Config) (bool, error) {
-	if !config.IsExec(cfg.RubyBin()) || !config.IsExec(cfg.PodBin()) {
+	if !config.IsExec(cfg.RubyBin()) && !config.IsExec(cfg.PodBin()) && !config.IsFile(cfg.PodLink()) {
 		return false, nil
 	}
 	return true, writeWrapper(cfg.PodLink())

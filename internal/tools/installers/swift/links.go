@@ -13,12 +13,15 @@ import (
 func InstallLinks(cfg config.Config) error {
 	for _, name := range []string{"swift", "swiftc", "sourcekit-lsp"} {
 		source := filepath.Join(cfg.SwiftBin(), name)
-		if !config.IsExec(source) && !config.IsFile(source) {
-			return fmt.Errorf("private Swift tool missing: %s", source)
+		if !config.IsFile(source) {
+			continue
 		}
 		if err := installutil.RelLink(cfg.Path("bin", name), source); err != nil {
 			return err
 		}
+	}
+	if !config.IsFile(filepath.Join(cfg.SwiftBin(), "swift")) {
+		return fmt.Errorf("private Swift tool missing: %s", filepath.Join(cfg.SwiftBin(), "swift"))
 	}
 	return nil
 }
