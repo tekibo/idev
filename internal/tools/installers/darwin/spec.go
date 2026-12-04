@@ -54,10 +54,15 @@ func platformBins(sdkPath string) []string {
 	}
 	bins := make([]string, 0, len(platforms))
 	for _, entry := range platforms {
-		if !entry.IsDir() || !strings.HasSuffix(entry.Name(), ".platform") {
+		if !strings.HasSuffix(entry.Name(), ".platform") {
 			continue
 		}
-		bins = append(bins, filepath.Join(sdkPath, "Platforms", entry.Name(), "Developer", "usr", "bin"))
+		path := filepath.Join(sdkPath, "Platforms", entry.Name())
+		info, err := os.Stat(path)
+		if err != nil || !info.IsDir() {
+			continue
+		}
+		bins = append(bins, filepath.Join(path, "Developer", "usr", "bin"))
 	}
 	return bins
 }
