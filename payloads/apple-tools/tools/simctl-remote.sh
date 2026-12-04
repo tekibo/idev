@@ -26,13 +26,14 @@ here=$(dirname "$(readlink -f "$0")")
 ARCHRUN=${ARCHRUN:-$HOME/tmp/apple-dev/archrun.sh}
 SIM_MAC=${SIM_MAC:?set SIM_MAC to the ssh target of a Mac with Xcode, for example user@mac}
 SIM_DEVICE=${SIM_DEVICE:-iPhone 17 Pro}
-SIM_SDK_BUNDLE=${SIM_SDK_BUNDLE:?set SIM_SDK_BUNDLE to the Darwin SDK bundle path inside the chroot}
+SIM_SDK_BUNDLE=${SIM_SDK_BUNDLE:-${DARWIN_SDK_BUNDLE:-}}
+SIM_SDK_BUNDLE=${SIM_SDK_BUNDLE:?set SIM_SDK_BUNDLE (or DARWIN_SDK_BUNDLE) to the Darwin SDK bundle path inside the chroot}
 dir=${1:-apps/HelloOmarchy}
 name=$(basename "$dir")
 dt=${DEPLOY_TARGET:-17.0}
 stage=/tmp/simstudy-$name
 out=${SIM_OUT:-/tmp/$name-sim.png}
-ch=$HOME/tmp/apple-dev/arch/root.x86_64/home/builder
+ch=${ARCHROOT:-$HOME/tmp/apple-dev/arch/root.x86_64/home/builder}
 
 [ -x "$ARCHRUN" ] || { echo "archrun not found: $ARCHRUN" >&2; exit 1; }
 bid=${SIM_BUNDLE_ID:-$(awk '/^bundleID:/{print $2}' "$ch/$dir/xtool.yml" 2>/dev/null || true)}

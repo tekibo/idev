@@ -54,6 +54,22 @@ func signDevCommand() *Command {
 	}
 }
 
+func tomaccoCommand() *Command {
+	return &Command{
+		Name:    "tomacco",
+		Group:   "Tools",
+		Summary: "Register the separately installed Tomacco frontend; no download or sign-in.",
+		Usage:   "idev tomacco <status|enable DIR|disable|launch>",
+		JSON:    []string{"enabled", "registration", "release", "desktop"},
+		Children: []*Command{
+			{Name: "status", Summary: "Show the registration state.", Usage: "idev tomacco status"},
+			{Name: "enable", Summary: "Register an evaluated Tomacco install.", Usage: "idev tomacco enable <dir>"},
+			{Name: "disable", Summary: "Remove the registration and desktop entry.", Usage: "idev tomacco disable"},
+			{Name: "launch", Summary: "Launch the registered frontend.", Usage: "idev tomacco launch"},
+		},
+	}
+}
+
 func sdkFreeCommand() *Command {
 	children := []*Command{
 		{Name: "setup", Summary: "Build the no-Xcode sysroot.", Usage: "idev sdk-free setup [--ipsw] [--repair]", Passthrough: true, Options: []Option{

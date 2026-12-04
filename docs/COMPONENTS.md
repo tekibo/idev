@@ -98,7 +98,7 @@ reason. `idev build --json` reports the kind, arm, and command without building.
 
 | Component | Purpose |
 |---|---|
-| `apple-tools` | SwiftUI, shipping, device-run, Darwin tools, SDK-free, simview, machoload, iPad viewer, `build-project` |
+| `apple-tools` | SwiftUI, shipping, device-run (LLDB shadow, console, crash symbolication), Darwin tools, SDK-free, simview, machoload, iPad viewer, `build-project` |
 | `asc` | App Store Connect identity, capability grants, offline validation and upload |
 | `host-manifests` | SwiftPM host-manifest rewrite for direct and transitive dependencies |
 | `xtool` | Signing, provisioning, and device install |

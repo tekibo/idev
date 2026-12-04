@@ -1,0 +1,76 @@
+# Shipping
+
+`idev ship` is the xtool SwiftUI delivery path. `idev xcarchive` packages any
+built `.app`; `idev ship-mac` covers macOS. React Native and Expo keep their
+own engines: `idev ship` refuses those projects instead of routing them
+through the generic xtool path.
+
+## `idev ship`
+
+```bash
+idev ship                                  # build, sign with the TEST identity, validate
+idev ship --device                         # device layout, no signing
+idev ship --device TEAMID                  # fill the team-prefix placeholders
+idev ship --simulator                      # simulator layout, install into a booted simulator
+idev ship --xcarchive                      # also write xtool/<App>.xcarchive
+idev ship --xcarchive dist/App.xcarchive   # custom archive path
+idev ship --upload                         # App Store identity, then upload
+TRIPLE=arm64-apple-tvos idev ship --device # another platform
+```
+
+| Flag / variable | Effect |
+|---|---|
+| `--upload` | Sign with the App Store Connect identity and upload. Needs `ASC_KEY_ID`, `ASC_ISSUER_ID`, and `ASC_KEY_PATH`; it fails before the build when one is absent. |
+| `--device [TEAMID]` | Build the device app layout for a later `xtool install`. With a team ID, `$(...)` team prefixes are filled first. The path calls `asc.py stamp-sdk` so the Mach-O SDK field is the real SDK, not the deployment target. |
+| `--simulator` | Build the same layout for `arm64-apple-ios-simulator` (or the simulator `TRIPLE`) and install it into a booted simulator. It never boots one and never fakes a launch. |
+| `--xcarchive [PATH]` | Package `Products/Applications/<App>.app`, `dSYMs/*.dSYM`, and the root `Info.plist` for Xcode Organizer and `altool`. Combinable with `--upload`. |
+| `TRIPLE` | Build another target, for example `arm64-apple-tvos`, `arm64_32-apple-watchos`, or `arm64-apple-xros`. The icon platform then comes from the built app. |
+| `SIM_MAC` | `ssh` target of a Mac with Xcode. `--simulator` installs into the booted simulator there when no local `xcrun` simulator exists. |
+| `BUILD_NUMBER` | `CFBundleVersion`; default UTC `yyyymmddHHMM`. |
+| `CONFIGURATION` | Build configuration; default `release`. |
+| `XCODE_VERSION`, `XCODE_BUILD` | Stamp `DTXcode` when the SDK came from a `.xip`. |
+
+`--device` and `--simulator` cannot be combined with `--upload` or
+`--xcarchive`; a device and a simulator build are also mutually exclusive.
+
+On a plain Linux host there is no CoreSimulator. `idev ship --simulator`
+still builds and lays out the app, then exits nonzero (`ship.sh` exit 3) with
+the exact reason and keeps the build. The row is **build-only** until a booted simulator is
+reachable locally or through `SIM_MAC`. A real device install and an upload
+are **device/credential-gated**; neither is reported as verified offline.
+
+## `idev xcarchive`
+
+```bash
+idev xcarchive build/App.app --dsym build/dSYMs -o dist/App.xcarchive
+```
+
+The packager is the apple-tools `tools/xcarchive` payload and runs on the
+private Python. It validates the app bundle, copies it below
+`Products/Applications/`, copies each dSYM below `dSYMs/`, and writes an XML
+`Info.plist` with `ArchiveVersion`, `CreationDate`, `Name`, `SchemeName`, and
+`ApplicationProperties` (path, bundle identity, versions, architectures,
+icons, and signing metadata when present). `--creation-date` or
+`SOURCE_DATE_EPOCH` makes the archive reproducible. Replacement is atomic; a
+failed run leaves an existing archive intact.
+
+## `idev ship-mac`
+
+`idev ship-mac [--notarize]` builds a macOS `.app` from the current SwiftPM
+package, bundles resources and extensions, signs with the Developer ID in
+`DEVELOPER_ID_DIR`, and optionally notarizes and staples. It uses
+`DARWIN_SDK_BUNDLE` and the private Python and `rcodesign`. Notarization
+needs the same App Store Connect key variables as `--upload`.
+
+## `idev simctl-remote`
+
+`idev simctl-remote [app dir]` builds an xtool-style simulator app and drives
+a Mac's Simulator over `ssh`: it installs, launches, and screenshots on
+`SIM_MAC`. It requires the Arch chroot runner named by `ARCHRUN`; it is not
+part of the self-contained setup.
+
+## `idev tomacco`
+
+`idev tomacco status|enable DIR|disable|launch` registers a separately
+installed Tomacco 1.0.0 frontend by pinned binary hash. idev never downloads
+or starts it during setup and adds no auth path.
