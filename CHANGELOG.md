@@ -3,7 +3,7 @@
 ## Unreleased — 1.0 target
 
 - Host floor: `idev system plan` reports Linux, glibc, `/bin/sh` with
-  coreutils, and USB access. `idev system apply` and the package-plan path are
+  coreutils, and USB access. The package-plan and package-apply flow is
   removed; `idev setup` writes only under `$IDEV_HOME` and stops before writing
   when a floor item is missing.
 - Self-contained runtime: every dependency lives under `$IDEV_HOME`; no system
