@@ -2,6 +2,7 @@
 """`xcodebuild -dumpPIF` for Linux.
 
     dump-pif <out.json> -workspace <path> | -project <path> [--configuration NAME]
+             [--platform iphoneos|iphonesimulator]
 
 Reads the workspace and its projects, then writes the PIF document Swift Build
 consumes. This is the only piece Xcode's closed front end normally supplies.
