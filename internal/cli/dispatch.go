@@ -84,6 +84,10 @@ func dispatch(args []string) int {
 		return MachoLoad(args[1:])
 	case "compile-app-icon":
 		return CompileAppIcon(args[1:])
+	case "ips-symbolicate":
+		return IPSSymbolicate(args[1:])
+	case "tailnet-tunnel":
+		return TailnetTunnel(args[1:])
 	case "xcodeproj2xtool":
 		return XcodeProject(args[1:])
 	case "asc":
