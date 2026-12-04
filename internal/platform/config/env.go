@@ -93,6 +93,9 @@ func (c Config) ReactNativeEnv(hook string) []string {
 		}
 		overrides["LD_LIBRARY_PATH"] = libs
 	}
+	if c.GlibcInstalled() {
+		overrides["LIBRARY_PATH"] = c.GlibcLibraryPath()
+	}
 	overrides["IDEV_APPLE_TOOLS"] = c.Path("apple-tools")
 	return EnvWith(overrides)
 }

@@ -35,6 +35,7 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 		sourcePinCheck(cfg),
 		flowCheck(cfg),
 		privateTool("private.swift", cfg, "swift", "install the private Swift toolchain"),
+		privateOptionalFile("private.glibc", filepath.Join(cfg.GlibcRoot(), "usr", "include", "stdio.h"), "run idev setup --swift"),
 		nodeCheck(cfg, runner),
 		dotnetCheck(cfg, runner),
 		rustCheck(cfg, runner),

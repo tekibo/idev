@@ -6,6 +6,7 @@ import (
 	"os"
 	"syscall"
 
+	helptree "github.com/tekibo/idev/internal/cli/help"
 	"github.com/tekibo/idev/internal/manager"
 )
 
@@ -13,6 +14,12 @@ import (
 // Delivery flags are consumed here; the CLI and its engine see the same
 // arguments they did before, with only the simulator platform added to env.
 func ReactNative(args []string) int {
+	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" {
+		return helptree.Show([]string{"rn"}, JSON)
+	}
+	if len(args) > 1 && (args[1] == "-h" || args[1] == "--help") {
+		return helptree.Show([]string{"rn", args[0]}, JSON)
+	}
 	app := manager.New()
 	delivery, err := manager.ParseReactNativeDelivery(args)
 	if err != nil {

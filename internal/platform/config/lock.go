@@ -100,6 +100,7 @@ type IdevLock struct {
 	Games           GamesPin        `json:"games"`
 	XcodeTools      XcodeToolsPin   `json:"xcode_tools"`
 	Shells          ShellsPin       `json:"shells"`
+	Glibc           GlibcPin        `json:"glibc"`
 }
 
 // Lock is the pinned upstream provenance and idev stack.

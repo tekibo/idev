@@ -8,7 +8,8 @@ import (
 	"github.com/tekibo/idev/internal/platform/release"
 )
 
-// Spec pins one official Swift tarball and its compat library set.
+// Spec pins one official Swift tarball, its compat library set, and the
+// private glibc development sysroot.
 type Spec struct {
 	Version    string
 	Arch       string
@@ -18,6 +19,8 @@ type Spec struct {
 	Cache      string
 	CompatRoot string
 	Compat     release.Component
+	GlibcRoot  string
+	Glibc      release.Component
 }
 
 // ForArch returns the official tarball for one architecture.
@@ -46,6 +49,10 @@ func ForArch(cfg config.Config, arch string) (Spec, error) {
 	if !ok {
 		return Spec{}, fmt.Errorf("release: swift-compat-%s is missing; publish it with the Swift tarball", arch)
 	}
+	glibc, ok := manifest.Components["glibc-dev-"+arch]
+	if !ok {
+		return Spec{}, fmt.Errorf("release: glibc-dev-%s is missing; publish it with the Swift tarball", arch)
+	}
 	spec := Spec{
 		Version:    sources.Version,
 		Arch:       arch,
@@ -55,6 +62,8 @@ func ForArch(cfg config.Config, arch string) (Spec, error) {
 		Cache:      cfg.Path("cache", "downloads", "swift-"+sources.Version+"-"+arch+".tar.gz"),
 		CompatRoot: cfg.Path("lib", "compat"),
 		Compat:     compat,
+		GlibcRoot:  cfg.GlibcRoot(),
+		Glibc:      glibc,
 	}
 	return spec, nil
 }

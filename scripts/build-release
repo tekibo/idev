@@ -62,6 +62,16 @@ else
     mkdir -p "$OUT"
 fi
 
+if [ -n "${IDEV_GLIBC_DEV_DIR:-}" ]; then
+    for arch in amd64 arm64; do
+        cp "$IDEV_GLIBC_DEV_DIR/glibc-dev-$arch.tar.gz" "$OUT/"
+    done
+else
+    for arch in amd64 arm64; do
+        "$ROOT/scripts/build-glibc-dev" "$OUT" "$arch"
+    done
+fi
+
 build() {
     local arch="$1" dir="$OUT/idev-linux-$1"
     mkdir -p "$dir"

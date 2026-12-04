@@ -53,7 +53,7 @@ This installs the shared toolchain and the private runtime:
 
 - apple-tools
 - the native runtime: git, OpenSSL, libimobiledevice, usbmuxd and the helpers
-- Swift
+- Swift and the pinned glibc development sysroot
 - xtool
 - a portable Python and the pymobiledevice3 venv made by it
 - rcodesign
@@ -104,15 +104,19 @@ IDEV_CLEAN_HOST_SDK=/path/to/darwin.artifactbundle \
 `check-clean-host` serves `dist/` over a local HTTP manifest and installs into
 a fresh root inside a minimal Debian container. It has no sudo, package manager
 or system runtime, then checks the auth fixture hashes, `idev doctor`,
-`idev update check` and `idev update apply --all`. The Swift compat archive is
-part of the release, so `swift --version` works without host libraries. A full
-C link (Swift build, native gems) still needs the host's glibc development
-headers and crt objects; on a minimal image the reactnative flow is recorded as
-`blocked` with that exact reason instead of being faked. If no container runner
-is available the script exits `3` with `blocked: no container runner`, so the
-row is recorded rather than skipped silently. The Darwin SDK is a user-supplied
-`Xcode.xip` build and is never redistributed; without it the SDK-dependent
-build rows stay `build-only`.
+`idev update check` and `idev update apply --all`. The Swift compat archive and
+the pinned `glibc-dev` sysroot are part of the release, so `swift --version`,
+C/C++ host links and native gem extensions (`bigdecimal`, `nkf`) work without
+host development packages. SwiftPM's manifest compiler still probes the
+conventional `/usr/include` for `SwiftGlibc`; on a minimal image the
+`swift-build` flow is recorded as `blocked` with that exact reason instead of
+being faked. The documented fallback is to bind the release sysroot over the
+conventional path (`mount --bind $IDEV_HOME/lib/glibc/usr/include /usr/include`),
+which the release never performs itself. If no container runner is available
+the script exits `3` with `blocked: no container runner`, so the row is recorded
+rather than skipped silently. The Darwin SDK is a user-supplied `Xcode.xip`
+build and is never redistributed; without it the SDK-dependent build rows stay
+`build-only`.
 
 `--pymobile` installs the
 private Python first when it is absent, then creates the venv under

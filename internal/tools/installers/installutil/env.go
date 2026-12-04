@@ -16,6 +16,9 @@ func SwiftEnv(cfg config.Config, extra map[string]string) []string {
 		if key == "DEVELOPER_DIR" {
 			continue
 		}
+		if cfg.GlibcInstalled() && key == "SDKROOT" {
+			continue
+		}
 		if _, replace := extra[key]; replace {
 			continue
 		}
@@ -23,6 +26,9 @@ func SwiftEnv(cfg config.Config, extra map[string]string) []string {
 	}
 	for key, value := range extra {
 		filtered = append(filtered, key+"="+value)
+	}
+	if cfg.GlibcInstalled() {
+		filtered = append(filtered, "CPATH="+cfg.GlibcIncludePath())
 	}
 	return filtered
 }

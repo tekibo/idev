@@ -61,13 +61,19 @@ SWIFT_VERSION=$(jq -r '.swift.version' "$ROOT/internal/platform/config/sources.j
 for arch in amd64 arm64; do
     version=$(jq -r --arg name "swift-compat-$arch" '.components[$name].version // empty' "$MANIFEST")
     [ "$version" = "$SWIFT_VERSION" ] || fail "swift-compat-$arch version $version does not match $SWIFT_VERSION"
+    glibc=$(jq -r --arg name "glibc-dev-$arch" '.components[$name].version // empty' "$MANIFEST")
+    [ "$glibc" = "$(jq -r '.idev.glibc.version' "$LOCK")" ] || fail "glibc-dev-$arch version $glibc does not match the lock"
+    tar -tzf "$OUT/glibc-dev-$arch.tar.gz" 2>/dev/null | grep "glibc-dev-$arch/usr/include/stdio.h" >/dev/null ||
+        fail "glibc-dev-$arch archive is missing glibc headers"
+    tar -tzf "$OUT/glibc-dev-$arch.tar.gz" 2>/dev/null | grep "glibc-dev-$arch/usr/lib/.*/crt1.o" >/dev/null ||
+        fail "glibc-dev-$arch archive is missing crt1.o"
 done
 
 jq -e '.components.games | length > 0' "$MANIFEST" >/dev/null || fail "games payload is missing"
 games_version=$(jq -r '.components.games.version // empty' "$MANIFEST")
 [ "$games_version" = "$(jq -r '.version' "$MANIFEST")" ] || fail "games payload version $games_version does not match the release"
 jq -e '.components.rust | length > 0' "$MANIFEST" >/dev/null || fail "rust payload is missing"
-for name in react-native apple-tools flutter kmp xcode dotnet rust swift-build idev-linux-amd64 idev-linux-arm64 swift-compat-amd64 swift-compat-arm64; do
+for name in react-native apple-tools flutter kmp xcode dotnet rust swift-build idev-linux-amd64 idev-linux-arm64 swift-compat-amd64 swift-compat-arm64 glibc-dev-amd64 glibc-dev-arm64; do
     jq -e --arg name "$name" '.components[$name] | length > 0' "$MANIFEST" >/dev/null ||
         fail "release component $name is missing"
 done

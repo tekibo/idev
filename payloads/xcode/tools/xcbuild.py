@@ -1617,7 +1617,7 @@ def main(argv):
     nf = g.write(order)
     ninja = shutil.which("ninja") or shutil.which("samu")
     if not ninja:
-        die("ninja is not installed (Arch: pacman -S ninja; Debian/Ubuntu/Fedora: ninja-build)")
+        die("ninja/samu is not in the private root; use 'idev xcodebuild' (sweetpad Swift Build). 'idev xcbuild' is build-only until a private ninja is installed; no system package is used.")
     jobs = a.jobs or os.environ.get("XCBUILD_JOBS") or str(max(1, min(os.cpu_count() or 2, 8)))
     print(f"== {name}: {len(order)} targets, {b.cfg}, {b.sdk} ({b.triple(root.s)})", flush=True)
     r = subprocess.run([ninja, "-f", nf, "-j", str(jobs)] + ([] if not a.quiet else ["--quiet"]) + [os.path.relpath(g.done[root], os.getcwd()) if False else g.done[root]])

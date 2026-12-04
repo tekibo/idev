@@ -40,5 +40,5 @@ func Verify(ctx context.Context, cfg config.Config, runner execx.Runner) error {
 	if !config.IsExec(linker) {
 		return fmt.Errorf("ld64.lld missing at %s", linker)
 	}
-	return nil
+	return verifyGlibc(cfg)
 }

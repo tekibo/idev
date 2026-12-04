@@ -85,6 +85,8 @@ idev setup --swift-build
 ```
 
 Each step is independent. `--dry-run` prints the command without running it.
+`idev setup --swift` also installs the pinned glibc development sysroot at
+`$IDEV_HOME/lib/glibc` for host C/C++ links and native gem extensions.
 
 ## External storage
 
