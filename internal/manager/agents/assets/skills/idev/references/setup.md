@@ -20,7 +20,7 @@ idev next --json
 Darwin SDK, Darwin tools/OAM, flows, and the project. It never changes anything.
 
 `idev doctor --json` is the full report. Each check has `id`, `class`,
-`status`, `detail`, `hint`, `package`, and `critical`.
+`status`, `detail`, `hint`, `fixable_by`, and `critical`.
 
 ## Host floor
 

@@ -10,7 +10,7 @@
 set -euo pipefail
 app=${1:?usage: compile-app-icon.sh APP}
 [ -d "$app" ] || { echo "no app at $app" >&2; exit 1; }
-PY=${PY:-$HOME/pymobile3-venv/bin/python}
+PY=${PY:-${IDEV_HOME:-$HOME}/pymobile3-venv/bin/python}
 [ -x "$PY" ] || PY=python3
 [ -n "${DARWIN_SDK_BUNDLE:-}" ] || { echo "compile-app-icon.sh: DARWIN_SDK_BUNDLE not set; run idev doctor" >&2; exit 2; }
 darwin_sdk="$DARWIN_SDK_BUNDLE"

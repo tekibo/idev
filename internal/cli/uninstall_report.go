@@ -2,7 +2,6 @@ package cli
 
 import (
 	"fmt"
-	"os"
 
 	"github.com/tekibo/idev/internal/manager"
 )
@@ -31,15 +30,6 @@ func printUninstallReport(report manager.UninstallServiceReport) {
 	}
 	if len(report.Keep) > 0 {
 		fmt.Println("This is a partial uninstall. Kept tools remain on disk and will no longer be managed by idev.")
-	}
-	if len(report.System) > 0 {
-		fmt.Println("System packages installed by idev (not removed):")
-		for _, item := range report.System {
-			fmt.Printf("  %s\n", item.Package)
-		}
-	}
-	if report.SystemErr != "" {
-		fmt.Fprintf(os.Stderr, "changeset: %s\n", report.SystemErr)
 	}
 	fmt.Println("User configs (preserved):")
 	for _, item := range report.Configs {

@@ -45,11 +45,11 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 		return Result{}, fmt.Errorf("release: xtool %s does not match lock %s", component.Version, spec.Pin)
 	}
 	if !force && config.IsExec(spec.Bin) {
+		shim, onPath, err := writeShim(cfg)
+		if err != nil {
+			return Result{}, err
+		}
 		if err := verify(cfg, runner); err == nil {
-			shim, onPath, err := registerShim(cfg)
-			if err != nil {
-				return Result{}, err
-			}
 			_ = os.RemoveAll(spec.Source)
 			return Result{Pin: spec.Pin, Root: spec.Root, Link: spec.Link, Source: spec.Source, Already: true, Shim: shim, ShimOnPath: onPath}, nil
 		}
@@ -88,18 +88,11 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 	if err := copyRuntime(cfg, runner, binDir, spec.Root); err != nil {
 		return Result{}, err
 	}
-	if err := os.MkdirAll(cfg.Path("bin"), 0755); err != nil {
-		return Result{}, err
-	}
-	_ = os.Remove(spec.Link)
-	if err := os.Symlink(spec.Bin, spec.Link); err != nil {
+	shim, onPath, err := writeShim(cfg)
+	if err != nil {
 		return Result{}, err
 	}
 	if err := verify(cfg, runner); err != nil {
-		return Result{}, err
-	}
-	shim, onPath, err := registerShim(cfg)
-	if err != nil {
 		return Result{}, err
 	}
 	keep = true

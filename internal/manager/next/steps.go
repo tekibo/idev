@@ -22,15 +22,22 @@ func sourceStep(cfg config.Config) Step {
 	}
 }
 
-func systemStep(report doctor.Report) Step {
-	if len(report.SystemPlan.Packages) == 0 {
-		return Step{ID: "system", Label: "System packages", Done: true}
+func hostStep(report doctor.Report) Step {
+	if report.HostFloor == nil {
+		return Step{ID: "system", Label: "Host floor", Done: true}
+	}
+	if report.HostFloor.OK {
+		return Step{ID: "system", Label: "Host floor", Done: true}
+	}
+	detail := "host floor incomplete"
+	if check, ok := report.HostFloor.Missing(); ok {
+		detail = check.ID + ": " + check.Detail
 	}
 	return Step{
 		ID:      "system",
-		Label:   "System packages",
-		Detail:  report.SystemPlan.Command,
-		Command: "idev system apply",
+		Label:   "Host floor",
+		Detail:  detail,
+		Command: "idev system plan",
 	}
 }
 

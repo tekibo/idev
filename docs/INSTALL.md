@@ -32,7 +32,8 @@ idev system plan
 ```
 
 `idev system plan` reports the host floor. It does not print a package command
-and it never runs `sudo`.
+and it never runs `sudo`. `idev setup` checks the same floor before it writes
+anything and stops with the missing item.
 
 ## Private toolchain
 

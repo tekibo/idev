@@ -12,18 +12,16 @@ import (
 
 // Receipt is the applied uninstall record.
 type Receipt struct {
-	Time           string          `json:"time"`
-	Home           string          `json:"home"`
-	Path           string          `json:"path"`
-	Removed        []string        `json:"removed"`
-	Kept           []string        `json:"kept"`
-	KeptComponents []string        `json:"kept_components"`
-	Remaining      []string        `json:"remaining"`
-	System         []SystemPackage `json:"system"`
-	Configs        []Config        `json:"configs"`
-	ProjectData    []string        `json:"project_data"`
-	Failure        string          `json:"failure,omitempty"`
-	SystemErr      string          `json:"system_error,omitempty"`
+	Time           string   `json:"time"`
+	Home           string   `json:"home"`
+	Path           string   `json:"path"`
+	Removed        []string `json:"removed"`
+	Kept           []string `json:"kept"`
+	KeptComponents []string `json:"kept_components"`
+	Remaining      []string `json:"remaining"`
+	Configs        []Config `json:"configs"`
+	ProjectData    []string `json:"project_data"`
+	Failure        string   `json:"failure,omitempty"`
 }
 
 // keptComponents returns the sorted kept component IDs.
