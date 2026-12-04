@@ -5,8 +5,8 @@ import (
 	"os"
 )
 
-// setupBody installs the selected setup groups and components.
-func setupBody(args []string) int {
+// setupCommand installs the selected setup groups and components.
+func setupCommand(args []string) int {
 	selection, args, expoSet, err := takeFlowSelection(args)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "idev setup: %v\n", err)

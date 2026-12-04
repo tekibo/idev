@@ -50,6 +50,7 @@ func privateChecks(cfg config.Config, projectDir string) []Check {
 	if config.IsFile(cfg.Path("bin", "ipad-screen")) {
 		checks = append(checks, tailscaleCheck(cfg), ipadScreenCheck(cfg))
 	}
+	checks = append(checks, authChecks(cfg)...)
 	return append(checks, projectChecks(projectDir)...)
 }
 

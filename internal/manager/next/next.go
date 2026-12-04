@@ -48,6 +48,7 @@ func Build(cfg config.Config, projectDir string) Plan {
 		sourceStep(cfg),
 		systemStep(report),
 		baseStep(cfg, checks),
+		authStep(checks),
 		sdkStep(checks),
 		appleToolsStep(checks),
 		flowsStep(cfg, info),

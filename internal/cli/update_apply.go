@@ -8,7 +8,7 @@ import (
 	"github.com/tekibo/idev/internal/manager"
 )
 
-func updateApply(args []string) int {
+func updateApply(args []string) (code int) {
 	all := false
 	components := []string{}
 	for _, arg := range args {
@@ -36,6 +36,14 @@ func updateApply(args []string) int {
 	if code := autoMigrateSources(); code != 0 {
 		return code
 	}
+	if code = authPreflight("idev update", false); code != 0 {
+		return code
+	}
+	defer func() {
+		if code == 0 {
+			code = authPostVerify("idev update")
+		}
+	}()
 	manager := manager.New()
 	if all {
 		if err := manager.UpdateApplyAll(context.Background(), os.Stdout, os.Stderr); err != nil {

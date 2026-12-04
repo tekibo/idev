@@ -65,12 +65,14 @@ Each step is independent. `--dry-run` prints the command without running it.
 
 ## Auth state
 
-xtool owns the Apple ID token at `~/.config/xtool/data/XTLAuthToken`. The setup
+xtool owns the Apple ID token at `~/.config/xtool/data/XTLAuthToken`. Setup
 exposes it and the pymobiledevice3 pairing records through a symlink or bind
-mount into `$IDEV_HOME/state`. It copies, verifies `idev auth status --json`,
-swaps, verifies again, and rolls back on any difference. idev never logs in,
-logs out, rotates or rewrites the token during setup, update, repair or
-relocation. If the state target is missing, idev fails closed.
+mount into `$IDEV_HOME/state/xtool` and
+`$IDEV_HOME/state/pymobiledevice3`. It copies, verifies
+`idev auth status --json`, swaps, verifies again, and rolls back on any
+difference. The backup stays until `idev auth confirm`. idev never logs in, logs
+out, rotates or rewrites the token during setup, update, repair or relocation.
+If the state target is missing, idev fails closed with the expected path.
 
 ## Darwin SDK and Xcode.xip
 

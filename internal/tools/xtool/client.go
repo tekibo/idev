@@ -49,3 +49,10 @@ func (c *Client) Output(args []string) ([]byte, error) {
 	}
 	return c.Runner.Output(execx.Command{Name: c.Path, Args: args, Env: c.Env})
 }
+
+func (c *Client) run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
+	if !c.Available() {
+		return ErrMissing
+	}
+	return c.Run(args, stdin, stdout, stderr)
+}

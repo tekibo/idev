@@ -39,8 +39,25 @@ a host problem, not an idev install step.
 
 The doctor reads `idev auth status --json` and compares the account, team and
 expiry with the recorded state. It warns before setup, update, repair or a
-relocation would touch the token. A changed token hash or a missing state target
-is a `FAIL`.
+relocation would touch the token. A changed token hash, a missing state target
+or a dangling auth link is a `FAIL` with the expected path.
+
+The reusable gate is `/tmp/opencode/idev-auth-gate.sh` (transient, not
+committed). It creates a fixture `HOME` and `IDEV_HOME` with a token and pairing
+records, hashes both, runs setup, update, repair and a relocation against the
+sandbox, and asserts the hashes and `idev auth status --json` account, team and
+expiry are unchanged. It also covers missing-root, missing-state, stale-link and
+read-only-login failures.
+
+Run the same gate by hand against the real token before and after a release:
+
+1. Record `idev auth status --json` and `sha256sum ~/.config/xtool/data/XTLAuthToken`
+   plus the pymobiledevice3 `*.plist` hashes.
+2. Run `idev setup --base`, `idev update check`, `idev auth migrate`, then move
+   `$IDEV_HOME` and run `idev auth migrate` again.
+3. Assert the status fields and every hash are unchanged and that no login
+   prompt appears. Do not copy the real token into a sandbox or into a report.
+4. Run `idev auth confirm` only after the comparison passes.
 
 ## Exit codes
 

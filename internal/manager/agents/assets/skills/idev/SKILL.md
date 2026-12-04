@@ -99,7 +99,9 @@ project. `idev project info --json` prints the typed descriptor.
 - `idev launch-app --bundle-id <id>` launches an installed app.
 - The installed identifier may be `XTL-<team>.<id>`; that is the signed installed
   value, not a new App ID.
-- `idev auth status --json` reads the xtool account. `idev auth login` signs in.
+- `idev auth status --json` reads the xtool account. `idev auth migrate` moves the
+  token and pairing records under `$IDEV_HOME/state`; `idev auth confirm` removes
+  the backup. idev never signs in or out.
 
 ## When something fails
 
