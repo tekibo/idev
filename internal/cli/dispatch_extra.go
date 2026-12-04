@@ -16,6 +16,8 @@ func dispatchExtra(args []string) int {
 		return Dotnet(args[1:])
 	case "rust":
 		return Rust(args[1:])
+	case "nativescript":
+		return Nativescript(args[1:])
 	case "kmp":
 		return KMP(args[1:])
 	case "host-manifests":

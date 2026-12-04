@@ -56,6 +56,13 @@ without a Rust project; `idev rust setup` installs the toolchain.
 `private.pod` runs the private wrapper and reports the installed Ruby and
 CocoaPods versions next to the pin.
 
+`private.nativescript` reports the NativeScript payload, private Node, Python,
+pod wrapper, the CocoaPods `xcodeproj` gem, the xcode arm and the metadata
+generator. The arm is optional; a missing prerequisite is a WARN with the
+`idev setup --flow nativescript` or `idev nativescript setup --generator`
+hint. The check version is the pinned `NativeScript/ios` commit, and a built
+generator shows the first line of its `provenance.txt` (source and compiler).
+
 `private.xcode_arm` runs `sweetpad --version` and checks the arm commands at
 `$IDEV_HOME/xcode/bin`; its version is the sweetpad pin. `private.xcode_sdk_view`
 reports `$IDEV_HOME/xcode/sdk-view`, the shared SDK it was built from, and

@@ -44,6 +44,12 @@ type RustPin struct {
 	ARM64         ArchivePin `json:"arm64"`
 }
 
+// NativescriptPin is the pinned NativeScript/ios metadata-generator source.
+type NativescriptPin struct {
+	Repo   string `json:"repo"`
+	Commit string `json:"commit"`
+}
+
 // AppleDevLock is the maintainer provenance lock.
 type AppleDevLock struct {
 	Repo      string    `json:"repo"`
@@ -59,15 +65,16 @@ type AppleDevLock struct {
 
 // IdevLock is the maintainer pin for the React Native and Expo stack.
 type IdevLock struct {
-	Python          BinaryPin     `json:"python"`
-	Pymobiledevice3 string        `json:"pymobiledevice3"`
-	Cocoapods       string        `json:"cocoapods"`
-	Ruby            BinaryPin     `json:"ruby"`
-	SwiftBuild      SwiftBuildPin `json:"swift_build"`
-	Node            NodePin       `json:"node"`
-	Sweetpad        BinaryPin     `json:"sweetpad"`
-	Dotnet          DotnetPin     `json:"dotnet"`
-	Rust            RustPin       `json:"rust"`
+	Python          BinaryPin       `json:"python"`
+	Pymobiledevice3 string          `json:"pymobiledevice3"`
+	Cocoapods       string          `json:"cocoapods"`
+	Ruby            BinaryPin       `json:"ruby"`
+	SwiftBuild      SwiftBuildPin   `json:"swift_build"`
+	Node            NodePin         `json:"node"`
+	Sweetpad        BinaryPin       `json:"sweetpad"`
+	Dotnet          DotnetPin       `json:"dotnet"`
+	Rust            RustPin         `json:"rust"`
+	Nativescript    NativescriptPin `json:"nativescript"`
 }
 
 // Lock is the pinned upstream provenance and idev stack.

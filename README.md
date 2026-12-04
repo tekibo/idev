@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Build, run, and ship iOS apps from Linux.</strong><br>
-  One self-contained CLI for SwiftUI, Expo, React Native, Flutter, Kotlin Multiplatform, .NET, Rust, and the Xcode ecosystems.
+  One self-contained CLI for SwiftUI, Expo, React Native, NativeScript, Flutter, Kotlin Multiplatform, .NET, Rust, and the Xcode ecosystems.
 </p>
 
 `idev` installs a private iOS toolchain under `~/.local/share/idev`. Everything
@@ -27,14 +27,14 @@ come from one command.
   preserved across setup, update, repair and relocation. idev never logs you out.
 - **One toolchain, separate arms.** The RN arm keeps idev's PIF and Swift Build
   engine; the xcode arm adds sweetpad Swift Build, `xcodebuild`, `xcarchive`,
-  `xcframework`, Carthage, XcodeGen and Tuist; Flutter, KMP, .NET, Rust and the
+  `xcframework`, Carthage, XcodeGen and Tuist; Flutter, KMP, .NET, Rust, NativeScript and the
   shells have their own arms. The RN arm is protected: Expo and React Native
   never route through the generic `xcodebuild`, `xcbuild` or sweetpad path, and
   the xcode arm never mutates the SDK view the RN arm overlays.
 - **Know the next step.** `idev next` reads the host and prints what to run next.
   `idev doctor` shows the full report, including the host floor and the auth gate.
 - **Real devices.** Build, sign, install, and launch on a USB iPhone or iPad.
-- **Project-native.** Expo, React Native, Flutter, KMP, .NET, Rust, shells and
+- **Project-native.** Expo, React Native, NativeScript, Flutter, KMP, .NET, Rust, shells and
   SwiftUI projects stay ordinary apps; idev adds no project dependency.
 - **Agent-ready.** `idev agents install` adds the embedded skill to Claude Code
   and Codex. `next`, `doctor`, updates, and device state support `--json`.
@@ -85,6 +85,7 @@ verifies the release SHA-256 and writes `~/.local/bin/idev`; set
 | SwiftUI | `idev swift run`, `idev device-run`, `idev ship` |
 | Expo | `idev expo run:ios`, `idev expo start` |
 | React Native | `idev rn run-ios`, `idev rn start` |
+| NativeScript | `idev nativescript prepare`, `idev nativescript build` |
 | Flutter | `idev flutter build`, `idev flutter ship` |
 | KMP | `idev kmp` |
 | .NET for iOS | `idev dotnet build`, `idev dotnet doctor` |
@@ -137,7 +138,7 @@ them, and keeps the SDK, auth, config, state, xips, and installed payloads. Use
 
 `idev agents install` writes the embedded skill to `$IDEV_HOME/skills/idev` and
 links it into `~/.claude/skills` and `~/.agents/skills`. The skill covers setup,
-updates, cleanup, SwiftUI, Expo, React Native, Flutter, KMP, Rust, the xcode arm,
+updates, cleanup, SwiftUI, Expo, React Native, NativeScript, Flutter, KMP, Rust, the xcode arm,
 devices, shipping, the iPad viewer, and troubleshooting. `idev agents status`
 reports a stale copy.
 
@@ -161,7 +162,7 @@ reports a stale copy.
 
 `idev` builds on [omarchy-apple-dev](https://github.com/joshuaswarren/omarchy-apple-dev),
 its x86sim fork pins, xtool, and the upstream Flutter, React Native, Kotlin
-Multiplatform, .NET, Rust and shell toolchains. Their licenses remain their own.
+Multiplatform, .NET, Rust, NativeScript and shell toolchains. Their licenses remain their own.
 
 ## License
 

@@ -24,11 +24,12 @@ var flows = map[string]struct {
 	components []string
 	payloads   []string
 }{
-	"flutter":     {components: []string{"cocoapods"}, payloads: []string{"flutter"}},
-	"kmp":         {payloads: []string{"kmp"}},
-	"reactnative": {components: []string{"cocoapods", "swift-build"}, payloads: []string{"react-native"}},
-	"dotnet":      {components: []string{"dotnet"}, payloads: []string{"dotnet"}},
-	"rust":        {components: []string{"rust"}, payloads: []string{"rust"}},
+	"flutter":      {components: []string{"cocoapods"}, payloads: []string{"flutter"}},
+	"kmp":          {payloads: []string{"kmp"}},
+	"reactnative":  {components: []string{"cocoapods", "swift-build"}, payloads: []string{"react-native"}},
+	"dotnet":       {components: []string{"dotnet"}, payloads: []string{"dotnet"}},
+	"rust":         {components: []string{"rust"}, payloads: []string{"rust"}},
+	"nativescript": {components: []string{"cocoapods", "xcode"}, payloads: []string{"nativescript"}},
 }
 
 // BasePlan returns the shared base without a flow.

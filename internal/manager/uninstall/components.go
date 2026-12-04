@@ -40,6 +40,7 @@ func specs() []spec {
 		{ID: "kmp", Label: "Kotlin Multiplatform scripts", Paths: homePaths("kmp")},
 		{ID: "dotnet", Label: ".NET for iOS SDK and workload", Paths: dotnetPaths},
 		{ID: "rust", Label: "Rust toolchain and iOS targets", Keepable: true, Paths: rustPaths},
+		{ID: "nativescript", Label: "NativeScript scripts and metadata generator", Paths: nativescriptPaths},
 		{ID: "apple-tools", Label: "Darwin tools, OAM payload, and iPad viewer", Paths: appleToolsPaths},
 		{ID: "agents", Label: "Agent skill", Paths: agentPaths},
 		{ID: "sdk", Label: "Darwin SDK", Paths: sdkPaths},
@@ -68,4 +69,9 @@ func buildComponents(cfg config.Config) []Component {
 		})
 	}
 	return components
+}
+
+// nativescriptPaths returns the shell payload and its metadata generator.
+func nativescriptPaths(cfg config.Config) []string {
+	return []string{cfg.NativescriptRoot()}
 }

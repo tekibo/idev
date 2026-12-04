@@ -33,6 +33,11 @@ func projectChecks(dir string) []Check {
 		return []Check{
 			projectFile("project.reactnative_cli", cli, "install the project dependencies in the app directory"),
 		}
+	case proj.NativeScript:
+		cli := filepath.Join(dir, "node_modules", ".bin", "ns")
+		return []Check{
+			projectFile("project.nativescript_cli", cli, "install the project dependencies in the app directory"),
+		}
 	}
 	return nil
 }

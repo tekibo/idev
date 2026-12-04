@@ -66,6 +66,8 @@ func Build(args []string) int {
 		return Dotnet(armArgs)
 	case "rust":
 		return Rust(armArgs)
+	case "nativescript":
+		return Nativescript(armArgs)
 	case "xcodebuild":
 		return XcodeBuild(armArgs)
 	default:

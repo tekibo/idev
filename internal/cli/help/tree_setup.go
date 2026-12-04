@@ -22,6 +22,7 @@ func setupCommand() *Command {
 		Usage:   "idev setup [--flow NAME] [--no-expo] [options]",
 		Options: []Option{
 			opt("--flow NAME", "Install one named setup flow."),
+			opt("--nativescript", "Install the NativeScript flow: payload, CocoaPods layer, and xcode arm."),
 			opt("--no-expo", "Disable the Expo arm for the setup flow."),
 			opt("--force", "Reinstall the selected components."),
 			opt("--install-self", "Install the manager itself."),

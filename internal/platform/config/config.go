@@ -80,6 +80,9 @@ func (c Config) PayloadPath(name string) string {
 	if name == "rust" {
 		return c.RustPayload()
 	}
+	if name == "nativescript" {
+		return c.NativescriptRoot()
+	}
 	return c.Path(name)
 }
 

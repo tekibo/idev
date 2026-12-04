@@ -36,6 +36,11 @@ source_pin=$(jq -r '.components["xtool-source"].version // empty' "$MANIFEST")
 jq -e '.components.rust | length > 0' "$MANIFEST" >/dev/null || fail "rust payload is missing"
 rust_version=$(jq -r '.components.rust.version // empty' "$MANIFEST")
 [ "$rust_version" = "$(jq -r '.version' "$MANIFEST")" ] || fail "rust payload version $rust_version does not match the release"
+
+nativescript_version=$(jq -r '.components.nativescript.version // empty' "$MANIFEST")
+[ "$nativescript_version" = "$(jq -r '.apple_dev.commit' "$LOCK")" ] ||
+    fail "nativescript payload version $nativescript_version does not match the apple-dev pin"
+[ -n "$(jq -r '.components.nativescript.url // empty' "$MANIFEST")" ] || fail "nativescript payload is missing"
 for arch in amd64 arm64; do
     url=$(jq -r --arg arch "$arch" '.idev.rust[$arch].url' "$LOCK")
     sha=$(jq -r --arg arch "$arch" '.idev.rust[$arch].sha256' "$LOCK")

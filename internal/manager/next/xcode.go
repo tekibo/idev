@@ -8,7 +8,7 @@ import (
 )
 
 func xcodeStep(cfg config.Config, info project.Info) Step {
-	if info.Kind != project.Xcode {
+	if info.Kind != project.Xcode && info.Kind != project.NativeScript {
 		return Step{ID: "xcode", Label: "Xcode arm", Done: true}
 	}
 	if !config.IsExec(cfg.XcodeBuildBin()) {

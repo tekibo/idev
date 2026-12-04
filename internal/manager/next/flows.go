@@ -17,8 +17,8 @@ func flowsStep(cfg config.Config, info project.Info) Step {
 		if flow == "" {
 			return Step{ID: "flows", Label: "Flows", Done: true, Detail: "no optional flow needed"}
 		}
-		if flow == "rust" && flowInstalled(cfg, flow) {
-			return Step{ID: "flows", Label: "Flows", Done: true, Detail: "rust arm installed"}
+		if flowInstalled(cfg, flow) {
+			return Step{ID: "flows", Label: "Flows", Done: true, Detail: flow + " arm installed"}
 		}
 		command := "idev setup --flow " + flow
 		if flow == "rust" {
@@ -47,6 +47,8 @@ func flowFor(kind project.Kind) string {
 	switch kind {
 	case project.Expo, project.ReactNative:
 		return "reactnative"
+	case project.NativeScript:
+		return "nativescript"
 	case project.Flutter:
 		return "flutter"
 	case project.KMP:
@@ -72,6 +74,8 @@ func flowInstalled(cfg config.Config, flow string) bool {
 	case "rust":
 		return config.IsFile(cfg.Path("rust", "payload", "build.py")) && config.IsExec(cfg.RustcBin()) &&
 			cfg.RustTargetsInstalled()
+	case "nativescript":
+		return config.IsFile(cfg.NativescriptScript("prepare.sh"))
 	}
 	return true
 }

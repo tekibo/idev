@@ -21,6 +21,13 @@ for tool in xcodebuild xcbuild xcode-select xcrun build-project; do
     }
 done
 
+for tool in ns prepare.sh build-metadata-generator.sh fix-project.py; do
+    [ -x "$ROOT/payloads/shells/nativescript/$tool" ] || {
+        echo "release: payloads/shells/nativescript/$tool is not executable" >&2
+        exit 1
+    }
+done
+
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
@@ -44,6 +51,7 @@ tar -czf "$OUT/kmp-$VERSION.tar.gz" -C "$ROOT/payloads" kmp
 tar -czf "$OUT/xcode-$VERSION.tar.gz" -C "$ROOT/payloads" xcode
 tar -czf "$OUT/dotnet-$VERSION.tar.gz" -C "$ROOT/payloads" dotnet
 tar -czf "$OUT/rust-$VERSION.tar.gz" -C "$ROOT/payloads" rust
+tar -czf "$OUT/nativescript-$VERSION.tar.gz" -C "$ROOT/payloads/shells" nativescript
 
 "$ROOT/scripts/build-sources" "$OUT" "$CACHE"
 "$ROOT/scripts/write-manifest" "$OUT" "$VERSION"

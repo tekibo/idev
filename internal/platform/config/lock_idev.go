@@ -21,5 +21,9 @@ func validateIdevPins(idev IdevLock) error {
 		workload.URL == "" || workload.SHA256 == "" || workload.SHA512 == "" {
 		return errors.New("lock: .NET iOS workload pin is empty")
 	}
+	nativescript := idev.Nativescript
+	if nativescript.Repo == "" || nativescript.Commit == "" {
+		return errors.New("lock: NativeScript/ios pin is empty")
+	}
 	return nil
 }

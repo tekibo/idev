@@ -22,6 +22,9 @@ func inspectNode(dir, workspaceDir string) (Info, bool) {
 	if kind == Unknown {
 		return Info{}, false
 	}
+	if kind == NativeScript {
+		return inspectNativescript(dir, pkg), true
+	}
 	info := Info{
 		Kind:         kind,
 		Dir:          dir,
@@ -57,6 +60,9 @@ func readPackageJSON(dir string) (packageJSON, bool) {
 func nodeKind(dir string, pkg packageJSON) (Kind, string, string) {
 	expoVersion := pkg.Dependencies["expo"]
 	rnVersion := pkg.Dependencies["react-native"]
+	if nativescriptProject(dir, pkg) {
+		return NativeScript, "", ""
+	}
 	if expoVersion != "" {
 		return Expo, expoVersion, rnVersion
 	}
