@@ -9,7 +9,9 @@ The Linux hooks and shims are ported from `omarchy-apple-dev` at the port target
 
 `cocoapods/install.sh` and `cocoapods/pod.in` are the pin and wrapper reference;
 idev keeps its own installer, wrapper and Expo autolinking patch. The portable
-Ruby URL and SHA-256 live in `internal/platform/config/sources.lock`.
+Ruby URL and SHA-256 live in `internal/platform/config/sources.lock`. Each gem
+is pinned by name and version in `gems.lock`; RubyGems verifies the downloaded
+package checksums.
 
 Upstream is MIT-licensed. idev changes: relative private-root paths, the
 `IDEV_HOME` codesign lookup, the one-preload choice in the wrapper, and the
