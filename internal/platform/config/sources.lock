@@ -7,6 +7,49 @@
     "oam_repo": "https://github.com/joshuaswarren/OpenAppleMacros",
     "oam_sha": "cb003a1763b08947dd37376ed8240cbfb4745c32",
     "sdk_stamp": "epoch=4,darwinTools=1.1.0,oam=1.4.1",
+    "multi_platform": {
+      "xtool_repo": "https://github.com/x86sim/xtool",
+      "xtool_sha": "0a2b5d077d44daf97789573602e8858d2c0e9024",
+      "xtool_url": "https://github.com/x86sim/xtool/archive/0a2b5d077d44daf97789573602e8858d2c0e9024.tar.gz",
+      "xtool_sha256": "a0fa0417f78420b363e99ac3a18ca66de116bb0ed841567c6ae693307f888085",
+      "sdk_stamp": "epoch=6,darwinTools=1.2.0-x86sim.1,oam=1.4.1",
+      "darwin_tools": {
+        "version": "1.2.0-x86sim.1",
+        "repo": "https://github.com/x86sim/darwin-tools-linux-llvm",
+        "commit": "b15c86a5b74914caeebddcd0663c4e3d0ff0b0cc",
+        "llvm_repo": "https://github.com/x86sim/llvm-project",
+        "llvm_commit": "71b333ea9f71eac7078d389e991344315b29db53",
+        "amd64": {
+          "url": "https://github.com/x86sim/darwin-tools-linux-llvm/releases/download/v1.2.0-x86sim.1/toolset-x86_64.tar.gz",
+          "sha256": "006f51328fb59c02e9f0a2c23d8784188fdc302733f432ffd66a4b5ca79fcb28"
+        },
+        "arm64": {
+          "url": "https://github.com/x86sim/darwin-tools-linux-llvm/releases/download/v1.2.0-x86sim.1/toolset-aarch64.tar.gz",
+          "sha256": "fd2005d53c7357e3578787e8bf48cbcc1458ec0c360b1808418282a583131cb6"
+        }
+      },
+      "assetkit": {
+        "repo": "https://github.com/x86sim/AssetKit",
+        "commit": "ef657de4db8f395d5510efe997cecec8f94e2cea",
+        "swift_png_commit": "8a0bcd4df5e4b307c804937776a56dd6ecdf6396",
+        "h_commit": "aa3626829160917d4378330617971977cbd78f5b"
+      },
+      "oam_runtime": {
+        "version": "1.4.1",
+        "amd64": {
+          "url": "https://github.com/xtool-org/OpenAppleMacros/releases/download/v1.4.1/OpenAppleMacrosServer-x86_64.tar.gz",
+          "sha256": "2d80c922d0873dd8b0a85e19d10bd7f42a1aea3db3a85f7b6edf56fe9b687a21"
+        },
+        "arm64": {
+          "url": "https://github.com/xtool-org/OpenAppleMacros/releases/download/v1.4.1/OpenAppleMacrosServer-aarch64.tar.gz",
+          "sha256": "c57bfabd6236b499998ec9c1f9e4017b014d925253fbc4aec20321a3f78c3f66"
+        }
+      },
+      "xcode": {
+        "min_version": "27.0",
+        "verified": "27.2 (27B52)"
+      }
+    },
     "rcodesign": {
       "version": "0.29.0",
       "amd64": {

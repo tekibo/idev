@@ -171,6 +171,34 @@ idev sdk status --json
 The Darwin SDK and Darwin tools are private. SwiftUI support comes from this
 step. `idev setup --apple-tools` builds `actool` and OAM into the SDK.
 
+### tvOS, watchOS and visionOS
+
+The base SDK is iOS and macOS only. The multi-platform phase installs the
+x86sim xtool beside the base pin and rebuilds the SDK from the same `Xcode.xip`:
+
+```bash
+idev setup --multi-platform
+idev sdk build /path/to/Xcode.xip /tmp/darwin-sdk --install
+idev sdk status --json          # stamp and all nine platforms
+idev doctor                     # private.multi_platform
+```
+
+`idev sdk build` downloads the pinned Darwin toolset and OAM runtime archives,
+asserts `epoch=6,darwinTools=1.2.0-x86sim.1,oam=1.4.1` and the tvOS, watchOS,
+visionOS and simulator platforms, and refuses a wrong stamp or a slim SDK
+before installing. Build a platform with `--triple`:
+
+```bash
+idev xtool dev build -c release --triple arm64-apple-tvos
+idev xtool dev build -c release --triple arm64_32-apple-watchos
+idev xtool dev build -c release --triple arm64-apple-xros
+idev xtool dev build -c release --triple arm64-apple-tvos-simulator
+```
+
+Signing needs the account token; `idev auth status` only reads it. Install and
+launch on an Apple TV stay device-gated. watchOS and visionOS are build and
+sign only.
+
 ## Flows
 
 ```bash

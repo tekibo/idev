@@ -30,6 +30,7 @@ func setupCommand() *Command {
 			opt("--swift", "Install private Swift."),
 			opt("--node", "Install private Node."),
 			opt("--xtool", "Install the prebuilt xtool."),
+			opt("--multi-platform", "Build the x86sim xtool for tvOS, watchOS and visionOS. Maintainer use."),
 			opt("--source", "Build xtool from the pinned source. Maintainer use."),
 			opt("--apple-tools", "Install the Darwin tools and OAM."),
 			opt("--python", "Install the private portable Python."),

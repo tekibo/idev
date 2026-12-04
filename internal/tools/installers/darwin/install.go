@@ -83,6 +83,7 @@ func validate(cfg config.Config, spec Spec) error {
 		"tools/keyorder.py",
 		"tools/xcstrings_symbols.py",
 		"tools/ibmac.py",
+		"patches/OpenAppleMacros-backticked-state.patch",
 	}
 	for _, relative := range required {
 		if !config.IsFile(filepath.Join(spec.Payload, relative)) {

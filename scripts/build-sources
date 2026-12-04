@@ -9,6 +9,8 @@ LOCK="$ROOT/internal/platform/config/sources.lock"
 
 XTOOL_REPO=$(jq -r '.apple_dev.xtool_repo' "$LOCK")
 XTOOL_SHA=$(jq -r '.apple_dev.xtool_sha' "$LOCK")
+MP_XTOOL_REPO=$(jq -r '.apple_dev.multi_platform.xtool_repo' "$LOCK")
+MP_XTOOL_SHA=$(jq -r '.apple_dev.multi_platform.xtool_sha' "$LOCK")
 SB_REPO=$(jq -r '.idev.swift_build.repo' "$LOCK")
 SB_SHA=$(jq -r '.idev.swift_build.sha' "$LOCK")
 
@@ -26,5 +28,7 @@ fetch() {
 
 fetch "$XTOOL_REPO" "$XTOOL_SHA" "$CACHE/xtool-$XTOOL_SHA" "xtool-$XTOOL_SHA" \
     "$OUT/xtool-source-$XTOOL_SHA.tar.gz"
+fetch "$MP_XTOOL_REPO" "$MP_XTOOL_SHA" "$CACHE/xtool-mp-$MP_XTOOL_SHA" "xtool-$MP_XTOOL_SHA" \
+    "$OUT/xtool-mp-source-$MP_XTOOL_SHA.tar.gz"
 fetch "$SB_REPO" "$SB_SHA" "$CACHE/swift-build-$SB_SHA" "swift-build-$SB_SHA" \
     "$OUT/swift-build-source-$SB_SHA.tar.gz"

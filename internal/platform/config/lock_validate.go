@@ -25,6 +25,9 @@ func validateLock(lock Lock) error {
 	if lock.Idev.SwiftBuild.SHA == "" {
 		return errors.New("lock: Swift Build pin is empty")
 	}
+	if err := validateMultiPlatform(lock.AppleDev.MultiPlatform); err != nil {
+		return err
+	}
 	if err := validateIdevPins(lock.Idev); err != nil {
 		return err
 	}

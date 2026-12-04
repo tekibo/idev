@@ -23,6 +23,8 @@ func dispatch(args []string) int {
 		return Auth(args[1:])
 	case "xtool":
 		return Xtool(args[1:])
+	case "xtool-mp":
+		return XtoolMultiPlatform(args[1:])
 	case "swift":
 		return Swift(args[1:])
 	case "ds":

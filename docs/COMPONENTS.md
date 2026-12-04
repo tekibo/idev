@@ -44,6 +44,20 @@ The script builds the pinned source with the maintainer Swift toolchain, copies
 the Swift runtime libraries next to `xtool`, and writes a single-top-level-dir
 archive that the installer can verify.
 
+The multi-platform phase adds a separate `x86sim/xtool` build at
+`$IDEV_HOME/lib/xtool-mp/<sha>`; `idev setup --multi-platform` builds it from
+the pinned source and leaves the base xtool and its shim untouched. `idev sdk
+build` uses that binary with the pinned Darwin toolset and OAM runtime archives
+to build the SDK from the user's `Xcode.xip`, checks the
+`epoch=6,darwinTools=1.2.0-x86sim.1,oam=1.4.1` stamp and the nine platforms,
+and only then installs the bundle. `idev xtool` selects this binary for a
+non-iOS `--triple` and whenever the registered SDK has the multi-platform
+stamp; `idev xtool-mp` forces it for sign and install, while the base pin stays
+available on hosts that never install the multi-platform SDK. The toolset
+archives carry no license files; `payloads/apple-tools/licenses/` ships the
+LLVM, darwin-tools and AssetKit notices. The SDK and `Xcode.xip` are never
+redistributed.
+
 The native runtime packages keep their upstream licenses and are downloaded
 directly from Alpine: git `GPL-2.0-only`, OpenSSL `Apache-2.0`, libimobiledevice
 `LGPL-2.1-or-later`, usbmuxd `GPL-2.0-or-later`, zip Info-ZIP, rsync

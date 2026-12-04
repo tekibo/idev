@@ -11,6 +11,12 @@ sdk_path() {
   case "$1" in
     iphonesimulator*) echo "$SDKB/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk" ;;
     macosx*) echo "$SDKB/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk" ;;
+    appletvsimulator*) echo "$SDKB/Developer/Platforms/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk" ;;
+    appletvos*) echo "$SDKB/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk" ;;
+    watchsimulator*) echo "$SDKB/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk" ;;
+    watchos*) echo "$SDKB/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS.sdk" ;;
+    xrsimulator*) echo "$SDKB/Developer/Platforms/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk" ;;
+    xros*) echo "$SDKB/Developer/Platforms/XROS.platform/Developer/SDKs/XROS.sdk" ;;
     *) echo "$SDKB/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk" ;;
   esac
 }

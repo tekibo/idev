@@ -2,6 +2,20 @@
 
 ## Unreleased — 1.0 target
 
+- Multi-platform: the x86sim pin set is recorded in
+  `apple_dev.multi_platform` (`xtool 0a2b5d0`, SDK stamp
+  `epoch=6,darwinTools=1.2.0-x86sim.1,oam=1.4.1`, Darwin toolset
+  `v1.2.0-x86sim.1` at `b15c86a`, AssetKit `ef657de`, OAM runtime `1.4.1`).
+  `idev setup --multi-platform` builds the fork xtool beside the base pin;
+  `idev sdk build <Xcode.xip> <outdir> --install` downloads the pinned toolset
+  and OAM archives, builds the SDK, and refuses a wrong stamp or a missing
+  platform before installing. tvOS, watchOS and visionOS device and simulator
+  triples build through `idev xtool dev build --triple`; `TRIPLE` reaches the
+  ship path and `compile-app-icon.sh` handles `.brandassets` for tvOS. Watch
+  apps carry `WKWatchOnly` or the companion keys; arm64_32 links with the
+  toolset's chained-fixup `ld64.lld`. The base xtool pin and the RN arm are
+  unchanged. tvOS install/launch stays device-gated; watchOS and visionOS stay
+  build and sign only.
 - React Native delivery: `idev rn build-ios --xcarchive [PATH]` packages the
   built `.app` and `*.dSYM` through the apple-tools helper, and `--simulator`
   drives the RN engine's `iphonesimulator` destination. An RN project's

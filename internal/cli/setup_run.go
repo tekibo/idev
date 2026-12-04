@@ -42,6 +42,9 @@ func runSetup(options setupOptions, selection manager.FlowSelection, expoSet boo
 		}
 		return setupAppleTools(options.force, options.dryRun)
 	}
+	if options.multiPlatform {
+		return setupMultiPlatform(options.force, options.dryRun)
+	}
 	if code, handled := setupPythonStep(options.pythonOnly, options.pymobileOnly,
 		options.cocoapodsOnly, options.payloadsOnly, options.b8, options.force, options.dryRun); handled {
 		return code
