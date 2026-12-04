@@ -23,8 +23,3 @@ func RelLink(link, target string) error {
 	}
 	return os.Symlink(relative, link)
 }
-
-// RelLinkTarget returns the relative target a RelLink call would write.
-func RelLinkTarget(link, target string) (string, error) {
-	return filepath.Rel(filepath.Dir(link), target)
-}
