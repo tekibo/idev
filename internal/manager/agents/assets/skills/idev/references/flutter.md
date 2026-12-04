@@ -2,20 +2,31 @@
 
 ```bash
 idev setup --flow flutter
+idev setup --xcode            # pod-only plugins
 idev flutter setup
 idev flutter build
 idev flutter ship
 ```
 
-`idev flutter setup` installs the pinned Flutter toolchain into the private
-prefix. `build` runs the Flutter build with the Darwin SDK and the private
-CocoaPods/Swift environment. `ship` builds and ships the app.
+`idev flutter setup` builds the Linux-hosted iOS `gen_snapshot` from the Dart
+revision the installed Flutter SDK pins. idev does not bundle Flutter: install
+the SDK and put `flutter` on `PATH`, or set `FLUTTER`. `build` runs the Flutter
+build with the Darwin SDK, the private runtime, Python and the shared
+CocoaPods layer. `ship` signs and ships the app. Simulator builds are refused;
+the arm is device-only.
 
 Useful environment:
 
 - `DARWIN_SDK_BUNDLE` is set by the manager.
 - `IDEV_HOME` is set by the manager.
 - The Dart work cache stays under `$IDEV_HOME/cache/flutter`.
+- `WEAK_FRAMEWORKS` (default `SwiftUICore`) and `WEAK_IMPORTS` control the
+  post-link weak load/import rewrite.
+
+Pod-only plugins need the shared CocoaPods layer (`idev setup --cocoapods`)
+and the xcode arm (`idev setup --xcode`); they never use the RN arm or a
+system `pod`. Runner resources and app extensions are packaged from the Xcode
+project's own phases.
 
 For the no-Xcode path:
 
@@ -32,7 +43,9 @@ build configuration.
 
 ## Rules
 
-- The Flutter SDK is optional; install it only when the project needs it.
+- The Flutter SDK is external; idev installs the payload, not the SDK.
 - A real Flutter build needs the Flutter SDK and a project. `idev next` shows
   whether the flow is installed.
-- `idev doctor` reports the Flutter payload as `private.flutter_arm`.
+- `idev doctor` reports the payload, the SDK when found, and the CocoaPods /
+  xcode layers as `private.flutter`.
+- No system Ruby, Node or LLVM package is required.

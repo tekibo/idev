@@ -22,7 +22,7 @@ func (s *Service) UpdateApply(ctx context.Context, component string, stdout, std
 		return err
 	}
 	switch component {
-	case "react-native", "apple-tools", "flutter", "kmp", "rust", "dotnet", "games":
+	case "react-native", "apple-tools", "flutter", "kmp", "rust", "dotnet", "games", "shells":
 		return s.applyPayload(ctx, manifestFile, component, stdout, stderr)
 	case "xtool":
 		_, err := s.Components.InstallXtool(ctx, true, false, stdout, stderr)

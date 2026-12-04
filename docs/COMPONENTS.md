@@ -68,19 +68,48 @@ and materializes only the files the arm must own: `version.plist`, the binary
 bridging headers, and `Developer/usr/bin/{xcodebuild,xcode-select}`. The shared
 SDK is never written. `idev setup --xcode` installs the arm; `idev xcodebuild`
 and `idev xcbuild` run it. `idev build` routes `.xcodeproj`/`.xcworkspace`
-projects to it.
+projects to it. The same payload ships the packaging tools: `archive`,
+`-exportArchive` and `-create-xcframework` go through sweetpad, and
+`idev xcframework` uses `tools/xcframework.py`; `idev xcarchive` builds an
+archive through the arm when its arguments name a project or workspace. A
+CocoaPods workspace built by the shared layer's `pod install` uses this arm.
+
+The `xcode-tools` component is separate under `$IDEV_HOME/xcode-tools`. It
+builds Carthage 0.40.0 (with its Linux patches), XcodeGen 2.49.0 and Tuist's
+ProjectDescription 4.218.5 from the source commits pinned in `sources.lock`,
+using the private Swift toolchain and private git. `idev setup --xcode-tools`
+installs the payload and wrappers in `$IDEV_HOME/xcode-tools/bin`; `idev
+carthage`, `idev xcodegen` and `idev tuist` call them. Carthage resolves a
+Cartfile and builds dependencies with the xcode arm; XcodeGen writes a
+`project.yml`; Tuist compiles `Project.swift` against ProjectDescription and
+writes the project with XcodeGen. All three then build with `idev xcodebuild`.
+A dependency that only publishes a prebuilt binary still needs the network; the
+verification matrix records that row separately.
 
 | Arm | Purpose |
 |---|---|
 | `RN` | idev-owned React Native and Expo engine: PIF, `expo-build-bin`, Expo CLI adapter |
-| `xcode` | Generic Xcode and CocoaPods builds: sweetpad on Swift Build, `idev xcodebuild`, `idev xcbuild`, `build-project`, and its own SDK view |
+| `xcode` | Generic Xcode and CocoaPods builds: sweetpad on Swift Build, `idev xcodebuild`, `idev xcbuild`, `build-project`, archive/exportArchive and `idev xcframework`, and its own SDK view |
 | `xcode-tools` | Carthage, XcodeGen and Tuist |
 | `Flutter` | Flutter setup, build, and ship |
-| `KMP` | Kotlin Multiplatform framework and app build |
+| `KMP` | Kotlin Multiplatform framework and app build, with dependency Compose resources |
 | `dotnet` | .NET for iOS |
 | `rust` | Rust iOS apps |
 | `games` | Godot editor and iOS export template (on demand) plus the Unity export driver; the Unity editor stays external |
-| `shells` | Capacitor, Ionic, Cordova, NativeScript, Godot, Unity |
+| `shells` | Capacitor, Ionic, Cordova |
+
+The shell arm runs the pinned Capacitor and Cordova CLIs on the private Node
+runtime. `idev setup --flow shells` installs `payloads/shells` under
+`$IDEV_HOME/shells` and runs `npm ci` into the private npm prefix; the payload
+lock pins every CLI package by version, registry URL and integrity hash.
+`idev capacitor add|sync|build`, `idev ionic add|sync|build` and
+`idev cordova add|prepare|build` resolve the project's own CLI under
+`node_modules` first, otherwise the private prefix. A missing project CLI
+triggers the private `npm ci`; no system Node, npm or npx is used. The shell's
+CLI writes `ios/App` (Capacitor) or `platforms/ios` (Cordova), then
+`idev build` runs the xcode arm on the generated project. Ionic is a Capacitor
+app and uses the same engine; `idev ionic` only adds the Ionic marker check.
+Capacitor apps on CocoaPods need the shared CocoaPods layer.
 
 The Rust arm installs the private rustup bootstrap pinned by URL and SHA-256 for
 `x86_64` and `aarch64` in `sources.lock`. `idev rust setup` adds
@@ -98,17 +127,71 @@ Darwin SDK's `ld64.lld`.
 | `expo` | `package.json` with `expo` | `idev expo run:ios` |
 | `react-native` | `package.json` with `react-native` | `idev rn build-ios` |
 | `flutter` | `pubspec.yaml` | `idev flutter build <dir>` |
-| `kmp` | Gradle settings plus a Kotlin Multiplatform module | `idev kmp <dir>` |
+| `kmp` | Gradle settings plus a Kotlin Multiplatform module, or an xtool app whose `xtool.env` sets `KMP_GRADLE_ROOT` | `idev kmp <dir>`, `idev kmp build-app` |
 | `xcode` | `.xcodeproj` or `.xcworkspace` | `idev xcodebuild build` |
 | `dotnet` | `.csproj` with a `net*-ios` target framework | `idev dotnet build` |
 | `rust` | `Cargo.toml` (or `src-tauri/Cargo.toml`) with a package name | `idev rust build <dir>` |
 | `godot` | `project.godot` | `idev godot build <dir>` |
 | `unity` | `ProjectSettings/ProjectVersion.txt` | `idev unity build <dir>` |
+| `capacitor` | `package.json` with `@capacitor/ios`, or `@capacitor/core` plus a Capacitor config | `idev capacitor build` |
+| `cordova` | `package.json` with `cordova-ios` and `config.xml` | `idev cordova build` |
 
 An Xcode project builds with the generic xcode arm. Unknown projects fail with
 a one-line reason. `idev build --json` reports the kind, arm, and command
 without building. React Native and Expo projects never route to the xcode arm;
 `idev xcodebuild` refuses them.
+
+## Flutter arm
+
+`idev setup --flow flutter` installs the payload under `$IDEV_HOME/flutter` and
+the shared CocoaPods layer. `idev flutter setup` builds the Linux-hosted iOS
+`gen_snapshot` from the Dart revision of the Flutter SDK on `PATH`; idev does
+not bundle Flutter. `idev flutter build` produces an unsigned arm64 device
+`Runner.ipa`, packaging the Runner target's Copy Bundle Resources phase, app
+extensions, and pod-only plugins. Pod-only plugins build through
+`$IDEV_HOME/bin/pod` and the xcode arm's `tools/xcbuild.py` (or the arm's
+`xcodebuild` when neither `ninja` nor `samu` is on `PATH`); they never use the
+RN arm or a system `pod`. `idev flutter ship` signs and ships the built app.
+The arm is device-only: simulator builds are refused.
+
+The post-link rewrite turns a strong load of a named framework into
+`LC_LOAD_WEAK_DYLIB` and downgrades its chained-fixups symbol imports, so a
+framework newer than the deployment target does not abort dyld at launch.
+`idev doctor` reports the payload, the external SDK when present, and the
+CocoaPods/xcode dependencies as `private.flutter`.
+
+## Xcode arm packaging
+
+| Command | Output |
+|---|---|
+| `idev xcodebuild -project App.xcodeproj -scheme App -archivePath dist/App.xcarchive archive` / `idev xcarchive -workspace App.xcworkspace -scheme App -o dist/App.xcarchive` | Xcode-layout archive: `Products/Applications`, `dSYMs`, root `Info.plist` |
+| `idev xcodebuild -exportArchive -archivePath A -exportPath D` | sweetpad export; signed output needs an Apple identity/profile |
+| `idev xcframework -framework F -output OUT.xcframework` | Xcode-layout `Info.plist`, per-platform slices, headers and dSYMs |
+
+## Kotlin Multiplatform
+
+`idev setup --flow kmp` installs the arm under `$IDEV_HOME/kmp`.
+`idev kmp <gradle root>` links the iOS framework from the klibs Gradle builds
+on Linux; `idev kmp build-app --device` links it when a Gradle source or a
+Compose resource is newer, copies the xcframework into `Frameworks/`, builds
+the xtool app through `apple-tools/ship.sh`, and copies the Compose resources
+into `compose-resources/` at the root of the `.app`. `idev build` routes a KMP
+xtool app to that command and never through the generic xtool build; the RN and
+Expo arms keep their own routes.
+
+The Gradle init script uses `<target>AggregateResources` (with
+`kotlin-multiplatform-resources/aggregated-resources/<target>`) so the Compose
+resources of dependency modules are bundled, falling back to the project's own
+`assemble<Target>MainResources` for a plugin without it.
+
+Kotlin/Native, its iOS runtime, LLVM and libffi are downloaded by the arm into
+`$IDEV_HOME/cache/kmp` with the private Python; `KONAN_DATA_DIR` stays under the
+private root. The JDK on `PATH` and the project's Gradle wrapper are the only
+external prerequisites. idev does not install a JDK or Gradle, and `idev
+doctor` reports the JDK it finds or the missing prerequisite. `--simulator`
+builds the `.app` and installs it only into a booted simulator; with no booted
+simulator the artifact is kept and the row is build-only (ship exits 3).
+
 
 ## .NET arm
 
@@ -198,7 +281,7 @@ a bind mount is the fallback for a tool with a hardcoded path. See
 - apple-tools: `$IDEV_HOME/apple-tools`
 - RN arm: `$IDEV_HOME/react-native`
 - xcode arm: `$IDEV_HOME/xcode` (`arm/`, `bin/`, `sweetpad-<version>/`, `current`, `sdk-view/`, `sdk-view.json`)
-- xcode-tools: `$IDEV_HOME/xcode-tools`
+- xcode-tools: `$IDEV_HOME/xcode-tools` (`payload/`, `bin/`, `carthage/`, `xcodegen/`, `tuist/`)
 - Flutter, KMP, dotnet, shells: `$IDEV_HOME/<arm>`
 - Rust: `$IDEV_HOME/rust` (`rustup/`, `cargo/`), with `rustup`, `cargo` and `rustc` wrappers in `$IDEV_HOME/bin`
 - Game shells: `$IDEV_HOME/games` (`payload/godot`, `payload/unity`, `godot/<version>/`); the Unity editor stays outside the root

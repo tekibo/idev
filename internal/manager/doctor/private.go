@@ -38,6 +38,7 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 		nodeCheck(cfg, runner),
 		dotnetCheck(cfg, runner),
 		rustCheck(cfg, runner),
+		shellsCheck(cfg, runner),
 		privatePython(cfg, runner),
 		privatePymobile(cfg, runner),
 		cocoapodsCheck(cfg, runner),
@@ -46,8 +47,8 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 		privateFile("private.swift_build", cfg.Path("bin", "expo-build-bin"), "install expo-build-bin"),
 		privateFile("private.swbbuildservice", cfg.Path("bin", "SWBBuildService"), "install SWBBuildService"),
 		privateFile("private.sdk", sdkInfo, "run xtool setup with Xcode.xip"), privateOptionalFile("private.apple_tools", actool, "run idev setup --apple-tools"),
-		privateOptionalFile("private.flutter_arm", cfg.Path("flutter", "setup.sh"), "run idev setup"),
-		privateOptionalFile("private.kmp", cfg.Path("kmp", "build-framework.sh"), "run idev setup --flow kmp"),
+		flutterCheck(cfg, runner),
+		kmpCheck(cfg, runner),
 		privateOptionalFile("private.reactnative", cfg.Path("react-native", "tools", "node-darwin.js"), "run idev setup"),
 		godotCheck(cfg),
 		unityCheck(cfg, projectDir),
@@ -56,9 +57,10 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 		checks = append(checks, tailscaleCheck(cfg), ipadScreenCheck(cfg))
 	}
 	checks = append(checks, xcodeArmChecks(cfg, runner)...)
+	checks = append(checks, xcodeToolsChecks(cfg, runner)...)
 	checks = append(checks, runtimeChecks(cfg)...)
 	checks = append(checks, authChecks(cfg)...)
-	return append(checks, projectChecks(projectDir)...)
+	return append(checks, projectChecks(cfg, projectDir)...)
 }
 
 func ipadScreenCheck(cfg config.Config) Check {

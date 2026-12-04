@@ -39,6 +39,16 @@ games_version=$(jq -r '.components.games.version // empty' "$MANIFEST")
 jq -e '.components.rust | length > 0' "$MANIFEST" >/dev/null || fail "rust payload is missing"
 rust_version=$(jq -r '.components.rust.version // empty' "$MANIFEST")
 [ "$rust_version" = "$(jq -r '.version' "$MANIFEST")" ] || fail "rust payload version $rust_version does not match the release"
+jq -e '.components["xcode-tools"] | length > 0' "$MANIFEST" >/dev/null || fail "xcode-tools payload is missing"
+xtools_version=$(jq -r '.components["xcode-tools"].version // empty' "$MANIFEST")
+[ "$xtools_version" = "$(jq -r '.version' "$MANIFEST")" ] || fail "xcode-tools payload version $xtools_version does not match the release"
+for tool in carthage xcodegen tuist; do
+    commit=$(jq -r --arg tool "$tool" '.idev.xcode_tools[$tool].commit // empty' "$LOCK")
+    [ "${#commit}" -eq 40 ] || fail "xcode-tools $tool source pin is not a commit"
+done
+jq -e '.components.shells | length > 0' "$MANIFEST" >/dev/null || fail "shells payload is missing"
+shells_version=$(jq -r '.components.shells.version // empty' "$MANIFEST")
+[ "$shells_version" = "$(jq -r '.version' "$MANIFEST")" ] || fail "shells payload version $shells_version does not match the release"
 for arch in amd64 arm64; do
     url=$(jq -r --arg arch "$arch" '.idev.rust[$arch].url' "$LOCK")
     sha=$(jq -r --arg arch "$arch" '.idev.rust[$arch].sha256' "$LOCK")

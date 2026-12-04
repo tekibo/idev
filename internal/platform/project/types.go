@@ -13,6 +13,8 @@ const (
 	KMP          Kind = "kmp"
 	Dotnet       Kind = "dotnet"
 	Rust         Kind = "rust"
+	Capacitor    Kind = "capacitor"
+	Cordova      Kind = "cordova"
 	Xcode        Kind = "xcode"
 	SwiftPackage Kind = "swift-package"
 	Godot        Kind = "godot"
@@ -26,7 +28,14 @@ const (
 	WorkflowExpoPrebuild  = "expo-prebuild"
 	WorkflowBareRN        = "bare-rn"
 	WorkflowBareRNMissing = "bare-rn-missing"
+	WorkflowShellIOS      = "shell-ios"
+	WorkflowShellMissing  = "shell-ios-missing"
 )
+
+// ShellKind reports the node shell family of a project kind.
+func (k Kind) Shell() bool {
+	return k == Capacitor || k == Cordova
+}
 
 // Info is one detected project.
 type Info struct {
@@ -43,6 +52,7 @@ type Info struct {
 	ExpoVersion      string   `json:"expo_version"`
 	RNVersion        string   `json:"rn_version,omitempty"`
 	Workflow         string   `json:"workflow,omitempty"`
+	Ionic            bool     `json:"ionic,omitempty"`
 	DevClient        bool     `json:"dev_client,omitempty"`
 	NativeDir        string   `json:"native_dir,omitempty"`
 	ProjectPath      string   `json:"project_path,omitempty"`
@@ -51,6 +61,7 @@ type Info struct {
 	AppEntry         bool     `json:"app_entry"`
 	HasExtensions    bool     `json:"has_extensions"`
 	XtoolFile        string   `json:"xtool_file,omitempty"`
+	KMPApp           bool     `json:"kmp_app,omitempty"`
 	PackageFile      string   `json:"package_file,omitempty"`
 	InfoPath         string   `json:"info_path,omitempty"`
 	IconPath         string   `json:"icon_path,omitempty"`
@@ -88,6 +99,10 @@ func LabelFor(kind Kind) string {
 		return ".NET for iOS"
 	case Rust:
 		return "Rust"
+	case Capacitor:
+		return "Capacitor"
+	case Cordova:
+		return "Cordova"
 	case Xcode:
 		return "Xcode"
 	case SwiftPackage:

@@ -2,15 +2,19 @@ package help
 
 func xcarchiveCommand() *Command {
 	return &Command{
-		Name:    "xcarchive",
-		Group:   "Build & Run",
-		Summary: "Package a built .app and its dSYMs as a standard .xcarchive.",
-		Usage:   "idev xcarchive <app> [-o OUT.xcarchive] [--dsym PATH]... [--name NAME] [--scheme NAME] [options]",
+		Name:        "xcarchive",
+		Group:       "Build & Run",
+		Summary:     "Build an .xcarchive from a project or package a built .app.",
+		Usage:       "idev xcarchive [<app> [-o OUT.xcarchive] [--dsym PATH]... | -project P | -workspace W -scheme S [-archivePath A]] [options]",
+		Description: "With an app and optional dSYMs it packages the xtool/RN build output as a standard .xcarchive. With -project, -workspace, -archivePath or a project in the current directory it builds through the generic Xcode arm; archive defaults to build/<scheme>.xcarchive. Use idev xcodebuild -exportArchive to export an archive.",
 		Options: []Option{
-			opt("-o, --output PATH", "Output .xcarchive path. Default: <app stem>.xcarchive beside the app."),
-			opt("--dsym PATH", "A .dSYM bundle or a directory of *.dSYM bundles. Repeatable."),
+			opt("-o, --output PATH", "Output .xcarchive path. Package mode defaults beside the app; arm mode defaults to build/<scheme>.xcarchive."),
+			opt("--dsym PATH", "A .dSYM bundle or a directory of *.dSYM bundles. Repeatable; package mode only."),
 			opt("--name NAME", "Archive Name. Default: CFBundleName or the app stem."),
-			opt("--scheme NAME", "Archive SchemeName. Default: Name."),
+			opt("--scheme NAME", "Archive SchemeName, or the scheme to build in arm mode."),
+			opt("-project PATH", "Build this .xcodeproj through the generic Xcode arm."),
+			opt("-workspace PATH", "Build this .xcworkspace through the generic Xcode arm."),
+			opt("-archivePath PATH", "Archive output in arm mode (the xcodebuild spelling)."),
 			opt("--signing-identity NAME", "Override ApplicationProperties.SigningIdentity."),
 			opt("--team TEAMID", "Override the 10-character ApplicationProperties.Team."),
 			opt("--creation-date WHEN", "ISO-8601 UTC timestamp or integer epoch seconds."),
@@ -19,7 +23,9 @@ func xcarchiveCommand() *Command {
 			{Name: "SOURCE_DATE_EPOCH", Description: "Deterministic CreationDate when --creation-date is absent."},
 		},
 		Examples: []Example{
-			example("Archive an app and a dSYM directory", "idev xcarchive build/App.app --dsym build/dSYMs -o dist/App.xcarchive"),
+			example("Package an app and a dSYM directory", "idev xcarchive build/App.app --dsym build/dSYMs -o dist/App.xcarchive"),
+			example("Archive a project through the Xcode arm", "idev xcarchive -project App.xcodeproj -scheme App -o dist/App.xcarchive"),
+			example("Archive a CocoaPods workspace", "idev xcarchive -workspace App.xcworkspace -scheme App -o dist/App.xcarchive"),
 		},
 	}
 }

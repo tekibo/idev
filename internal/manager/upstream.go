@@ -14,12 +14,6 @@ type UpstreamCommand struct {
 	Env  []string
 }
 
-// KMPCommand returns the Kotlin Multiplatform framework command.
-func (a *App) KMPCommand(args []string) (UpstreamCommand, error) {
-	return a.scriptCommand(a.Config.Path("kmp", "build-framework.sh"), args,
-		"run idev setup --flow kmp")
-}
-
 // HostManifestsCommand returns the SwiftPM host-manifest command.
 func (a *App) HostManifestsCommand(args []string) (UpstreamCommand, error) {
 	return a.pythonTool("host-manifests.py", args)

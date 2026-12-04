@@ -26,6 +26,9 @@ func Inspect(dir string) Info {
 
 func detectFront(dir string) (Info, bool) {
 	if hasFile(dir, "xtool.yml") {
+		if hasKMPApp(dir) {
+			return inspectKMPApp(dir), true
+		}
 		return inspectXtool(dir), true
 	}
 	if hasFile(dir, "pubspec.yaml") {

@@ -182,6 +182,7 @@ idev setup --flow kmp
 idev setup --flow dotnet
 idev setup --flow rust
 idev setup --flow games           # Godot editor + iOS template, Unity export driver
+idev setup --flow shells          # Capacitor, Ionic, Cordova
 ```
 
 The `games` flow installs the game-shell payload and the pinned Godot 4.7.2
@@ -190,12 +191,33 @@ Linux editor with its iOS export template (about 1.3 GB downloaded once; only
 is external: the flow installs the export driver only, and `idev unity setup`
 prints the editor prerequisite instead of installing anything.
 
+The Flutter flow installs the arm and the shared CocoaPods layer. The Flutter
+SDK itself is external: install it and put `flutter` on `PATH` (or set
+`FLUTTER`), then run `idev flutter setup` to build the Linux-hosted iOS
+`gen_snapshot`. Pod-only plugins also need `idev setup --xcode`.
+
 The xcode arm installs on demand:
 
 ```bash
 idev setup --xcode          # sweetpad, xcodebuild, xcbuild, build-project
-idev setup --xcode-tools
+idev setup --xcode-tools    # Carthage, XcodeGen and Tuist
 ```
+
+`idev setup --xcode-tools` extracts the payload under
+`$IDEV_HOME/xcode-tools` and builds the pinned source commits with the private
+Swift toolchain: Carthage 0.40.0 and its Linux patches, XcodeGen 2.49.0, and
+Tuist's ProjectDescription 4.218.5. Private git resolves and checks out the
+pinned commits. The commands are `idev carthage`, `idev xcodegen` and
+`idev tuist`; each generated project then builds with `idev xcodebuild`.
+
+```bash
+idev carthage bootstrap --use-xcframeworks --platform iOS
+idev xcodegen generate
+idev tuist generate
+```
+
+`idev next` offers `idev setup --xcode-tools` when the project has a Cartfile,
+`project.yml`, `Project.swift` or `Tuist/`.
 
 `idev setup --xcode` installs sweetpad 0.1.29 (pinned by URL and SHA-256) and
 the arm payload under `$IDEV_HOME/xcode`, then builds `$IDEV_HOME/xcode/sdk-view`
@@ -205,14 +227,46 @@ per-platform `ibtool` are materialized inside the view. Hosts without a Darwin
 SDK still install the arm; `idev xcodebuild` then fails closed with the view
 path until `idev sdk status` shows a registered SDK.
 
+The same payload carries the packaging tools: `archive`, `-exportArchive` and
+`-create-xcframework` through sweetpad and the arm's `tools/xcframework.py`.
+`idev doctor --private` reports them as `private.xcode_packaging`.
+
 ```bash
 idev xcodebuild -list
 idev xcodebuild -project App.xcodeproj -scheme App build
 idev xcodebuild -workspace App.xcworkspace -scheme App -showBuildSettings
+idev xcodebuild -project App.xcodeproj -scheme App -archivePath dist/App.xcarchive archive
+idev xcodebuild -exportArchive -archivePath dist/App.xcarchive -exportPath dist/export
+idev xcarchive -workspace App.xcworkspace -scheme App -o dist/App.xcarchive
+idev xcframework -framework ios/App.framework -framework ios-sim/App.framework -output dist/App.xcframework
 idev xcodebuild -version
 idev xcodebuild -showsdks
 idev xcbuild -project App.xcodeproj -scheme App build
 ```
+
+`idev xcarchive` keeps the #12 packager for a built `.app` and dSYMs (xtool and
+RN delivery); with `-project`/`-workspace`, `-archivePath` or an Xcode project
+in the current directory it builds the archive through the arm instead. The
+archive has Xcode's layout: `Products/Applications/<App>.app`, `dSYMs/` and the
+root `Info.plist` with `ArchiveVersion`, `CreationDate`, `Name`, `SchemeName` and
+`ApplicationProperties`. `idev xcframework` wraps prebuilt slices with the
+matching `Info.plist` (`AvailableLibraries`, `LibraryIdentifier`,
+`SupportedPlatform`, `SupportedArchitectures`, `XCFrameworkFormatVersion`).
+`-exportArchive` runs through sweetpad's export; a signed IPA/package needs an
+Apple identity and provisioning profile, while an unsigned archive still builds
+and ad-hoc signs.
+
+A CocoaPods workspace builds after the shared layer's real `pod install`:
+
+```bash
+idev setup --cocoapods
+idev pod install
+idev xcodebuild -workspace App.xcworkspace -scheme App build
+```
+
+The workspace scheme, the app target's Pods xcconfig and the `Pods` targets all
+resolve through the same private CocoaPods layer; the arm does not use the RN
+arm's pod hooks.
 
 `idev build` routes an `.xcodeproj` or `.xcworkspace` to `idev xcodebuild`.
 
@@ -222,6 +276,14 @@ the generic `xcodebuild`/`xcbuild`/sweetpad path.
 
 The selection is saved in `$IDEV_HOME/config/flows.json`. SwiftUI uses the base
 toolchain and needs no flow.
+
+## Kotlin Multiplatform
+
+Kotlin Multiplatform keeps its runtime, LLVM/libffi and caches under
+`$IDEV_HOME/cache/kmp`. A JDK on `PATH` and the project's Gradle wrapper are the
+only external prerequisites; idev does not install them and `idev doctor`
+reports the JDK it finds. Build and ship the app with
+`idev kmp build-app --device` (or `idev build` in the xtool app).
 
 ## Rust
 

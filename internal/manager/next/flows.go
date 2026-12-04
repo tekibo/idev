@@ -5,6 +5,7 @@ import (
 
 	"github.com/tekibo/idev/internal/platform/config"
 	"github.com/tekibo/idev/internal/platform/project"
+	"github.com/tekibo/idev/internal/tools/installers/shells"
 )
 
 func flowsStep(cfg config.Config, info project.Info) Step {
@@ -57,6 +58,8 @@ func flowFor(kind project.Kind) string {
 		return "rust"
 	case project.Godot, project.Unity:
 		return "games"
+	case project.Capacitor, project.Cordova:
+		return "shells"
 	}
 	return ""
 }
@@ -78,6 +81,9 @@ func flowInstalled(cfg config.Config, flow string) bool {
 		return config.IsFile(cfg.Path("games", "payload", "godot", "export.sh")) &&
 			config.IsFile(cfg.Path("games", "payload", "unity", "export.sh")) &&
 			config.IsExec(cfg.GodotHostEditor())
+	case "shells":
+		return config.IsFile(cfg.ShellLock()) &&
+			config.IsFile(shells.CapacitorBin(cfg)) && config.IsFile(shells.CordovaBin(cfg))
 	}
 	return true
 }

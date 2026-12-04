@@ -65,7 +65,7 @@ func (s *Service) UpdateCheck() ([]Update, error) {
 		add(name, component.Version)
 		return nil
 	}
-	for _, name := range []string{"react-native", "apple-tools", "flutter", "kmp", "rust", "dotnet", "games", "swift-build"} {
+	for _, name := range []string{"react-native", "apple-tools", "flutter", "kmp", "rust", "dotnet", "games", "shells", "swift-build"} {
 		if err := addManifest(name); err != nil {
 			return nil, err
 		}

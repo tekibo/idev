@@ -9,7 +9,7 @@
 # believes it runs on a Mac and finds the Apple parts it expects:
 #   - the iOS runtime of Kotlin/Native, which only its macOS distribution
 #     carries: taken from Maven Central (about 300 MB, once) and added to a
-#     copy of the Linux one (hard links, in ~/.cache/omarchy-apple-dev/kmp);
+#     copy of the Linux one (hard links, in $IDEV_HOME/cache/kmp);
 #   - LLVM and libffi for the host: the Linux ones, public, downloaded from the
 #     JetBrains server the compiler uses, into its own data directory (by this
 #     script: the compiler runs as on a Mac, and a JDK before 21 then fails its
@@ -52,6 +52,7 @@ here=$(dirname "$(readlink -f "$0")")
 KMP_INIT="${KMP_INIT:-$here/ios-kmp.init.gradle}"
 KMP_CACHE="$IDEV_HOME/cache/kmp"
 export KONAN_DATA_DIR="${KONAN_DATA_DIR:-$KMP_CACHE/konan}"
+PY="${IDEV_PYTHON:-python3}"
 [ -n "${DARWIN_SDK_BUNDLE:-}" ] || { echo "kmp: DARWIN_SDK_BUNDLE not set; run idev doctor" >&2; exit 2; }
 XCFRAMEWORK=false
 KMP_HOST="${KMP_HOST:-$(uname -m)}"
@@ -75,8 +76,34 @@ even when the project declares a static one: swift build loads every member
 of a static archive (-all_load, from the toolset), which the static
 framework of a Compose Multiplatform app does not survive (Skia objects
 twice). --xcframework also wraps it as <Name>.xcframework, for a SwiftPM
-binary target. Needs the SDK install-toolchain.sh builds and a JDK.
+binary target. Needs the Darwin SDK and the private Python from
+`idev setup`, and a JDK on the PATH: the JDK and the project's Gradle
+wrapper are the only external prerequisites.
 USAGE
+}
+
+# One URL into a file with the private Python: curl is not part of the host
+# floor, and idev setup installs the Python runtime this calls.
+kmp_download() {
+  local url="$1" dest="$2"
+  command -v "$PY" >/dev/null 2>&1 || {
+    err "$PY not found: the private Python is part of idev setup"
+    return 1
+  }
+  rm -f "$dest"
+  "$PY" - "$url" "$dest" <<'PY'
+import sys
+import urllib.request
+
+url, dest = sys.argv[1], sys.argv[2]
+with urllib.request.urlopen(url, timeout=600) as response, open(dest, "wb") as output:
+    while True:
+        chunk = response.read(1 << 20)
+        if not chunk:
+            break
+        output.write(chunk)
+PY
+  [ -s "$dest" ] || { rm -f "$dest"; err "download failed: $url"; return 1; }
 }
 
 # Gradle name of a Kotlin/Native target, and the platform of its SDK.
@@ -120,7 +147,7 @@ kmp_fetch() {
     err "no pinned checksum for $file"
     return 1
   fi
-  if ! curl -fL --progress-bar -o "$dest" "$KMP_ARM64_RELEASE/$file" >&2 ||
+  if ! kmp_download "$KMP_ARM64_RELEASE/$file" "$dest" ||
     ! echo "$sum  $dest" | sha256sum -c --quiet - >&2; then
     rm -f "$dest"
     err "download of $file failed or does not match its pinned checksum: $KMP_ARM64_RELEASE"
@@ -215,9 +242,8 @@ kmp_x64_deps() {
     sub="$(awk -F' *= *' -v k="$dep.default" '$1 == k { sub(/^remote:public:/, "", $2); print $2 }' "$props")"
     url="$base/${sub:+$sub/}$dep.tar.gz"
     log "$dep, from $url (once)"
-    if ! curl -fL --progress-bar -o "$deps/$dep.tar.gz" "$url" >&2; then
+    if ! kmp_download "$url" "$deps/$dep.tar.gz"; then
       rm -f "$deps/$dep.tar.gz"
-      err "download failed: $url"
       return 1
     fi
     got="$(sha256sum "$deps/$dep.tar.gz" | cut -d' ' -f1)"
@@ -263,9 +289,8 @@ kmp_distribution() {
   partial="$KMP_CACHE/.kotlin-native-$version.partial"
   url="${KMP_MAVEN:-https://repo.maven.apache.org/maven2}/org/jetbrains/kotlin/kotlin-native-prebuilt/$version/kotlin-native-prebuilt-$version-macos-x86_64.tar.gz"
   rm -rf "$partial" "$archive" || return 1
-  if ! curl -fL --progress-bar -o "$archive" "$url"; then
+  if ! kmp_download "$url" "$archive"; then
     rm -f "$archive"
-    err "download failed: $url"
     return 1
   fi
   if ! cp -al "$linux" "$partial"; then
@@ -470,9 +495,13 @@ kmp_xcframework() {
   name=$(basename "$framework" .framework)
   xc="$(dirname "$framework")/$name.xcframework"
   [ -d "$framework" ] || { err "no $framework to wrap"; return 1; }
+  command -v "$PY" >/dev/null 2>&1 || {
+    err "$PY not found: the private Python is part of idev setup"
+    return 1
+  }
   rm -rf "$xc" || return 1
   if ! { mkdir -p "$xc/$id" && cp -a "$framework" "$xc/$id/" &&
-    python3 - "$xc/Info.plist" "$name" "$id" "$variant" <<'PY'
+    "$PY" - "$xc/Info.plist" "$name" "$id" "$variant" <<'PY'
 import plistlib, sys
 
 path, name, ident, variant = sys.argv[1:]

@@ -14,6 +14,9 @@ func KMP(args []string) int {
 	if upstreamHelp(args) {
 		return helptree.Show([]string{"kmp"}, JSON)
 	}
+	if len(args) == 2 && args[0] == "build-app" && (args[1] == "-h" || args[1] == "--help") {
+		return helptree.Show([]string{"kmp", "build-app"}, JSON)
+	}
 	manager := manager.New()
 	command, err := manager.KMPCommand(args)
 	return runUpstream("kmp", manager, command, err)
