@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Validate a release manifest and the native runtime pins against sources.lock.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+OUT="${1:-$ROOT/dist}"
+LOCK="$ROOT/internal/platform/config/sources.lock"
+MANIFEST="$OUT/manifest.json"
+failed=0
+
+fail() {
+    echo "manifest: $*" >&2
+    failed=1
+}
+
+sha_ok() {
+    printf '%s' "$1" | grep -Eq '^[0-9a-f]{64}$'
+}
+
+[ -f "$MANIFEST" ] || {
+    echo "manifest: $MANIFEST is missing" >&2
+    exit 1
+}
+
+PIN=$(jq -r '.apple_dev.xtool_sha' "$LOCK")
+jq -e '.components | length > 0' "$MANIFEST" >/dev/null || fail "no components"
+
+while IFS=$'\t' read -r name version url sha; do
+    [ -n "$version" ] && [ -n "$url" ] || fail "$name has no version or URL"
+    sha_ok "$sha" || fail "$name has no SHA-256"
+done < <(jq -r '.components | to_entries[] | [.key, .value.version, .value.url, .value.sha256] | @tsv' "$MANIFEST")
+
+source_pin=$(jq -r '.components["xtool-source"].version // empty' "$MANIFEST")
+[ "$source_pin" = "$PIN" ] || fail "xtool-source pin $source_pin does not match $PIN"
+
+for arch in amd64 arm64; do
+    name="xtool-$arch"
+    version=$(jq -r --arg name "$name" '.components[$name].version // empty' "$MANIFEST")
+    if [ -n "$version" ]; then
+        [ "$version" = "$PIN" ] || fail "$name version $version does not match $PIN"
+    else
+        reason=$(jq -r --arg name "$name" '.blocked[$name].reason // empty' "$MANIFEST")
+        [ -n "$reason" ] || fail "$name is neither published nor blocked with a reason"
+    fi
+done
+
+for arch in amd64 arm64; do
+    count=$(jq -r --arg arch "$arch" '.runtime.arch[$arch].packages | length' "$LOCK")
+    [ "$count" -gt 0 ] || fail "runtime $arch has no packages"
+    bad=$(jq -r --arg arch "$arch" '.runtime.arch[$arch].packages[]
+        | select((.url | startswith("https://") | not) or (.sha256 | test("^[0-9a-f]{64}$") | not))
+        | .name' "$LOCK")
+    [ -z "$bad" ] || fail "runtime $arch package unpinned: $bad"
+done
+
+for name in git openssl libimobiledevice usbmuxd helpers; do
+    jq -e --arg name "$name" '.runtime.components[$name] | length > 0' "$LOCK" >/dev/null ||
+        fail "runtime component $name is missing"
+done
+
+[ "$failed" -eq 0 ] && echo "manifest: ok ($MANIFEST)"
+exit "$failed"

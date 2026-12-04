@@ -28,7 +28,10 @@ func (s *Service) UpdateApply(ctx context.Context, component string, stdout, std
 	case "react-native", "apple-tools", "flutter", "kmp":
 		return s.applyPayload(ctx, manifestFile, component, stdout, stderr)
 	case "xtool":
-		_, err := s.Components.InstallXtool(ctx, true, stdout, stderr)
+		_, err := s.Components.InstallXtool(ctx, true, false, stdout, stderr)
+		return err
+	case "runtime":
+		_, err := s.Components.InstallRuntime(ctx, true, stdout)
 		return err
 	case "swift":
 		_, err := s.Components.InstallSwift(ctx, true, stdout)

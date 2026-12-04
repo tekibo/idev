@@ -46,19 +46,26 @@ idev setup --base
 This installs the shared toolchain and the private runtime:
 
 - apple-tools
+- the native runtime: git, OpenSSL, libimobiledevice, usbmuxd and the helpers
 - Swift
 - xtool
 - a portable Python and the pymobiledevice3 venv made by it
 - rcodesign
 - ipsw
-- Node, Ruby, git, OpenSSL, libimobiledevice and the static helpers
+- Node and Ruby
+
+The native runtime installs first. It is a prebuilt musl tree pinned by URL and
+SHA-256 in `sources.lock`; it needs no compiler, system headers or host
+libraries.
 
 Repair one component at a time:
 
 ```bash
+idev setup --runtime
 idev setup --swift
 idev setup --node
 idev setup --xtool
+idev setup --xtool --source   # maintainer source build
 idev setup --apple-tools
 idev setup --python
 idev setup --pymobile
@@ -69,7 +76,13 @@ idev setup --ipsw
 idev setup --swift-build
 ```
 
-`--dry-run` prints the command without running it. `--pymobile` installs the
+`--dry-run` prints the plan without installing. `idev setup --xtool --dry-run`
+prints the exact missing prebuilt release artifact when the release has not
+published one. Until the release publishes `xtool-linux-amd64.tar.gz` and
+`xtool-linux-arm64.tar.gz`, `idev setup --base` stops at the xtool step with
+that reason; the runtime and the other components still install.
+
+`--pymobile` installs the
 private Python first when it is absent, then creates the venv under
 `$IDEV_HOME/pymobile3-venv` with no system `python3`, `pip`, `venv` or package
 manager. An existing `$HOME/pymobile3-venv` symlink into the private root is
@@ -119,7 +132,28 @@ The runtime installs under `$IDEV_HOME`. Nothing comes from the system:
   nodejs.org tarball for `x86_64` or `aarch64`, verified against the official
   `SHASUMS256.txt` and installed at `$IDEV_HOME/node`
 - Ruby for the CocoaPods layer
-- git, OpenSSL, libimobiledevice, usbmuxd and the static helpers
+- git, OpenSSL, libimobiledevice, usbmuxd and the helpers
+
+The native runtime lives in `$IDEV_HOME/runtime`:
+
+```bash
+idev setup --runtime
+idev runtime status
+idev runtime status --json
+```
+
+`idev runtime status` reports each component with its installed version.
+`idev devices` uses xtool when it is installed, otherwise the private `idev*`
+clients, and the host `usbmuxd` socket.
+When no daemon is running, it fails closed with the socket path rather than
+starting a second daemon. To run the private daemon in the foreground:
+
+```bash
+idev runtime usbmuxd
+```
+
+This is unprivileged and never daemonises; run it in another terminal. It
+refuses to start when the host daemon already owns `/var/run/usbmuxd`.
 
 ## Xcode and the Darwin SDK
 

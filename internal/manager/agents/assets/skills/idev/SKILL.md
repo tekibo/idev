@@ -74,6 +74,9 @@ the help tree documents every subcommand.
 idev next
 idev system plan          # host-floor report; no packages, no sudo
 idev setup --base         # private runtime and shared components
+idev setup --runtime      # git, OpenSSL, libimobiledevice, usbmuxd, helpers
+idev setup --xtool        # prebuilt xtool; --source for a maintainer build
+idev runtime status       # private runtime components and versions
 # put Xcode.xip somewhere, then:
 idev sdk install /path/to/Xcode.xip
 idev setup --apple-tools

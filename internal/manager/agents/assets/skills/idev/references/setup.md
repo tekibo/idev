@@ -35,9 +35,23 @@ coreutils, and USB access. It does not print a package command and it never runs
 
 ## Private runtime
 
-`$IDEV_HOME` holds Python, Node, Ruby, git, OpenSSL, libimobiledevice, usbmuxd
-and the static helpers. Nothing comes from the system. Node is the official
-nodejs.org tarball, verified against `SHASUMS256.txt`, at `$IDEV_HOME/node`.
+`$IDEV_HOME/runtime` holds a prebuilt musl tree with git, OpenSSL,
+libimobiledevice, usbmuxd and the helpers (`zip`, `unzip`, `rsync`, `make`,
+`file`, `jq`). Nothing comes from the system and no compiler is used. Python,
+Node and Ruby are separate private runtimes; Node is the official nodejs.org
+tarball, verified against `SHASUMS256.txt`, at `$IDEV_HOME/node`.
+
+```bash
+idev setup --runtime
+idev runtime status
+idev runtime status --json
+```
+
+`idev devices` uses xtool when it is installed, otherwise the private `idev*`
+clients, and the host usbmuxd socket.
+When no daemon is running it fails closed with the socket path. Run
+`idev runtime usbmuxd` in another terminal to use the private daemon; it never
+starts automatically and refuses to compete with a host daemon.
 
 ## Private toolchain
 
@@ -47,15 +61,19 @@ nodejs.org tarball, verified against `SHASUMS256.txt`, at `$IDEV_HOME/node`.
 idev setup --base
 ```
 
-Installs the shared payloads and components: apple-tools, Swift, Node, xtool,
-the portable Python, pymobiledevice3, rcodesign, and ipsw. Use the narrower
+Installs the shared payloads and components: the native runtime, apple-tools,
+Swift, Node, prebuilt xtool, the portable Python, pymobiledevice3, rcodesign,
+and ipsw. Use the narrower
 steps when repairing:
 
 ```bash
+idev setup --runtime --dry-run
+idev setup --runtime
 idev setup --swift --dry-run
 idev setup --swift
 idev setup --node
 idev setup --xtool
+idev setup --xtool --source   # maintainer source build
 idev setup --apple-tools
 idev setup --python
 idev setup --pymobile

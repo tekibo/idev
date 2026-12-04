@@ -22,6 +22,17 @@ func xtoolPaths(cfg config.Config) []string {
 	return append(paths, cfg.Path("bin", "xtool"))
 }
 
+// runtimePaths returns the native runtime tree and its wrapper links.
+func runtimePaths(cfg config.Config) []string {
+	paths := []string{cfg.RuntimeRoot()}
+	for _, component := range cfg.Lock.Runtime.Components {
+		for _, bin := range component.Bins {
+			paths = append(paths, cfg.Path("bin", bin))
+		}
+	}
+	return paths
+}
+
 // pythonPaths returns the portable Python root and its manager links.
 func pythonPaths(cfg config.Config) []string {
 	return []string{cfg.PythonRoot(), cfg.PythonLink(), cfg.PythonAlias()}

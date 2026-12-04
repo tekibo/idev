@@ -63,6 +63,7 @@ type IdevLock struct {
 type Lock struct {
 	AppleDev AppleDevLock `json:"apple_dev"`
 	Idev     IdevLock     `json:"idev"`
+	Runtime  RuntimeLock  `json:"runtime"`
 }
 
 // LoadLock reads the embedded maintainer lock.
@@ -98,6 +99,9 @@ func LoadLock() (Lock, error) {
 		node.AMD64.URL == "" || node.AMD64.SHA256 == "" ||
 		node.ARM64.URL == "" || node.ARM64.SHA256 == "" {
 		return Lock{}, errors.New("lock: Node pin is empty")
+	}
+	if err := validateRuntime(lock.Runtime); err != nil {
+		return Lock{}, err
 	}
 	return lock, nil
 }

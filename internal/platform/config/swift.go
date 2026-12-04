@@ -31,7 +31,7 @@ func (c Config) BaseEnv() []string {
 }
 
 func (c Config) baseOverrides() map[string]string {
-	pathParts := []string{}
+	pathParts := []string{c.RuntimeBin()}
 	if node := c.NodePathEntry(); node != "" {
 		pathParts = append(pathParts, node)
 	}
@@ -50,6 +50,9 @@ func (c Config) baseOverrides() map[string]string {
 		libs += string(os.PathListSeparator) + existing
 	}
 	overrides["LD_LIBRARY_PATH"] = libs
+	if socket := c.UsbmuxdSocketAddress(); socket != "" {
+		overrides["USBMUXD_SOCKET_ADDRESS"] = socket
+	}
 	return overrides
 }
 

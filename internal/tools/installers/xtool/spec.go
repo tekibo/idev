@@ -1,4 +1,4 @@
-// Package xtool builds the pinned xtool from source.
+// Package xtool installs the pinned xtool from a prebuilt release archive.
 package xtool
 
 import (
@@ -7,24 +7,28 @@ import (
 
 // Spec is the pinned xtool install plan.
 type Spec struct {
-	Pin     string
-	Repo    string
-	Archive string
-	SHA256  string
-	Root    string
-	Bin     string
-	Source  string
-	Link    string
+	Pin       string
+	Repo      string
+	Archive   string
+	SHA256    string
+	Root      string
+	Bin       string
+	Source    string
+	Link      string
+	Prebuilt  bool
+	Component string
+	Blocked   string
 }
 
 // NewSpec returns the pinned xtool paths.
 func NewSpec(cfg config.Config) Spec {
 	return Spec{
-		Pin:    cfg.Lock.AppleDev.XtoolSHA,
-		Repo:   cfg.Lock.AppleDev.XtoolRepo,
-		Root:   cfg.XtoolRoot(),
-		Bin:    cfg.XtoolBin(),
-		Source: cfg.XtoolSource(),
-		Link:   cfg.XtoolLink(),
+		Pin:       cfg.Lock.AppleDev.XtoolSHA,
+		Repo:      cfg.Lock.AppleDev.XtoolRepo,
+		Root:      cfg.XtoolRoot(),
+		Bin:       cfg.XtoolBin(),
+		Source:    cfg.XtoolSource(),
+		Link:      cfg.XtoolLink(),
+		Component: "xtool-" + cfg.RuntimePackageArch(),
 	}
 }

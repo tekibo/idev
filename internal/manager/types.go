@@ -2,6 +2,7 @@ package manager
 
 import (
 	"github.com/tekibo/idev/internal/manager/auth"
+	"github.com/tekibo/idev/internal/manager/components"
 	"github.com/tekibo/idev/internal/manager/doctor"
 	"github.com/tekibo/idev/internal/manager/setup"
 	"github.com/tekibo/idev/internal/manager/uninstall"
@@ -34,6 +35,21 @@ type XcodeXIPList = xcode.List
 
 // SetupPlan is the resolved setup plan.
 type SetupPlan = setup.Plan
+
+// XtoolSpec is the pinned xtool install plan.
+type XtoolSpec = components.XtoolSpec
+
+// XtoolResult is the pinned xtool install result.
+type XtoolResult = components.XtoolResult
+
+// RuntimeSpec is the pinned native runtime install plan.
+type RuntimeSpec = components.RuntimeSpec
+
+// RuntimeResult is one native runtime install result.
+type RuntimeResult = components.RuntimeResult
+
+// RuntimeStatus is the installed native runtime report.
+type RuntimeStatus = components.RuntimeStatus
 
 // HostFloor is the host-floor report.
 type HostFloor = system.Floor

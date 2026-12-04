@@ -36,7 +36,6 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 		flowCheck(cfg),
 		privateTool("private.swift", cfg, "swift", "install the private Swift toolchain"),
 		nodeCheck(cfg, runner),
-		privateTool("private.xtool", cfg, "xtool", "install the private xtool"),
 		privatePython(cfg, runner),
 		privatePymobile(cfg, runner),
 		cocoapodsCheck(cfg, runner),
@@ -53,6 +52,7 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 	if config.IsFile(cfg.Path("bin", "ipad-screen")) {
 		checks = append(checks, tailscaleCheck(cfg), ipadScreenCheck(cfg))
 	}
+	checks = append(checks, runtimeChecks(cfg)...)
 	checks = append(checks, authChecks(cfg)...)
 	return append(checks, projectChecks(projectDir)...)
 }

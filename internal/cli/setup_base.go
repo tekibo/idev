@@ -10,7 +10,7 @@ import (
 	"github.com/tekibo/idev/internal/manager"
 )
 
-func setupBase(force, dryRun, asJSON bool) int {
+func setupBase(force, dryRun, asJSON, xtoolSource bool) int {
 	manager := manager.New()
 	plan := manager.BasePlan()
 	if dryRun {
@@ -35,12 +35,14 @@ func setupBase(force, dryRun, asJSON bool) int {
 	for _, id := range plan.Components {
 		var err error
 		switch id {
+		case "runtime":
+			_, err = manager.InstallRuntime(ctx, force, os.Stdout)
 		case "swift":
 			_, err = manager.InstallSwift(ctx, force, os.Stdout)
 		case "node":
 			_, err = manager.InstallNode(ctx, force, os.Stdout)
 		case "xtool":
-			result, xtoolErr := manager.InstallXtool(ctx, force, os.Stdout, os.Stderr)
+			result, xtoolErr := manager.InstallXtool(ctx, force, xtoolSource, os.Stdout, os.Stderr)
 			err = xtoolErr
 			if err == nil && !asJSON {
 				printXtoolShim(result.Shim, result.ShimOnPath)

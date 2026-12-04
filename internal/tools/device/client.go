@@ -2,8 +2,10 @@
 package device
 
 import (
+	"errors"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/tekibo/idev/internal/platform/config"
 	"github.com/tekibo/idev/internal/platform/execx"
@@ -38,25 +40,42 @@ func (c *Client) pymobileError() error {
 	return fmt.Errorf("%w: expected %s; run idev setup --pymobile", ErrNoDeviceTool, c.Config.PymobileBin())
 }
 
-// List prints connected devices.
-func (c *Client) List(stdin io.Reader, stdout, stderr io.Writer) error {
+// ConnectedDevices lists devices through xtool, libimobiledevice, or pymobiledevice3.
+func (c *Client) ConnectedDevices() ([]xtool.Device, error) {
+	failures := []string{}
 	if c.Xtool.Available() {
-		if err := c.Xtool.Devices(stdin, stdout, stderr); err == nil {
-			return nil
+		output, err := c.Xtool.Output([]string{"devices", "--no-wait"})
+		if err == nil {
+			return xtool.ParseDevices(output), nil
 		}
-		if _, err := fmt.Fprintln(stderr, "idev devices: xtool devices failed; trying pymobiledevice3"); err != nil {
+		failures = append(failures, err.Error())
+	}
+	if devices, err := c.nativeDevices(); err == nil {
+		return devices, nil
+	} else if !errors.Is(err, ErrNoDeviceTool) {
+		failures = append(failures, err.Error())
+	}
+	if devices, err := c.pymobileDevices(); err == nil {
+		return devices, nil
+	} else if !errors.Is(err, ErrNoDeviceTool) {
+		failures = append(failures, err.Error())
+	}
+	if len(failures) > 0 {
+		return nil, fmt.Errorf("device transport: %s", strings.Join(failures, "; "))
+	}
+	return nil, ErrNoDeviceTool
+}
+
+// List prints connected devices.
+func (c *Client) List(_ io.Reader, stdout, _ io.Writer) error {
+	devices, err := c.ConnectedDevices()
+	if err != nil {
+		return err
+	}
+	for _, device := range devices {
+		if _, err := fmt.Fprintf(stdout, "%s [%s]: %s\n", device.Name, device.Connection, device.UDID); err != nil {
 			return err
 		}
 	}
-	pmd, ok := c.pymobile()
-	if !ok {
-		return c.pymobileError()
-	}
-	return c.Runner.Run(execx.Command{
-		Name:   pmd,
-		Args:   []string{"usbmux", "list"},
-		Stdin:  stdin,
-		Stdout: stdout,
-		Stderr: stderr,
-	})
+	return nil
 }

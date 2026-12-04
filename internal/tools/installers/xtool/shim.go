@@ -15,6 +15,7 @@ func writeShim(cfg config.Config) (string, bool, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 		return "", false, err
 	}
+	_ = os.Remove(path)
 	swiftBin := cfg.SwiftBin()
 	script := fmt.Sprintf(`#!/bin/sh
 # idev xtool shim
@@ -30,7 +31,7 @@ exec %q "$@"
 `, cfg.Home, swiftBin, cfg.Path(".config"), cfg.Path(".local", "share"),
 		cfg.Path(".cache"), cfg.Path(".cache", "xtool"),
 		swiftBin+":"+cfg.Path("bin"),
-		cfg.SwiftLib()+":"+cfg.Path("lib", "compat")+":"+cfg.Path("lib"),
+		cfg.XtoolRoot()+":"+cfg.SwiftLib()+":"+cfg.Path("lib", "compat")+":"+cfg.Path("lib"),
 		cfg.XtoolBin())
 	if err := os.WriteFile(path, []byte(script), 0755); err != nil {
 		return "", false, err

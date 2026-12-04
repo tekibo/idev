@@ -63,7 +63,7 @@ cat > "$OUT/manifest.json" <<EOF
       "sha256": "$(sha "kmp-$VERSION.tar.gz")",
       "pin_source": "apple-dev"
     },
-    "xtool": {
+    "xtool-source": {
       "version": "$XTOOL_SHA",
       "url": "xtool-source-$XTOOL_SHA.tar.gz",
       "sha256": "$(sha "xtool-source-$XTOOL_SHA.tar.gz")",
@@ -102,3 +102,24 @@ cat > "$OUT/manifest.json" <<EOF
   }
 }
 EOF
+
+# Prebuilt xtool is a release artifact, not an upstream download. When the CI
+# has not produced it, record the exact gap instead of advertising a source
+# build as "prebuilt".
+for arch in amd64 arm64; do
+    name="xtool-linux-$arch.tar.gz"
+    component="xtool-$arch"
+    if [ -f "$OUT/$name" ]; then
+        jq --arg name "$component" --arg url "$name" --arg sha "$(sha "$name")" --arg version "$XTOOL_SHA" \
+            '.components[$name] = {version: $version, url: $url, sha256: $sha, pin_source: "idev"}' \
+            "$OUT/manifest.json" > "$OUT/manifest.tmp"
+        mv "$OUT/manifest.tmp" "$OUT/manifest.json"
+    else
+        reason="prebuilt xtool for $arch is not published for pin $XTOOL_SHA; publish $name with the bundled Swift runtime"
+        jq --arg name "$component" --arg reason "$reason" \
+            --arg source "$(jq -r '.apple_dev.xtool_repo' "$LOCK")@$XTOOL_SHA" \
+            '.blocked = (.blocked // {}) | .blocked[$name] = {reason: $reason, pin_source: "apple-dev", source: $source}' \
+            "$OUT/manifest.json" > "$OUT/manifest.tmp"
+        mv "$OUT/manifest.tmp" "$OUT/manifest.json"
+    fi
+done

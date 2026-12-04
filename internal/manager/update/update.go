@@ -65,11 +65,23 @@ func (s *Service) UpdateCheck() ([]Update, error) {
 		add(name, component.Version)
 		return nil
 	}
-	for _, name := range []string{"react-native", "apple-tools", "flutter", "kmp", "xtool", "swift-build"} {
+	for _, name := range []string{"react-native", "apple-tools", "flutter", "kmp", "swift-build"} {
 		if err := addManifest(name); err != nil {
 			return nil, err
 		}
 	}
+	xtoolName := "xtool-" + runtime.GOARCH
+	if component, ok := manifestFile.Components[xtoolName]; ok {
+		add("xtool", component.Version)
+	} else if blocked, ok := manifestFile.Blocked[xtoolName]; ok {
+		updates = append(updates, Update{
+			Component: "xtool", Installed: installed["xtool"],
+			Available: "blocked", Warning: blocked.Reason,
+		})
+	} else {
+		return nil, fmt.Errorf("release: component %s missing", xtoolName)
+	}
+	add("runtime", s.Config.Lock.Runtime.Base)
 	if err := addArch("rcodesign"); err != nil {
 		return nil, err
 	}

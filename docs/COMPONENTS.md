@@ -18,9 +18,40 @@ diagnostic, not an installer.
 | `Node` | Official Node runtime, pinned per architecture, for React Native, Expo and the JavaScript shells |
 | `Ruby` | Homebrew portable Ruby for the CocoaPods layer |
 | `git` | Private git for xtool and Swift packages |
-| `OpenSSL`, `libimobiledevice`, `usbmuxd` | Device transport, built into the private runtime |
-| `static helpers` | `zip`, `rsync`, `make`, `file`, `jq` and the shims the scripts call |
+| `OpenSSL` | Private `openssl` and TLS libraries for git and helper scripts |
+| `libimobiledevice` | Private `idevice*` clients and libraries for device transport |
+| `usbmuxd` | Private usbmuxd binary; the host daemon owns USB and idev never starts one automatically |
+| `prebuilt helpers` | `zip`, `unzip`, `rsync`, `make`, `file`, `jq` and the shims the scripts call |
 | `Darwin SDK` | Private SDK from `Xcode.xip`; no system Xcode |
+
+The native runtime is a prebuilt musl tree assembled from pinned Alpine
+packages. `idev setup --runtime` verifies every package by URL and SHA-256,
+extracts it under `$IDEV_HOME/runtime/rootfs`, and writes self-relative wrappers
+in `$IDEV_HOME/runtime/bin`. No compiler, package manager, system header, or
+host library is used.
+
+`idev setup --xtool` installs the prebuilt xtool archive from the idev release.
+The archive must carry the Swift runtime libraries it links; `xtool --version`
+must report the `sources.lock` pin. Until the release publishes
+`xtool-linux-amd64.tar.gz` and `xtool-linux-arm64.tar.gz`, the manifest records
+the component as blocked and setup fails closed with that reason. The source
+build remains available to maintainers as `idev setup --xtool --source`; it is
+provenance, not the default install path.
+
+Maintainers produce the prebuilt archives with
+`scripts/build-xtool-prebuilt <dist> amd64|arm64` on the matching architecture.
+The script builds the pinned source with the maintainer Swift toolchain, copies
+the Swift runtime libraries next to `xtool`, and writes a single-top-level-dir
+archive that the installer can verify.
+
+The native runtime packages keep their upstream licenses and are downloaded
+directly from Alpine: git `GPL-2.0-only`, OpenSSL `Apache-2.0`, libimobiledevice
+`LGPL-2.1-or-later`, usbmuxd `GPL-2.0-or-later`, zip Info-ZIP, rsync
+`GPL-3.0-or-later`, make `GPL-3.0-or-later`, file `BSD-2-Clause`, jq `MIT`.
+
+SwiftPM HTTPS fetches use the private git and OpenSSL. SSH remotes still use the
+host `ssh` client; SSH is not part of the host floor and is not installed by
+idev.
 
 ## Arms
 
@@ -96,6 +127,7 @@ registrations resolve from the root. After a move, `idev repair` re-registers
 them; a bind mount is the fallback for a tool with a hardcoded path.
 
 - Swift: `$IDEV_HOME/toolchains/swift-6.4.2`
+- native runtime: `$IDEV_HOME/runtime` (`rootfs/`, `bin/`, `git-core/`, `runtime.json`)
 - Node: `$IDEV_HOME/node`; `node`, `npm` and `npx` live in `$IDEV_HOME/node/bin`
 - Python: `$IDEV_HOME/python` (pinned python-build-standalone)
 - xtool: `$IDEV_HOME/lib/xtool/<sha>`

@@ -3,10 +3,9 @@ package components
 import (
 	"context"
 	"fmt"
-	"github.com/tekibo/idev/internal/manager/core"
 	"io"
 
-	"github.com/tekibo/idev/internal/platform/config"
+	"github.com/tekibo/idev/internal/manager/core"
 	"github.com/tekibo/idev/internal/platform/release"
 	xtoolcomponent "github.com/tekibo/idev/internal/tools/installers/xtool"
 )
@@ -17,46 +16,85 @@ type XtoolSpec = xtoolcomponent.Spec
 // XtoolResult is the pinned xtool install result.
 type XtoolResult = xtoolcomponent.Result
 
-// XtoolPlan returns the pinned xtool install plan.
+// XtoolPlan returns the prebuilt xtool plan from the release manifest.
 func (s *Service) XtoolPlan() (XtoolSpec, error) {
-	if s.Config.SourcesErr != nil {
-		return XtoolSpec{}, s.Config.SourcesErr
-	}
 	spec := xtoolcomponent.NewSpec(s.Config)
+	if s.Config.SourcesErr != nil {
+		return spec, s.Config.SourcesErr
+	}
 	manifest, err := release.Load(s.Config.Sources.Release.Manifest)
 	if err != nil {
-		return XtoolSpec{}, err
+		return spec, err
 	}
-	component, ok := manifest.Components["xtool"]
+	component, ok := manifest.Components[spec.Component]
 	if !ok {
-		return XtoolSpec{}, fmt.Errorf("release: xtool component missing")
+		spec.Blocked = blockedReason(manifest, spec.Component)
+		return spec, nil
+	}
+	spec.Archive = release.Resolve(s.Config.Sources.Release.Manifest, component.URL)
+	spec.SHA256 = component.SHA256
+	spec.Prebuilt = true
+	if component.Version != spec.Pin {
+		spec.Blocked = fmt.Sprintf("release %s is %s, lock pin is %s", spec.Component, component.Version, spec.Pin)
+	}
+	return spec, nil
+}
+
+// XtoolSourcePlan returns the source archive plan for maintainer builds.
+func (s *Service) XtoolSourcePlan() (XtoolSpec, error) {
+	spec := xtoolcomponent.NewSpec(s.Config)
+	if s.Config.SourcesErr != nil {
+		return spec, s.Config.SourcesErr
+	}
+	manifest, err := release.Load(s.Config.Sources.Release.Manifest)
+	if err != nil {
+		return spec, err
+	}
+	component, ok := manifest.Components["xtool-source"]
+	if !ok {
+		return spec, fmt.Errorf("release: xtool-source component missing")
 	}
 	if component.Version != spec.Pin {
-		return XtoolSpec{}, fmt.Errorf("release: xtool %s does not match lock %s", component.Version, spec.Pin)
+		return spec, fmt.Errorf("release: xtool-source %s does not match lock %s", component.Version, spec.Pin)
 	}
 	spec.Archive = release.Resolve(s.Config.Sources.Release.Manifest, component.URL)
 	spec.SHA256 = component.SHA256
 	return spec, nil
 }
 
-// InstallXtool builds and links the pinned xtool.
-func (s *Service) InstallXtool(ctx context.Context, force bool, stdout, stderr io.Writer) (XtoolResult, error) {
-	if s.Config.SourcesErr != nil {
-		return XtoolResult{}, s.Config.SourcesErr
+// InstallXtool installs the prebuilt xtool, or builds it from source.
+func (s *Service) InstallXtool(ctx context.Context, force, source bool, stdout, stderr io.Writer) (XtoolResult, error) {
+	var result XtoolResult
+	var err error
+	if source {
+		spec, planErr := s.XtoolSourcePlan()
+		if planErr != nil {
+			return result, planErr
+		}
+		result, err = xtoolcomponent.InstallSource(ctx, s.Config, s.Runner, spec, force, stdout, stderr)
+	} else {
+		spec, planErr := s.XtoolPlan()
+		if planErr != nil {
+			return result, planErr
+		}
+		result, err = xtoolcomponent.InstallPrebuilt(ctx, s.Config, s.Runner, spec, force)
 	}
-	if err := config.EnsureSources(s.Config.Home); err != nil {
-		return XtoolResult{}, err
-	}
-	result, err := xtoolcomponent.Install(ctx, s.Config, s.Runner, force, stdout, stderr)
 	if err != nil {
 		return result, err
 	}
-	recorded := map[string]string{"xtool": result.Pin}
-	if result.Shim != "" {
-		recorded["xtool-shim"] = result.Shim
-	}
-	if err := core.RecordComponents(s.Config.Home, recorded); err != nil {
+	if err := core.RecordComponents(s.Config.Home, map[string]string{"xtool": result.Pin}); err != nil {
 		return result, err
 	}
 	return result, nil
+}
+
+func blockedReason(manifest release.Manifest, name string) string {
+	if blocked, ok := manifest.Blocked[name]; ok {
+		reason := blocked.Reason
+		if blocked.Source != "" {
+			reason += " (" + blocked.Source + ")"
+		}
+		return reason
+	}
+	return "release manifest has no " + name + " component"
 }
