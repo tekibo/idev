@@ -38,6 +38,22 @@ xtool, pymobiledevice3, rcodesign and ipsw.
 | `rust` | Rust iOS apps |
 | `shells` | Capacitor, Ionic, Cordova, NativeScript, Godot, Unity |
 
+## Build routing
+
+`idev build` detects the project kind and runs the arm that owns it:
+
+| Detected kind | Signals | Arm |
+|---|---|---|
+| `xtool-swiftui` | `xtool.yml` | `idev swift build` |
+| `expo` | `package.json` with `expo` | `idev expo run:ios` |
+| `react-native` | `package.json` with `react-native` | `idev rn build-ios` |
+| `flutter` | `pubspec.yaml` | `idev flutter build <dir>` |
+| `kmp` | Gradle settings plus a Kotlin Multiplatform module | `idev kmp <dir>` |
+
+An Xcode project is refused until the generic xcode arm lands; run
+`idev xcodeproj2xtool` to convert it. Unknown projects fail with a one-line
+reason. `idev build --json` reports the kind, arm, and command without building.
+
 ## Shared components
 
 | Component | Purpose |

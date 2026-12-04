@@ -48,7 +48,7 @@ idev doctor        # the full diagnostic report
 | Task | Start with | Reference |
 |---|---|---|
 | Install or repair the toolchain | `idev next`, then `idev setup --base` | [setup](references/setup.md) |
-| Any project | `idev build [DIR]` | [setup](references/setup.md) |
+| Any project | `idev build`, `idev build --json` | [setup](references/setup.md) |
 | Generic Xcode or CocoaPods | `idev xcodebuild`, `idev xcarchive`, `idev xcframework` | [setup](references/setup.md) |
 | SwiftUI project | `idev swift run`, `idev device-run`, `idev ship` | [swiftui](references/swiftui.md) |
 | Expo or bare React Native | `idev expo run:ios`, `idev rn run-ios` | [expo](references/expo.md) |
@@ -89,8 +89,10 @@ sequence blindly after a failure.
 - **Flutter:** `idev flutter build`; `idev flutter ship`.
 - **KMP:** `idev kmp` links the framework from Gradle's klibs.
 
-A project is detected by `xtool.yml`, `app.json`, `pubspec.yaml`, or an Xcode
-project. `idev project info --json` prints the typed descriptor.
+A project is detected by `xtool.yml`, `app.json`, `pubspec.yaml`, a Gradle
+Kotlin Multiplatform module, or an Xcode project. `idev build` routes a
+detected project to its arm; `idev build --json` reports the kind and route
+without building. `idev project info --json` prints the typed descriptor.
 
 ## Device and signing rules
 

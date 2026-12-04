@@ -42,6 +42,8 @@ func flowFor(kind project.Kind) string {
 		return "reactnative"
 	case project.Flutter:
 		return "flutter"
+	case project.KMP:
+		return "kmp"
 	}
 	return ""
 }

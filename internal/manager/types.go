@@ -71,6 +71,7 @@ const (
 	KindFlutter      = project.Flutter
 	KindExpo         = project.Expo
 	KindReactNative  = project.ReactNative
+	KindKMP          = project.KMP
 	KindXcode        = project.Xcode
 	KindSwiftPackage = project.SwiftPackage
 	KindUnknown      = project.Unknown

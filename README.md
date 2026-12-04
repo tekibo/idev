@@ -77,7 +77,7 @@ verifies the release SHA-256 and writes `~/.local/bin/idev`; set
 | Setup | `idev setup --base`, `idev setup --flow <name>` |
 | Host floor | `idev system plan` |
 | Xcode and SDK | `idev xcode import`, `idev sdk install` |
-| Any project | `idev build [DIR]` |
+| Any project | `idev build`, `idev build --json` |
 | Generic Xcode | `idev xcodebuild`, `idev xcarchive`, `idev xcframework` |
 | SwiftUI | `idev swift run`, `idev device-run`, `idev ship` |
 | Expo | `idev expo run:ios`, `idev expo start` |
@@ -94,6 +94,15 @@ verifies the release SHA-256 and writes `~/.local/bin/idev`; set
 
 `idev help` and `idev help <command>` document every option, including nested
 subcommands.
+
+### Build routing
+
+`idev build` detects the current project (or `--project DIR`) and runs the
+matching arm: xtool for SwiftUI, RN for React Native, Expo, Flutter, or KMP.
+Unknown kinds and the generic xcode arm are refused with a one-line reason.
+`idev build --json` reports the detected kind and route without building;
+`idev build --dry-run` prints the same route as text. Arguments after `--` are
+passed to the arm.
 
 ## Updates
 
