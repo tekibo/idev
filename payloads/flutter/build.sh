@@ -382,7 +382,7 @@ if [ -n "$split_dir" ]; then echo "Dart symbols in $split_dir"; fi
 echo "Built $out/Runner.ipa ($BUNDLE_ID $BUILD_NAME+$BUILD_NUMBER, iOS $MIN_IOS+${FLAVOR:+, $configuration})"
 
 if [ -n "$install" ]; then
-  xt=${XTOOL:-$HOME/.local/bin/xtool}
+  xt=${XTOOL:-${IDEV_HOME:-$HOME}/bin/xtool}
   [ -x "$xt" ] || xt=$(command -v xtool || echo "$xt") # on PATH with a packaged toolchain
   "$xt" install --usb "$out/Runner.ipa"
 fi

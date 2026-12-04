@@ -10,7 +10,7 @@ var (
 	// ErrSwiftMissing reports that the private Swift toolchain is absent.
 	ErrSwiftMissing = errors.New("private Swift toolchain not installed; run idev setup --swift")
 	// ErrPythonMissing reports that python3 is absent.
-	ErrPythonMissing = errors.New("python3 not found; run idev system plan")
+	ErrPythonMissing = errors.New("python3 not found on PATH; the private Python runtime is not installed")
 	// ErrToolMissing reports a missing build product.
 	ErrToolMissing = errors.New("Apple tool build output is missing")
 )

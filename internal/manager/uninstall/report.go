@@ -15,26 +15,19 @@ type Config struct {
 	Contents string `json:"contents"`
 }
 
-// SystemPackage is one package installed by an idev transaction.
-type SystemPackage struct {
-	Package string `json:"package"`
-}
-
 // Report is the pre-uninstall report.
 type Report struct {
-	Home        string          `json:"home"`
-	Remove      []string        `json:"remove"`
-	Keep        []string        `json:"keep"`
-	Containers  []string        `json:"containers"`
-	Components  []Component     `json:"components"`
-	System      []SystemPackage `json:"system"`
-	Configs     []Config        `json:"configs"`
-	ProjectData []string        `json:"project_data"`
-	SystemErr   string          `json:"system_error,omitempty"`
+	Home        string      `json:"home"`
+	Remove      []string    `json:"remove"`
+	Keep        []string    `json:"keep"`
+	Containers  []string    `json:"containers"`
+	Components  []Component `json:"components"`
+	Configs     []Config    `json:"configs"`
+	ProjectData []string    `json:"project_data"`
 }
 
 // Build returns the component-aware allowlist report.
-func Build(cfg config.Config, requested []string, installed []string) (Report, error) {
+func Build(cfg config.Config, requested []string) (Report, error) {
 	if cfg.HomeErr != nil {
 		return Report{}, cfg.HomeErr
 	}
@@ -81,6 +74,5 @@ func Build(cfg config.Config, requested []string, installed []string) (Report, e
 	sort.Strings(report.Remove)
 	report.Configs = userConfigs(userHome)
 	report.ProjectData = projectData()
-	report.System = systemPackages(installed)
 	return report, nil
 }

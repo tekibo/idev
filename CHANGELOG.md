@@ -2,6 +2,10 @@
 
 ## Unreleased — 1.0 target
 
+- Host floor: `idev system plan` reports Linux, glibc, `/bin/sh` with
+  coreutils, and USB access. The package-plan and package-apply flow is
+  removed; `idev setup` writes only under `$IDEV_HOME` and stops before writing
+  when a floor item is missing.
 - Self-contained runtime: every dependency lives under `$IDEV_HOME`; no system
   packages and no `sudo`. The host floor is Linux, glibc, `/bin/sh` with
   coreutils, and USB access.
@@ -41,8 +45,7 @@
 - `idev devices`, `idev install-app`, `idev launch-app`, and
   `idev uninstall-app` cover the device loop.
 - `idev ipad-screen` mirrors and controls a USB iPad over Tailscale. Tailscale
-  is optional and part of `idev system plan --all`; `doctor` checks it only when
-  the viewer is installed.
+  is optional; `doctor` checks it only when the viewer is installed.
 - `idev lsp` starts SourceKit-LSP in the LSP workspace root without the
   duplicate-toolchain `DEVELOPER_DIR`, fixing editor timeouts in monorepos.
 - Pins: apple-dev `d0f4980`, xtool `7cc56c3`, pymobiledevice3 `11.58.0`.
