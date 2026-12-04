@@ -204,8 +204,9 @@ echo "== version"; "$IDE" version
 echo "== system"; "$IDE" system plan || true
 echo "== auth before"; "$IDE" auth status --json || true
 echo "== setup base"; "$IDE" setup --base
-if ! "$IDE" setup --flow reactnative --no-expo; then
-    echo "blocked: the reactnative flow needs glibc development headers/crt, which the minimal image does not have" > /gate/flow-blocked.txt
+echo "== setup cocoapods"; "$IDE" setup --cocoapods
+if ! "$IDE" setup --swift-build; then
+    echo "blocked: Swift Build's manifest compiler probes the host /usr/include for SwiftGlibc; the minimal image has no glibc development tree, and SDKROOT is not usable as a SwiftPM destination. Install on a host with a C/C++ development tree." > /gate/flow-blocked.txt
 fi
 echo "== auth after"; "$IDE" auth status --json
 echo "== doctor"; "$IDE" doctor --json > /gate/doctor.json || true

@@ -21,6 +21,7 @@ IPSW_AMD64_SHA=$(jq -r '.apple_dev.ipsw.amd64.sha256' "$LOCK")
 IPSW_ARM64_URL=$(jq -r '.apple_dev.ipsw.arm64.url' "$LOCK")
 IPSW_ARM64_SHA=$(jq -r '.apple_dev.ipsw.arm64.sha256' "$LOCK")
 SB_SHA=$(jq -r '.idev.swift_build.sha' "$LOCK")
+GLIBC_VERSION=$(jq -r '.idev.glibc.version' "$LOCK")
 
 sha() { sha256sum "$OUT/$1" | cut -d' ' -f1; }
 
@@ -159,6 +160,18 @@ cat > "$OUT/manifest.json" <<EOF
       "url": "swift-compat-arm64.tar.gz",
       "sha256": "$(sha "swift-compat-arm64.tar.gz")",
       "pin_source": "idev"
+    },
+    "glibc-dev-amd64": {
+      "version": "$GLIBC_VERSION",
+      "url": "glibc-dev-amd64.tar.gz",
+      "sha256": "$(sha "glibc-dev-amd64.tar.gz")",
+      "pin_source": "debian"
+    },
+    "glibc-dev-arm64": {
+      "version": "$GLIBC_VERSION",
+      "url": "glibc-dev-arm64.tar.gz",
+      "sha256": "$(sha "glibc-dev-arm64.tar.gz")",
+      "pin_source": "debian"
     }
   }
 }

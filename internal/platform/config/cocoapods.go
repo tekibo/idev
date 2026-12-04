@@ -78,6 +78,15 @@ func (c Config) GemEnv() []string {
 	for key, value := range c.StateEnv() {
 		overrides[key] = value
 	}
+	libs := c.SwiftLib() + string(os.PathListSeparator) + c.Path("lib", "compat") + string(os.PathListSeparator) + c.Path("lib")
+	if existing := os.Getenv("LD_LIBRARY_PATH"); existing != "" {
+		libs += string(os.PathListSeparator) + existing
+	}
+	overrides["LD_LIBRARY_PATH"] = libs
+	if c.GlibcInstalled() {
+		overrides["LIBRARY_PATH"] = c.GlibcLibraryPath()
+		overrides["CPATH"] = c.GlibcIncludePath()
+	}
 	return EnvWith(overrides)
 }
 

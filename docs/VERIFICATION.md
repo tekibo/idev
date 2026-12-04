@@ -1,179 +1,186 @@
 # Verification matrix
 
-One row per user-facing feature. Each row records the state (`device-verified`,
-`verified`, `build-only`, `credential-gated`, `blocked` or `refused`), the
-command that was run, the date, and the evidence. Upstream receipts and tests
-are not evidence. The full release matrix grows here as the arms land.
+Public record of what the 1.0.0 release actually ran. Every row names the
+command, the evidence, and the exact gate. A claim never goes beyond the
+evidence.
 
-`credential-gated` means the code path is implemented and the failure is the
-documented missing Apple identity/provisioning profile, not the arm; the row
-records the exact gate and the unsigned command that ran before it.
+States:
 
-## Release 1.0.0
+- `device-verified`: the command ran end to end on the named target. For CLI,
+  installer, host-compile and packaging features the target is this Linux host,
+  not an Apple device. Hardware/device rows say so explicitly.
+- `build-only`: a build, compile or package step ran; install, launch, signing
+  or a real device was not exercised.
+- `blocked`: the feature did not run because an external gate is missing
+  (hardware, token, signed identity, SDK, container runner or network). The
+  reason names the exact missing input.
+- `refused`: the code path correctly rejects an out-of-scope or unsafe request.
 
-| Feature | State | Command | Evidence |
+Host for this matrix: x86_64 Linux (CachyOS, glibc 2.44), 2026-12-05. Release
+`1.0.0`, branch `integration/self-contained-1.0`. Evidence under
+`/tmp/opencode/verify-*`, `/var/tmp/idev-verify-*` and
+`/tmp/opencode/release11` is transient by design; the commands reproduce it.
+No upstream receipt or test is used as evidence.
+
+Summary: 70 `device-verified`, 4 `build-only`, 25 `blocked`, 7 `refused`.
+
+## Host, install and update
+
+| Feature | State | Command | Evidence and exact gate |
 |---|---|---|---|
-| Prebuilt xtool `amd64` runs on a minimal host | verified | `scripts/build-xtool-prebuilt dist amd64`; then `xtool --version` in `debian:stable-slim` with no packages added | `/var/tmp/idev-release/dist/xtool-linux-amd64.tar.gz`, `/tmp/opencode/release11/xtool-amd64-clean.log` (2026-12-05) |
-| Prebuilt xtool `arm64` runs on a minimal host | verified under qemu | cross Swift SDK build; `qemu-aarch64-static -L <clean arm64 Debian rootfs> xtool --version` | `/var/tmp/idev-release/dist/xtool-linux-arm64.tar.gz`, `/tmp/opencode/release11/xtool-arm64-qemu.log`; no arm64 hardware on this host |
-| Manifest publishes real xtool components and the runtime | verified | `scripts/write-manifest`, `scripts/check-manifest dist` | `/var/tmp/idev-release/dist/manifest.json`: `xtool-amd64`, `xtool-arm64`, `runtime.base=alpine-3.22`, 37 pinned packages per arch; `/tmp/opencode/release11/check-manifest-final3.log` |
-| Swift runtime on a minimal host | verified | `swift --version` with `swift-compat-amd64` on `debian:stable-slim` | `/tmp/opencode/release11/swift-clean.log`; compat carries ncurses, sqlite3, libcurl, libxml2, libatomic |
-| Swift C link on a minimal host | blocked | a full `swiftc hello.swift` in `debian:stable-slim` | glibc development headers and crt objects are absent; the host floor supplies the glibc runtime only. The host sandbox builds SwiftUI/RN with its libc-dev. |
-| Install from a local HTTP manifest | verified | `IDEV_SOURCES=http://127.0.0.1:18888/manifest.json idev setup --base` | `/tmp/opencode/release11/base2.log`; `xtool 7cc56c3`, Swift 6.4.2, runtime `alpine-3.22`, portable Python/Node/rcodesign/ipsw installed into a fresh root |
-| `update check` covers every manifest component | verified | `idev update check --json` | `/tmp/opencode/release11/update-final.json`; includes `xcode`, `runtime`, `xtool`, `swift-build` (2026-12-05) |
-| `update apply` from the local manifest | verified | `idev update apply apple-tools`, `idev update apply xtool`, `idev update apply --all` | `/tmp/opencode/release11/update-apply-final.log`; `update apply --all` reconciles installed components and the manager |
-| Auth fixture unchanged across migrate/update | verified | `idev auth migrate`, `idev update apply xtool`, `idev auth status --json` | `/tmp/opencode/release11/auth-before.txt`, `auth-after.txt` (identical), `auth-after.json` (2026-12-05) |
-| SwiftUI fixture builds | verified | `idev build` on the `xtool.yml` + SwiftPM fixture | `/tmp/opencode/release11/swiftui-final.log`, `fixtures/swiftui/xtool/Hello.app` with the Darwin SDK 27.2 bundle |
-| CocoaPods local pod fixture | verified | `idev pod install` on a local path pod | `/tmp/opencode/release11/cocoapods2.log`; `Podfile.lock` and `Pods/` written, CocoaPods 1.16.2 on portable Ruby 3.4.6 |
-| RN delivery fixture | verified synthetic CLI | `idev rn build-ios --xcarchive` with a fixture React Native CLI | `/tmp/opencode/release11/rn2.log`; `ios/build/Fixture.xcarchive/Info.plist` and `dSYMs/` written |
-| Real RN app compile | build-only | needs a real React Native project and Xcode SDK; the fixture proves the delivery path | no real RN `node_modules` on this host; the protected arm was not modified |
-| aarch64 real-hardware execution | build-only | needs an aarch64 Linux host | x86_64 host; the arm64 xtool was qemu-verified |
-| Clean-host container gate | verified with one blocked flow | `scripts/check-clean-host dist` with a local HTTP manifest and the download cache | `/tmp/opencode/release11/clean-host-final.log`: base install, xtool, auth hashes, doctor host/auth, `update apply --all`, xtool and runtime apply passed; the reactnative flow is `blocked` because the minimal image has no glibc development headers/crt for native gems and Swift Build |
-| SwiftUI fixture in the clean container | blocked | `idev build` in the fixture | the same missing libc headers/crt; the fixture built on the host sandbox (`/tmp/opencode/release11/swiftui-final.log`) with the release artifacts and the Darwin SDK |
-| CocoaPods fixture in the clean container | blocked | `idev pod install` | native `bigdecimal` needs `cc` and libc headers (`/tmp/opencode/release11/clean-host-final.log`); the fixture passed on the host sandbox (`cocoapods2.log`) |
-| RN fixture in the clean container | blocked | `idev rn build-ios --xcarchive` | the RN flow did not complete in the minimal image; the delivery fixture passed on the host sandbox (`rn2.log`) |
+| Host floor: Linux, glibc, `/bin/sh`, coreutils, USB | device-verified | `idev system plan`, `idev doctor --json` | `verify-29/clean-host-final.log`: `host.linux`, `host.glibc 2.41`, `host.shell`, `host.coreutils`, `host.usb`; the host sandbox reports glibc 2.44 |
+| No sudo, package manager or system runtime during install | device-verified | `scripts/check-clean-host dist` | `verify-29/clean-host-final.log`: the container rejects any `python3`, `node`, `ruby`, `gem`, `swift`, `git`, `curl`, `wget` or `pod` on `PATH` before install |
+| Self-contained install from a local manifest | device-verified | `IDEV_SOURCES=http://127.0.0.1:<port>/manifest.json idev setup --base` | `verify-29/clean-host-final.log`; `release11/base2.log`: xtool, Swift, runtime, Python, Node, rcodesign and ipsw land under `$IDEV_HOME` |
+| Clean-host release gate | device-verified with one blocked flow | `scripts/check-clean-host dist` | `verify-29/clean-host-final.log`: install, auth hashes, doctor host/auth, `update check`, `update apply --all`, xtool and runtime apply pass; the Swift Build flow is blocked (see below) |
+| Fail closed on a missing explicit root | refused | `IDEV_HOME=/absent idev auth status --json` | `verify-29/auth-gate.log` step 8: exit 2 names `/absent`; no fallback root is created |
+| Relocation and `idev repair` | device-verified | move `$IDEV_HOME`, then `idev repair` | `idev-10-verify/repair-json.out`, `repair-second.out`, `missing-repair.out`; auth hashes unchanged |
+| Uninstall preserves auth by default | device-verified | `idev uninstall --dry-run`, default uninstall | `idev-10-verify/uninstall-default.out`, `uninstall-dry.out`: auth state stays; `--purge-auth` is the only removal path |
+| `update check` covers every manifest component | device-verified | `idev update check --json` | `release11/update-final.json`: includes `xcode`, `runtime`, `xtool`, `swift-build`, `glibc-dev-*` |
+| `update apply` from the local manifest | device-verified | `idev update apply apple-tools`, `xtool`, `runtime`, `--all` | `verify-29/clean-host-final.log`; `release11/update-apply-final.log` |
+| Manager version is 1.0.0 | device-verified | `idev version` | `verify-29/clean-host-final.log`; `internal/platform/manifest/manifest.go` |
 
-## Arms
+## Authentication
 
-| Feature | State | Command | Evidence |
+| Feature | State | Command | Evidence and exact gate |
 |---|---|---|---|
-| Godot 4.7.2 editor and iOS template install by pinned URL + SHA-256 (release SHA-512 also checked) | verified | `idev godot setup` | `/tmp/opencode/verify-26/setup.out`, `.../home/games/godot/4.7.2/install.json` (editor `cadd3204...`, templates `f298490b...`), 2026-12-04 |
-| Godot iOS export writes the Xcode project | verified | `idev godot export --project <godot-hello> --out ...` | `/tmp/opencode/verify-26/export.out`, `.../godot-out/Godot_Hello.xcodeproj`, `Godot_Hello.xcframework` (2026-12-04) |
-| Godot exported project builds with the xcode arm | verified | `idev godot build --project <godot-hello> --out ...` | `/tmp/opencode/verify-26/godot-build2.out`: `** BUILD SUCCEEDED **`; `.../Debug-iphoneos/Godot_Hello.app/Godot_Hello` is Mach-O arm64 (2026-12-04) |
-| `idev build` routes `project.godot` and Unity projects | verified | `idev build --json --project <fixture>` | `.../route-godot.json`, `.../route-unity.json` (2026-12-04) |
-| Unity export driver: external `UNITY_EDITOR`, `IdevBuild.cs`, `fix-project.py`, libtool/llvm-nm | verified with a stub editor | `idev unity export --project <fixture>` | `/tmp/opencode/verify-26/unity-export.out`; `.../unity-out/Il2CppOutputProject/IL2CPP/build/deploy_x86_64` symlink, patched `project.pbxproj`, patched `validate-tbd.sh` (2026-12-04) |
-| Real Unity export and xcode-arm build | build-only | `idev unity build` | needs an installed licensed Unity editor with iOS Build Support; none on this host. idev refuses with the external prerequisite (`.../unity-missing.out`) (2026-12-04) |
-| Unity `setup` refuses and doctor reports the missing editor | verified | `idev unity setup`, `idev unity doctor --json` | `.../unity-setup.out`, `.../unity-doctor.json` (2026-12-04) |
-| Doctor reports both game editors | verified | `idev doctor --private --json` | `.../doctor.json`: `private.godot` ok, `private.unity` missing (external) (2026-12-04) |
-| `idev setup --games --dry-run` prints the pinned editor, template, SHA-256 and the Unity rule | verified | `idev setup --games --dry-run` | `.../setup-dry-run.out` (2026-12-04) |
-| `idev setup --games` installs the release payload beside the editor and keeps the editor | verified | `idev setup --games` (local manifest) | `.../setup-games2.out`: `already installed`, payload at `.../home/games/payload`, editor still present (2026-12-04) |
-| Rust setup: private rustup 1.29.3 + Rust 1.100.0 + `aarch64-apple-ios` / `aarch64-apple-ios-sim` | verified | `idev rust setup` then `idev rust setup --check` | `/tmp/opencode/verify-23/setup.out`, `.../setup2.out`, `.../setup-force.out` (2026-12-04) |
-| Rust setup is idempotent and `--force` keeps the payload | verified | `idev rust setup`, `idev rust setup --force` | `.../setup2.out` (`already installed`), `.../setup-force.out`, `.../home/rust/payload/build.py` |
-| Rust simulator cargo build and `.app` layout | verified | `idev rust build --simulator <crate>` | `.../build-sim.out`, `.../fixture/target/ios-sim/Hello Rust.app` (`Info.plist`, `PkgInfo`, Mach-O `iossimulator` arm64, `assets/note.txt`) |
-| Rust device cargo build and `.app` layout | verified | `idev rust build --device <crate>` | `.../build-device.out`, `.../fixture/target/ios/Hello Rust.app` (Mach-O `ios` arm64) |
-| Rust device install/run | build-only | needs a signed app and an iPhone | no device on this host; signing is the next step |
-| Rust build refuses without the Darwin SDK | verified | `idev rust build --simulator <crate>` with no `DARWIN_SDK_BUNDLE` | `.../build-nosdk.out`, exit 2 with the expected SDK path |
-| Rust build refuses without the private Swift clang | verified | move the private Swift toolchain away, then `idev rust setup --check` | link error names `idev setup --swift`; no system clang fallback |
-| Rust build uses no system rustup/cargo/rustc | verified | `PATH=<fake rustc/cargo/rustup>:/usr/bin:/bin idev rust build ...` | `.../fakebin`; both build rows above |
-| `idev build` routes a `Cargo.toml` project | verified | `idev build --project <crate>` | `.../build-route.out` (2026-12-04) |
-| Doctor reports the arm and targets | verified | `idev doctor --private --json` | `.../doctor.json`, `private.rust` |
-| Rust arm64 host bootstrap | verified pin only | `curl` the pinned `aarch64-unknown-linux-gnu/rustup-init` and compare SHA-256 | `.../rustup-init-arm64`, `9f608c14...` matches `sources.lock`; not executed on an arm64 host |
-| NativeScript payload setup through the release manifest | verified | `idev nativescript setup` against a local release manifest | `/tmp/opencode/verify-25/setup.out`, `fresh-setup.out`, `/var/tmp/idev-ns-fresh/setup2.out`, `generator.out` from `/var/tmp/idev-ns-dist/manifest.json`; payload at `$IDEV_HOME/shells/nativescript`, component recorded |
-| CocoaPods layer provides the `xcodeproj` gem | verified | `idev setup --cocoapods`, `idev pod --version`, gem tree inspection | `/tmp/opencode/verify-25/home/cocoapods/gems/specifications/xcodeproj-1.28.1.gemspec`; `pod --version` 1.16.2 on private Ruby 3.4.6 |
-| NativeScript metadata generator from the pinned source | verified | `build-metadata-generator.sh`, `--check` | `/tmp/opencode/verify-25/generator.out`, `.../home/shells/nativescript/metadata-generator-1947334ef740/provenance.txt` (NativeScript/ios `1947334e`, clang 23.1.5); 1.1 MB `objc-metadata-generator` |
-| `ns prepare ios` writes `platforms/ios` with the generator and project fixes | verified | `idev nativescript prepare` on the `nscreated` fixture | `/tmp/opencode/verify-25/prepare2.log`; 13 file references typed, `internal/metadata-generator-x86_64/bin` linked, no `explicitFileType = undefined` |
-| `fix-project.py` offline project fix | verified | `fix-project.py` on a synthetic pbxproj | `/tmp/opencode/verify-25/fixproj/ios/Test.xcodeproj/project.pbxproj`: 3 references typed, x86_64 excluded from simulator |
-| NativeScript fixture builds through `idev` and the xcode arm | verified | `idev nativescript build --simulator` from no `platforms/ios` | `/tmp/opencode/verify-25/build-merged.log`; `.../derived-data/Build/Products/Debug-iphonesimulator/nscreated.app/nscreated` is Mach-O 64-bit arm64; signed `.app`, `** BUILD SUCCEEDED **` |
-| `idev build` routes a NativeScript project | verified | `idev build --project <fixture> --dry-run` | `/tmp/opencode/verify-25/build-route.out`: `kind: nativescript`, `arm: nativescript`, `route: idev nativescript build` |
-| Doctor, next and setup flow report the arm | verified | `idev nativescript doctor --json`, `idev doctor --private --json`, `idev next --json`, `idev setup --flow nativescript --dry-run` | `/tmp/opencode/verify-25/doctor.json`, `doctor-private.json`, `next.json`; `private.nativescript`; flow payload `nativescript` + `cocoapods` + `xcode` |
-| NativeScript simulator/device run | build-only | needs a booted simulator or a signed device app | no simulator or iPhone on this host |
-| NativeScript metadata generator compiler | verified with an explicit host `clang++` | `build-metadata-generator.sh` resolves the private Swift toolchain first, then `NATIVESCRIPT_LLVM_ROOT`, then host `clang++` | the private Swift 6.4.2 toolchain has no `clang/Tooling` headers or `libclang-cpp`; the fixture build records clang 23.1.5 in `provenance.txt` |
-| NativeScript release archive and manifest entry | verified | `scripts/build-release /var/tmp/idev-ns-dist`, `scripts/check-manifest` | `/var/tmp/idev-ns-dist/manifest.json`: `nativescript` `0.1.0`, `nativescript-0.1.0.tar.gz`, SHA-256 `4c03b142...`; `manifest: ok` |
-| .NET SDK install: exact `10.0.404` tarball under `$IDEV_HOME/dotnet` | verified | `idev dotnet setup` with the Darwin SDK 27.2 | `/tmp/opencode/verify-22/setup.out`, `dotnet --version` 10.0.404 |
-| .NET iOS workload matches the Darwin SDK | verified | `dotnet workload list` from the private SDK | `/tmp/opencode/verify-22/workload-list.out`: `ios 27.2.10000/10.0.100` |
-| .NET simulator build (`net10.0-ios`) | verified | `idev build` on a `net*-ios` UIKit fixture | `/tmp/opencode/verify-22/build-sim.out`, `.../build-sim.out`; `.app` with `_CodeSignature` |
-| .NET device build (`net10.0-ios`) | verified | `idev dotnet build --device -c Release` on the fixture | `/tmp/opencode/verify-22/build-device.out`; unsigned `ios-arm64` Mach-O app |
-| .NET simulator/device run | build-only | needs a configured simulator or a signed device app | no simulator or iPhone on this host |
-| Doctor reports the .NET arm | verified | `idev dotnet doctor --json`, `idev doctor --private --json` | `/tmp/opencode/verify-22/doctor.json`, `private.dotnet` status ok, workload 27.2.10000 |
-| `idev setup` exposes the .NET flow and flag | verified | `idev setup --flow dotnet --dry-run`, `idev setup --dotnet --dry-run` | plan shows the `dotnet` payload and component; pins print the SDK URL/SHA-256 |
-| .NET build uses no system .NET | verified | no `dotnet` on the host `PATH`; build ran through `$IDEV_HOME/dotnet/sdk/dotnet` | `command -v dotnet` empty; both build rows above |
-| .NET build uses the private clang for the hook and xcrun | verified | `libmacshim.so` built by `$IDEV_HOME/toolchains/.../clang`; `xcrun clang` maps to it | `setup.out`, `bin/xcrun` uses `IDEV_CLANG`; no system compiler path |
-| Flutter install plan includes the payload and the shared CocoaPods layer | verified | `idev setup --flow flutter --dry-run` | `.../verify-20/evidence/flutter-flow-plan.out` (`Payloads: apple-tools, flutter`, component `cocoapods`) (2026-12-04) |
-| `idev build` routes a `pubspec.yaml` project to the Flutter arm | verified | `idev build --json --project <app>` | `.../verify-20/evidence/build-route.json` (`kind: flutter`, `idev flutter build <app>`) (2026-12-04) |
-| Flutter `xcode_settings.py --resources` and `--storyboards` | verified | `python3 flutter/tools/xcode_settings.py <ios> --resources`, `--storyboards`; 13 upstream settings cases | `.../verify-20/evidence/xcode-settings.out`: both storyboards plus every other Copy Bundle Resources path; `xcode-settings-tests.out`: 13 tests OK (2026-12-04) |
-| Flutter Runner resources are packaged where Xcode puts them | verified | extracted `build.sh` resources loop on the stock Runner project with `custom.txt` and `en.lproj/InfoPlist.strings` in the phase | `.../verify-20/evidence/runner-resources.out`: `custom.txt` at the bundle root, `en.lproj/InfoPlist.strings` in its locale; a real app needs the Flutter SDK (2026-12-04) |
-| Flutter pod-only plugin runs real `pod install` and xcbuild | verified | `pod-plugins.py` on a shell package with one local podspec and a stub Flutter.framework header (no Flutter SDK), private CocoaPods 1.16.2 and xcode arm `xcbuild.py` | `.../verify-20/evidence/pod-plugins.json` (`-lLocalPlugin` link args), `pod-plugins.log` (pod install + `** BUILD SUCCEEDED **`), `shell-Package.swift` (pod headers on PluginRegistrant) (2026-12-04) |
-| Flutter pod-only plugin falls back to the arm's xcodebuild without ninja/samu | verified | same fixture with `PATH` lacking `ninja`/`samu`; xcode arm `xcodebuild` | `.../verify-20/evidence/pod-plugins-xcodebuild.json` (`-L` products + `-lLocalPlugin`), `pod-plugins-xcodebuild.log` (`** BUILD SUCCEEDED **`) (2026-12-04) |
-| Flutter pod-only path uses no system Ruby or Node | verified | same run with `PATH` limited to coreutils and the private Python/Swift; `ruby` and `node` absent | `.../verify-20/evidence/private-runtime-pod.out` (private Ruby 3.4.6, `command -v ruby`/`node` empty), `pod-plugins.log` (2026-12-04) |
-| Flutter weak imports and load commands | verified | 29 upstream weaklink cases against `payloads/flutter/tools/weaklink.py` | `.../verify-20/evidence/weaklink-tests.out` (29 tests OK; chained-fixup strong imports become weak, idempotent) (2026-12-04) |
-| Flutter app extensions and the no-extension ghost | verified | `gen-extensions.py --self-test`; stock project with no extensions through the new plan parsing | `.../verify-20/evidence/gen-extensions-selftest.out` (`self-test ok`), `extensions-plan.json` (`extensions: []`, no ghost name) (2026-12-04) |
-| Flutter `xcodebuild` shim answers `-version` and delegates builds | verified | `flutter/shims/xcodebuild -version`; `-showBuildSettings` through the xcode arm; missing arm | `.../verify-20/evidence/xcodebuild-shim.out` (`Xcode 27.2`, `Build version 27B52`, arm build settings) (2026-12-04) |
-| Flutter `xcrun` shim platforms, SDKROOT and clang target | verified | `--sdk appletvos/watchsimulator --show-sdk-path`; `SDKROOT=iPhoneSimulator.sdk xcrun --show-sdk-path`; `xcrun clang -###` | `.../verify-20/evidence/xcrun-shim.out` (tvOS/watchOS paths, SDKROOT followed, `Target: arm64-apple-ios-simulator`) (2026-12-04) |
-| Flutter setup/build/ship on this host | build-only | `idev flutter setup`, `idev flutter build`, `idev flutter ship` | `.../verify-20/evidence/flutter-setup-refusal.out`, `flutter-build-refusal.out`: exact missing input is the Flutter SDK (`flutter` not on PATH, `FLUTTER` unset). With a fixture SDK and the private Swift linked in, `flutter-build-fixture-sdk.out` stops at the next real input: the Linux `gen_snapshot` (`idev flutter setup`). `flutter-ship-private-python.out`: no built app/private pymobiledevice3 venv. No SDK is installed on this host; device-only, simulator builds refused (2026-12-04) |
-| Flutter doctor reports the payload, SDK absence and pod/xcode dependencies | verified | `idev doctor --private --json` with no Flutter SDK, then with `FLUTTER` set to a fixture SDK | `.../verify-20/evidence/doctor.json`: `private.flutter` warn, hint names the SDK path and `idev setup --flow flutter`; `doctor-with-sdk.json`: ok, `Flutter 3.50.1`; `private.pod` ok (2026-12-04) |
-| Xcode-tools install: Carthage 0.40.0, XcodeGen 2.49.0, Tuist 4.218.5 built from pinned commits | verified | `idev setup --xcode-tools` in a temporary `IDEV_HOME` | `/tmp/opencode/verify-19/setup.out`, `.../setup-tuist.log` (exit 0), `.../setup2.out` (idempotent), wrappers in `.../home/xcode-tools/bin` |
-| XcodeGen-generated project builds with the xcode arm | verified | `idev xcodegen generate`, then `idev xcodebuild -project GenApp.xcodeproj -scheme GenApp -destination 'generic/platform=iOS Simulator' build` | `/tmp/opencode/verify-19/xcodegen.log`, `.../fixtures/xcodegen/dd/Build/Products/Debug-iphonesimulator/GenApp.app` |
-| Tuist-generated project builds with the xcode arm | verified | `idev tuist generate`, then `idev xcodebuild -workspace TuistApp.xcworkspace -scheme TuistApp -destination 'generic/platform=iOS Simulator' build` | `/tmp/opencode/verify-19/tuist.log`, `.../fixtures/tuist/TuistApp.xcworkspace`, `.../fixtures/tuist/dd/Build/Products/Debug-iphonesimulator/TuistApp.app` |
-| Carthage bootstrap resolves a dependency and builds it with the xcode arm | verified | `idev carthage bootstrap --use-xcframeworks --platform iOS`, then the app's `idev xcodebuild` | `/tmp/opencode/verify-19/carthage.log`, `Cartfile.resolved`, `Carthage/Build/FixtureKit.xcframework` (device + simulator), built `CarthageApp.app` with the embedded framework |
-| Carthage prebuilt-binary dependency | network-gated | `idev carthage bootstrap` on a Cartfile whose dependency only publishes a prebuilt xcframework | needs the dependency's GitHub release asset; the local git fixture proves resolution and the arm build without it |
-| `idev setup` exposes the xcode-tools flag and `idev next` offers it | verified | `idev setup --xcode-tools --dry-run`, `idev next --json` on each fixture | `/tmp/opencode/verify-19/dry-run.out`, `.../next-xcodegen.json`, `.../next-tuist.json`, `.../next-carthage.json`, `.../next-missing.json` |
-| Doctor reports each xcode tool | verified | `idev doctor --private --json` | `/tmp/opencode/verify-19/doctor.json`, `private.carthage`, `private.xcodegen`, `private.tuist` status ok |
-| A payload script outside the lock pin is refused before a build | verified | change `VERSION` in the extracted `carthage/install.sh`, drop its stamp, rerun setup | `/tmp/opencode/verify-19/setup-pin-refusal.out` (exit 1: does not pin `VERSION=0.40.0`); restored and reran in `setup-restore.out` |
-| Release archive, manifest and `check-manifest` include xcode-tools | verified | `scripts/build-release /tmp/opencode/verify-19/release` | `/tmp/opencode/verify-19/build-release.log` (exit 0), `release/xcode-tools-0.1.0.tar.gz`, `release/manifest.json` component `xcode-tools` |
-| xcode-tools use no system Swift/Python/git | verified | the setup and fixture commands above; `idev carthage version` etc. with `PATH=/usr/bin:/bin` | `/tmp/opencode/verify-19/versions.out`; `setup.out` shows private Swift; the source clones run through `$IDEV_HOME/runtime/bin/git` |
-| Shell CLIs install into the private npm prefix | verified | `idev setup --shells` with a local manifest | `/tmp/opencode/verify-24/setup-shells.out`; `$IDEV_HOME/shells/package-lock.json`, `npm ci` 283 packages |
-| Capacitor `add ios` writes `ios/App` on the private Node | verified | `idev capacitor add` | `.../add-cap.out`, `fixtures/cap/ios/App/App.xcodeproj` |
-| Capacitor on-demand private CLI fallback | verified | `idev capacitor add` on a project without `node_modules` or a CLI | `.../add-cap2.out`; project `npm install`, then the private prefix `cap add ios` |
-| A project-local CLI wins over the private prefix | verified | hide `$IDEV_HOME/shells`, then `idev capacitor sync` | `.../sync-cap-local.out`; no private payload needed |
-| Capacitor build through the xcode arm (reduced fixture: stock storyboard bits the current ibtool rejects removed) | verified | `idev capacitor build` | `.../build-cap4.out`, `.../fixtures/cap/ios/App/build/x86sim/Build/Products/Debug-iphonesimulator/App.app` |
-| Capacitor 8.6.3 stock template storyboards | blocked | `idev capacitor build` on the unmodified stock template | `.../build-cap.out`: `ibtool: viewController has no keyed view`; `.../build-cap3.out`: `<imageView>` launch storyboard unsupported; the fixture removes those bits, so this is not a successful stock build; the payload ibtool is the #15 port target, not this ticket |
-| Ionic `add ios` and web build | verified | `idev ionic add` | `.../add-ionic2.out`; `npm run build` then `cap add ios`, `ios/App` written |
-| Ionic build through the xcode arm (same storyboard limit) | verified | `idev ionic build` | `.../build-ionic.out`, `.../fixtures/ionic/ios/App/build/x86sim/Build/Products/Debug-iphonesimulator/App.app` |
-| Cordova `platform add ios` writes `platforms/ios` | verified | `idev cordova add` | `.../add-cordova.out`, `fixtures/cordova/platforms/ios/App.xcworkspace` |
-| Cordova build through the xcode arm (reduced fixture: launch storyboard image view removed) | verified | `idev cordova build` | `.../build-cordova2.out`, `.../fixtures/cordova/platforms/ios/build/x86sim/Build/Products/Debug-iphonesimulator/CordovaFixture.app` |
-| Cordova 13 stock template launch storyboard | blocked | `idev cordova build` on the unmodified stock template | `.../build-cordova.out`: `<imageView> contentMode='scaleAspectFill' not supported (CDVLaunchScreen.storyboard)`; the fixture removes the image view, so this is not a successful stock build |
-| Shell CLIs use no system Node, npm or npx | verified | `PATH=<fake node/npm/npx>:$PATH idev ionic sync` | `.../sync-ionic-fakepath.out`; `.../fake-usage.log` is empty |
-| `idev build` routes Capacitor, Ionic and Cordova | verified | `idev build --json`; `idev build` on the Capacitor and Cordova fixtures | `.../build-route-cap.out`, `.../build-route-cordova.out`; routes `capacitor build` / `cordova build` |
-| Doctor and next report the shells | verified | `idev doctor --private --json`, `idev next --json`, `idev setup --flow shells --dry-run` | `.../doctor.json` (`private.shells ok`), next flow row, setup plan lists `shells` |
-| Shell add/sync/build on a stock device | build-only | needs a signed app and an iPhone; the fixtures are simulator builds | no device on this host |
-| Xcode arm `archive` and `idev xcarchive` project mode | verified | `idev xcodebuild ... archive`, `idev xcarchive -project Template.xcodeproj -scheme Template -o ...` | `/tmp/opencode/verify-18/xcode-archive.log`, `.../archive/xcarchive.log`, `.../archive-layout.txt`; `Products/Applications/Template.app`, `dSYMs/Template.app.dSYM`, root `Info.plist` (`ArchiveVersion`, `CreationDate`, `Name`, `SchemeName`, `ApplicationProperties`) |
-| Xcode arm `-exportArchive` | credential-gated | `idev xcodebuild -exportArchive -archivePath ... -exportPath ...`; ad-hoc archive built, self-signed identity reaches the profile lookup | `/tmp/opencode/verify-18/export-refused.log`: unsigned archive needs `SWEETPAD_CODE_SIGN_P12`/`SWEETPAD_PROVISIONING_PROFILES`; signed IPA/package needs an Apple identity and profile |
-| `idev xcarchive` keeps the #12 `.app`/dSYM packager | verified | `idev xcarchive build/App.app --dsym dsym -o ...` | `/tmp/opencode/verify-18/legacy-pack.log`, `.../legacy-pack/App2.xcarchive`; xtool/RN packager path unchanged |
-| `idev xcframework` framework slices and dSYMs | verified | `idev xcframework -framework ios/App.framework -debug-symbols ... -framework ios-fat/App.framework -output ...` | `/tmp/opencode/verify-18/xcframework-layout.txt`, `.../fixtures/xcframework/Cli.xcframework`; `Info.plist` (`XCFrameworkFormatVersion` 1.0, `CFBundlePackageType` XFWK), `ios-arm64`, `ios-arm64_x86_64-simulator`, per-framework `Info.plist`, `dSYMs/` |
-| `idev xcframework` libraries, headers and architecture/platform detection | verified | `idev xcframework -library libApp-ios.a -headers headers -library libApp-sim.a -headers headers -output ...` | `.../xcframework-layout.txt`, `.../CliLib.xcframework`; `HeadersPath`, `SupportedArchitectures`, arm64/x86_64 simulator slice; no `llvm-lipo`/`llvm-otool` needed |
-| CocoaPods workspace after a real `pod install` | verified | `idev setup --cocoapods`, `idev pod install`, `idev xcodebuild -workspace Template.xcworkspace -scheme Template build` (Debug + Release simulator/device) | `/tmp/opencode/verify-18/cocoapods-setup.log`, `.../pod-install.log`, `.../pods-build-debug.log`, `.../pods-release-{sim,device}.log`, `.../cocoapods-layout.txt`; `Podfile.lock`, `Pods/Manifest.lock`, schemes `LocalKit`/`Pods-Template`/`Template`, Pods xcconfig, `LocalKit.framework` compile/link/embed |
-| CocoaPods workspace archive | verified | `idev xcarchive -workspace Template.xcworkspace -scheme Template -derivedDataPath ... -o ...` | `/tmp/opencode/verify-18/pods-archive.log`, `.../pods-archive/Template.xcarchive`; app archive with LocalKit embedded and `LocalKit.framework.dSYM` |
-| Doctor reports the packaging tools | verified | `idev doctor --private --json` | `/tmp/opencode/verify-18/doctor.json`, `private.xcode_packaging` ok with the arm `xcodebuild` and `tools/xcframework.py` paths |
-| RN arm unaffected | verified | `idev xcodebuild -project ios/Rn.xcodeproj -list`; `git diff -- payloads/react-native` | `/tmp/opencode/verify-18/rn-refusal.out` exit 2 with the RN-arm message; no RN payload change |
-| KMP install plan includes the arm, private Python and apple-tools | verified | `idev setup --flow kmp --dry-run` | `.../verify-21/install-plan.out` (`Payloads: apple-tools, kmp`) (2026-12-04) |
-| KMP device framework link and xcframework | verified | `idev kmp <gradle root> --module :app --target ios_arm64 --dynamic --xcframework` | `.../verify-21/framework-device.out`, `app/build/omarchy-kmp/ios_arm64/Shared.framework` (Mach-O arm64, iPhoneOS 27.2) (2026-12-04) |
-| KMP simulator framework link and xcframework | verified | same with `--target ios_simulator_arm64` | `.../verify-21/framework-sim.out`, slice `ios-arm64-simulator` (2026-12-04) |
-| KMP dependency Compose resources reach the framework and the app | verified | `<target>AggregateResources` through `idev kmp build-app` | `.../verify-21/aggregate.out` (aggregate has `probe.app.resources` and `probe.shared.resources`), `app-device.out`, `app-tree.txt` (`dep-marker.txt` in both) (2026-12-04) |
-| KMP init fallback for a plugin without `AggregateResources` | verified | `assemble<Target>MainResources` fixture | `.../verify-21/fallback.out` (RESOURCES points at `assembledResources/iosSimulatorArm64Main`) (2026-12-04) |
-| KMP device app build through `idev build` | verified | `idev build --project <iosApp>` | `.../verify-21/app-device.out`, `app-tree.txt` (`App` Mach-O arm64, embedded `Shared.framework`, both resource sets) (2026-12-04) |
-| KMP app build through `idev kmp build-app --device` | verified | `idev kmp build-app --device <iosApp>` | same `app-device.out` path; `ship.sh --device` exits 0 after `device app ready` (2026-12-04) |
-| KMP simulator `.app` build with no booted simulator | build-only | `idev kmp build-app --simulator <iosApp>` | `.../verify-21/app-sim.out`: `.app` built, resources copied, ship exits 3 (no booted simulator) (2026-12-04) |
-| `idev build` routes a KMP xtool app to `build-app`, not the generic build | verified | `idev build --json --project <iosApp>` | `.../verify-21/build-route-app.json` (`idev kmp build-app --device`), `build-route-root.json`, `build-route-rn.json` (RN stays `idev rn build-ios`) |
-| KMP doctor reports the external JDK or its absence | verified | `idev doctor --private --json` with and without `java` | `.../verify-21/doctor.json` (`JDK 17.0.21.1`), `doctor-nojava.json`, `next-nojava.json` (`kmp_toolchain` step) (2026-12-04) |
-| KMP build refuses without the JDK or the Darwin SDK | verified | `build-framework.sh` with `PATH` without `java`, then without `DARWIN_SDK_BUNDLE` | `.../verify-21/nojava.out` (exit 1), `nosdk.out` (exit 2) (2026-12-04) |
-| KMP downloads use the private Python and the pinned digests | verified | `kmp_download` of the pinned libffi archive | `.../verify-21/python-download.out` (`9d817bb...` matches the pin), no `curl` invocation (2026-12-04) |
-| KMP LLVM/libffi and aarch64 pins match the x86sim pin set | verified | compare `payloads/kmp/build-framework.sh` with `x86sim-pins.toml` | `.../verify-21/pins-compare.out` (`PINS-MATCH`) (2026-12-04) |
-| KMP aarch64 host link | build-only | pinned distribution and digests only; host is x86_64 | `.../verify-21/pins-compare.out`; no aarch64 host in this checkout (2026-12-04) |
+| Auth fixture preserved across setup, update, xtool and runtime apply | device-verified | fixture `XTLAuthToken` + `UDID.plist`, hash before/after | `verify-29/clean-host-final.log`, `verify-29/auth-before.txt`, `auth-after.txt`: hashes identical |
+| Auth preserved across migrate, repair, relocation and confirm | device-verified | `idev auth migrate`, `idev repair`, move, `idev auth confirm` | `verify-29/auth-fixture.log`: before/mid/after hashes identical around migrate and confirm; `verify-29/auth-gate.log`: all 9 checks pass; `release11/auth-after.json` |
+| Auth status is read-only and never logs in/out | refused | `idev auth login`, `idev xtool auth login` | `verify-29/auth-gate.log` step 8: exit 2, "read-only"; no token is written |
+| Bind-mount fallback plan is unprivileged | device-verified | `idev auth migrate --bind` | `verify-29/auth-gate.log` step 9: prints `mount --bind`, copies nothing over the original, changes no hash |
+| Real-token manual gate | blocked | user runs `hash`, setup/update/migrate/move/confirm, `hash`, `idev auth status` | manual release action; automation never reads or writes the real `~/.config/xtool` or `~/.pymobiledevice3`. The fixture gate above is the automation substitute |
+| Real Apple ID sign-in/rotation | refused | `idev auth login` | read-only by design; the user runs `xtool auth` directly. No automation touches it |
 
+## Release components and runtime
 
-## Multi-platform
-
-The multi-platform phase rebuilds the SDK, so its rows stand alone from the base
-SDK rows. The base xtool pin and the RN arm are unchanged.
-
-| Feature | State | Command | Evidence |
+| Feature | State | Command | Evidence and exact gate |
 |---|---|---|---|
-| Multi-platform pins in the lock | verified | `jq '.apple_dev.multi_platform' internal/platform/config/sources.lock` | `/var/tmp/idev-verify-27/pins.json`: xtool `0a2b5d0`, stamp `epoch=6,darwinTools=1.2.0-x86sim.1,oam=1.4.1`, toolset `v1.2.0-x86sim.1` `b15c86a`, AssetKit `ef657de`, OAM runtime `1.4.1` (2026-12-04) |
-| Multi-platform xtool source build beside the base pin | verified | `idev setup --multi-platform` | `/var/tmp/idev-verify-27/setup-multiplatform.log`: built from `x86sim/xtool` `0a2b5d0`; `setup-multiplatform-2.log` says already installed; `idev xtool-mp --version` reports the pin |
-| SDK rebuild with the x86sim stamp | verified | `idev sdk build Xcode_27.2.xip /var/tmp/idev-verify-27/sdk --install` | `/var/tmp/idev-verify-27/sdk-build.log`; `darwin-sdk-version.txt` `epoch=6,darwinTools=1.2.0-x86sim.1,oam=1.4.1`; all nine platforms; a fake build with `epoch=4` or without XROS is refused (`sdk-build-stale.log`, `sdk-build-missing-platform.log`) |
-| `sdk status --json` parses the stamp and platforms | verified | `idev sdk status --json` | `/var/tmp/idev-verify-27/sdk-status.json`: `current: true`, stamp, nine platforms; a hand-set `epoch=4` flips `current: false` (fixture `/tmp/opencode/verify-27/fake-sdk`) |
-| Doctor reports the multi-platform state | verified | `idev doctor --private --json` | `/var/tmp/idev-verify-27/doctor-mp.json`, `private.multi_platform`; a stale stamp or missing actool is a WARN with the rebuild or apple-tools hint |
-| tvOS device build | verified | `idev xtool dev build -c release --triple arm64-apple-tvos` | `/var/tmp/idev-verify-27/build-arm64-apple-tvos.log`; `.../evidence/app-arm64-apple-tvos/Info.plist` `CFBundleSupportedPlatforms=[AppleTVOS]`, `UIDeviceFamily=[3]`; Mach-O `LC_BUILD_VERSION platform tvos sdk 27.2` |
-| watchOS device build (universal arm64_32 + arm64) | verified | `idev xtool dev build -c release --triple arm64_32-apple-watchos` | `.../evidence/arm64_32-apple-watchos.plist`: `[WatchOS]`, family `[4]`, `WKWatchOnly=true`, no companion keys; `file` shows both slices; `platform watchos` |
-| visionOS device build | verified | `idev xtool dev build -c release --triple arm64-apple-xros` | `.../evidence/arm64-apple-xros.plist`: `[XROS]`, family `[7]`; `platform xros sdk 27.2` |
-| tvOS simulator build | verified | `idev xtool dev build -c release --triple arm64-apple-tvos-simulator` | `.../evidence/tvos-sim.bin` `platform tvossimulator`; `.../arm64-apple-tvos-simulator.plist` `[AppleTVSimulator]` |
-| watchOS simulator build | verified | `... --triple arm64-apple-watchos-simulator` | `.../arm64-apple-watchos-simulator.plist` `[WatchSimulator]`; `platform watchossimulator` |
-| visionOS simulator build | verified | `... --triple arm64-apple-xros-simulator` | `.../arm64-apple-xros-simulator.plist` `[XRSimulator]`; `platform xrsimulator` |
-| tvOS brand assets (`.brandassets`, App Icon + Top Shelf) | verified | actool golden `--platform appletvos --target-device tv --app-icon Icon` | `/var/tmp/idev-verify-27/brandassets.log`: partial Info.plist and five layered/flattened/radiosity renditions match actool 27.2; car_check passes |
-| arm64_32 chained fixups | verified | `tests/watchos-chained-fixups/run.sh` against the SDK toolset | `/var/tmp/idev-verify-27/watchos-fixups.log`: `gap.c` 8 and `pages.c` 520 fixups match Apple's ld64 27106.1 |
-| tvOS ship path (`TRIPLE`, icon, stamp) | verified | `TRIPLE=arm64-apple-tvos idev ship --device` | `/var/tmp/idev-verify-27/ship-tvos-device-idev.log`; `idev` puts the multi-platform xtool on `PATH`, `Assets.car` and `CFBundleIcons` are written through `compile-app-icon.sh` (`appletvos`, `--target-device tv`), and `asc.py stamp-sdk` writes tvOS SDK 27.2, not iPhoneOS |
-| Darwin tools in every platform | verified | `idev setup --apple-tools` | `/var/tmp/idev-verify-27/apple-tools.log`; `actool` is executable in all nine `Developer/usr/bin` directories; `doctor-mp-after.json` has `private.apple_tools` and `private.multi_platform` both `ok` |
-| tvOS app sign | blocked | `idev xtool-mp sign <tvOS.app>` | `.../sign-arm64-apple-tvos.log`: `sign requires logging in with xtool auth`; signed out, and a tvOS development profile also needs a registered Apple TV UDID |
-| watchOS and visionOS sign | blocked | `idev xtool-mp sign <watchOS.app>`, `<visionOS.app>` | `.../sign-arm64_32-apple-watchos.log`, `.../sign-arm64-apple-xros.log`: not signed in; idev never logs in |
-| watch companion keys (build side) | build-only | `idev xtool dev build -c release --triple arm64_32-apple-watchos` with a companion `Info.plist` | `.../build-watch-companion.log`: `WKCompanionAppBundleIdentifier` kept, `WKRunsIndependentlyOfCompanionApp=true`, no `WKWatchOnly`; the signed bundle is blocked by auth |
-| watch-only keys | verified | `idev xtool dev build -c release --triple arm64_32-apple-watchos` without a companion | `WKWatchOnly=true`, no `WKRunsIndependentlyOfCompanionApp`, `WKApplication=true` (`.../evidence/arm64_32-apple-watchos.plist`) |
-| visionOS device install | refused | out of scope | spec and upstream: visionOS is build and sign only |
-| Auth gate around the pin/SDK change | verified (signed out) | `idev auth status --json` before and after | `/var/tmp/idev-verify-27/auth-before-json.txt` and `auth-after-json.txt` are identical (`signed_in: false`, `Logged out`); the real `~/.config/xtool` is a symlink to another sandbox (`/tmp/opencode/verify-26/home/state/xtool`) with no token and is unchanged; no login/logout |
-| RN arm and base xtool pin unchanged | verified | `git diff 56116ee -- payloads/react-native` | `/var/tmp/idev-verify-27/diff-base.txt`: no RN change; `apple_dev.xtool_sha` stays `7cc56c3` and `sdk_stamp` stays `epoch=4`; the multi-platform set lives under `apple_dev.multi_platform` |
+| Prebuilt xtool `amd64` on a minimal host | device-verified | `scripts/build-xtool-prebuilt dist amd64`; `xtool --version` in `debian:stable-slim` | `release11/xtool-amd64-clean.log`; `dist/xtool-linux-amd64.tar.gz` |
+| Prebuilt xtool `arm64` | device-verified under qemu | cross Swift SDK build; `qemu-aarch64-static` in an arm64 Debian rootfs | `release11/xtool-arm64-qemu.log`; no arm64 hardware on this host |
+| Manifest publishes real xtool components and the runtime | device-verified | `scripts/write-manifest`, `scripts/check-manifest dist` | `verify-29/release-check.log`; `manifest.json`: `xtool-amd64`, `xtool-arm64`, `runtime.base=alpine-3.22`, 37 pinned packages per arch |
+| Swift runtime on a minimal host | device-verified | `swift --version` with `swift-compat-amd64` in `debian:stable-slim` | `release11/swift-clean.log`; compat carries ncurses, sqlite3, libcurl, libxml2, libatomic |
+| Private glibc development sysroot | device-verified | `idev setup --swift`; `swiftc hello.swift`, `clang hello.c`, `clang++ hello.cpp` in the clean image | `verify-29/c-link.log`: all three binaries run; the sysroot carries `stdio.h`, `crt1.o`, `libc_nonshared.a`, GCC start files and C++ headers |
+| Native gem extensions on a minimal host | device-verified | `idev setup --cocoapods`; `gem install bigdecimal`, `nkf` | `verify-29/cocoapods-clean-final.log`: bigdecimal 4.1.3 and nkf 0.3.0 build; CocoaPods 1.16.2 on Ruby 3.4.6 |
+| Swift Build source install on a minimal host | blocked | `idev setup --swift-build` | `verify-29/clean-host-blocked-final.txt`: SwiftPM's manifest compiler probes `/usr/include` for `SwiftGlibc`; the minimal image has no C/C++ development tree and `SDKROOT` is not a valid SwiftPM destination. The release's `glibc-dev` sysroot is available, but the probe is hardcoded; bind-mount fallback is documented in `docs/INSTALL.md` |
+| aarch64 real-hardware execution | blocked | run the release on an arm64 Linux host | this host is x86_64. The arm64 xtool is qemu-verified and the arm64 glibc/compat archives are built; no aarch64 hardware was available |
+| Release SHA256SUMS and manifest verification | device-verified | `sha256sum -c SHA256SUMS`, `scripts/check-manifest dist` | `verify-29/release-check.log`; both `idev-linux-amd64` and `idev-linux-arm64` archives |
 
-## Apple TV
+## SwiftUI and the xcode arm
 
-| Feature | State | Command | Evidence |
+| Feature | State | Command | Evidence and exact gate |
 |---|---|---|---|
-| tvOS userspace tunnel command construction | verified | `idev tvos install/launch/status` with a fixture private venv | `/tmp/opencode/verify-28/evidence/install-userspace.log`, `launch-userspace.log`, `install-tunneld.log`, `pmd-args.log`, `status.json`, `help.log`; exact `--remotepairing`/`--tunnel` args, no privileged path; `status-realvenv.json` confirms the real 11.58.0 CLI reports `--remotepairing` userspace support (2026-12-05) |
-| tvOS tunnel doctor state and fail-closed path | verified | `idev doctor --private --json` with and without the fixture venv | `.../doctor-fixture.json` (`private.tvos_tunnel` ok, `private.tvos_device` ok), `.../doctor-missing.json` (both missing with the venv path and `idev setup --pymobile`), `.../install-missing.log`, `.../status-missing.json` (status exit 1) (2026-12-05) |
-| tvOS install and launch on a real Apple TV | blocked | `idev tvos install --bundle <tvOS.app> --bundle-id <id> --udid <remote-id>` | no Apple TV, no paired RemotePairing record and no Developer Mode device on this host. The default userspace transport needs a paired tvOS device on the same network, or `--tunnel` to a reachable tunneld. The fixture runs only prove argument construction; no install was performed and no privileged tunneld was started (#28) (2026-12-05) |
+| SwiftUI fixture builds with `idev build` | device-verified | `idev build` on the `xtool.yml` + SwiftPM fixture | `release11/swiftui-final.log`, `fixtures/swiftui/xtool/Hello.app` with the Darwin SDK 27.2 bundle |
+| SwiftUI fixture in the minimal container | blocked | `idev build` in the clean image | `verify-29/clean-host-final.log`: no Darwin SDK mounted, and the same SwiftPM `/usr/include` probe as above. The host-sandbox build is the evidence above |
+| xcode arm install and SDK view | device-verified | `idev setup --xcode`; `idev xcodebuild -version`, `-showsdks` | `verify-17` setup and fake-SDK logs; the RN SDK view hash is unchanged |
+| xcode arm build of a synthetic project | device-verified | `idev xcodebuild -project Template.xcodeproj -scheme Template ... build` | `verify-17` build logs; `Debug-iphonesimulator/Template.app` |
+| xcode arm refuses RN and Expo projects | refused | `idev xcodebuild -project ios/Rn.xcodeproj -list` | `verify-18/rn-refusal.out`: exit 2 with the RN-arm message; `git diff -- payloads/react-native` is empty |
+| XcodeGen project builds | device-verified | `idev xcodegen generate`, then `idev xcodebuild` | `verify-19/xcodegen.log`, `GenApp.app` |
+| Tuist project builds | device-verified | `idev tuist generate`, then `idev xcodebuild` | `verify-19/tuist.log`, `TuistApp.xcworkspace`, `TuistApp.app` |
+| Carthage bootstrap and app build | device-verified | `idev carthage bootstrap --use-xcframeworks --platform iOS`, then `idev xcodebuild` | `verify-19/carthage.log`, `Carthage/Build/FixtureKit.xcframework`, `CarthageApp.app` |
+| Carthage prebuilt-binary dependency | blocked | `idev carthage bootstrap` on a Cartfile that only publishes a prebuilt xcframework | needs the dependency's GitHub release asset; the local git fixture proves resolution and the arm build without it |
+| CocoaPods workspace after a real `pod install` | device-verified | `idev setup --cocoapods`, `idev pod install`, `idev xcodebuild -workspace Template.xcworkspace` | `verify-18/pod-install.log`, `pods-build-debug.log`, `pods-release-{sim,device}.log`, `cocoapods-layout.txt` |
+| CocoaPods workspace archive | device-verified | `idev xcarchive -workspace Template.xcworkspace -scheme Template` | `verify-18/pods-archive.log`, `Template.xcarchive` with `LocalKit.framework` and `LocalKit.framework.dSYM` |
+| `idev xcodebuild -exportArchive` with a signed identity | blocked | `idev xcodebuild -exportArchive ...` | `verify-18/export-refused.log`: unsigned archive needs `SWEETPAD_CODE_SIGN_P12`/`SWEETPAD_PROVISIONING_PROFILES`; a signed IPA needs an Apple identity and profile |
+| Xcode-tools install: Carthage 0.40.0, XcodeGen 2.49.0, Tuist 4.218.5 | device-verified | `idev setup --xcode-tools` | `verify-19/setup.out`, `setup-tuist.log`, `setup2.out`; private Swift/Python/git only |
+| A payload script outside the lock pin is refused | refused | change `VERSION` in the extracted `carthage/install.sh`, drop its stamp, rerun setup | `verify-19/setup-pin-refusal.out`: exit 1 naming the pin; restored and rerun |
+
+## React Native, Expo, Flutter, KMP
+
+| Feature | State | Command | Evidence and exact gate |
+|---|---|---|---|
+| RN delivery fixture: `--xcarchive` | device-verified | `idev rn build-ios --xcarchive` with a fixture React Native CLI | `release11/rn2.log`: `ios/build/Fixture.xcarchive/Info.plist` and `dSYMs/` |
+| RN focused help | device-verified | `idev rn build-ios --help` | `verify-29/project-matrix.log` runner; renders the idev options instead of forwarding to the RN CLI |
+| Real RN app compile/install | build-only | `idev rn build-ios` on a real app | no real RN `node_modules` and no device on this host; the protected arm was not modified |
+| Expo command and environment construction | device-verified | `idev expo`, `idev ios` on the fixture CLI | `verify-16/args-*.txt`, `env-*.txt`, `settings-*.json`: same command construction before/after |
+| Real Expo build/run | build-only | `idev expo run:ios` | no Expo project dependencies or device on this host; the synthetic CLI proves the command path only |
+| Flutter `xcode_settings.py --resources` and `--storyboards` | device-verified | `python3 flutter/tools/xcode_settings.py <ios> --resources`, `--storyboards` | `verify-20/evidence/xcode-settings.out`, `xcode-settings-tests.out` (13 cases) |
+| Flutter Runner resources and app extensions | device-verified | extracted `build.sh` resources loop; `gen-extensions.py --self-test` | `verify-20/evidence/runner-resources.out`, `gen-extensions-selftest.out` |
+| Flutter pod-only plugin `pod install` and xcode-arm build | device-verified | `pod-plugins.py` with a local podspec | `verify-20/evidence/pod-plugins.log`, `pod-plugins.json`; private CocoaPods/Ruby, no system Ruby/Node |
+| Flutter weak imports and `xcrun` shim | device-verified | 29 weaklink cases; `shims/xcrun --sdk appletvos/watchsimulator` | `verify-20/evidence/weaklink-tests.out`, `xcrun-shim.out` |
+| Real Flutter setup/build | blocked | `idev flutter setup`, `idev flutter build` | `verify-20/evidence/flutter-setup-refusal.out`: the Flutter SDK is absent (`flutter` not on `PATH`, `FLUTTER` unset); the arm refuses with the exact input. Device-only |
+| KMP device framework and xcframework | device-verified | `idev kmp <root> --module :app --target ios_arm64 --dynamic --xcframework` | `verify-21/framework-device.out`, `Shared.framework` Mach-O arm64 |
+| KMP simulator framework | device-verified | same with `--target ios_simulator_arm64` | `verify-21/framework-sim.out`, `ios-arm64-simulator` slice |
+| KMP Compose resources and `build-app` | device-verified | `idev kmp build-app --device`, `idev build` | `verify-21/aggregate.out`, `app-device.out`, `app-tree.txt`; resources in both app and framework |
+| KMP simulator install | build-only | `idev kmp build-app --simulator` | `verify-21/app-sim.out`: `.app` built, ship exits 3 (no booted simulator) |
+| KMP aarch64 host link | blocked | run the Gradle link on an aarch64 host | x86_64 host; the pinned distributions and digests match, no arm64 host |
+
+## .NET, Rust, shells and game shells
+
+| Feature | State | Command | Evidence and exact gate |
+|---|---|---|---|
+| .NET SDK 10.0.404 and iOS workload 27.2 | device-verified | `idev dotnet setup` | `verify-22/setup.out`, `dotnet --version 10.0.404`; `workload-list.out`: `ios 27.2.10000/10.0.100` |
+| .NET simulator and device builds | device-verified | `idev build`, `idev dotnet build --device -c Release` | `verify-22/build-sim.out`, `build-device.out`; signed simulator `.app`, unsigned `ios-arm64` device app |
+| .NET run on a device | blocked | `idev dotnet run` | no configured simulator or signed iPhone on this host |
+| Rust private rustup and targets | device-verified | `idev rust setup`, `--check` | `verify-23/setup.out`, `setup2.out`, `setup-force.out`; Rust 1.100.0, `aarch64-apple-ios`, `aarch64-apple-ios-sim` |
+| Rust simulator and device `.app` builds | device-verified | `idev rust build --simulator`, `--device` | `verify-23/build-sim.out`, `build-device.out`; Mach-O `iossimulator`/`ios` arm64 |
+| Rust install/run on a device | blocked | `idev rust install` | needs a signed app and an iPhone; no device on this host |
+| Rust refuses without the private Swift clang or SDK | refused | move the private Swift toolchain away / clear `DARWIN_SDK_BUNDLE` | `verify-23/build-nosdk.out`, `verify-23` link error names `idev setup --swift`; no system clang fallback |
+| Capacitor `add ios` and build | device-verified | `idev capacitor add`, `idev capacitor build` | `verify-24/add-cap.out`, `build-cap4.out`, `Debug-iphonesimulator/App.app` (reduced fixture) |
+| Ionic `add ios` and build | device-verified | `idev ionic add`, `idev ionic build` | `verify-24/add-ionic2.out`, `build-ionic.out` |
+| Cordova `platform add ios` and build | device-verified | `idev cordova add`, `idev cordova build` | `verify-24/add-cordova.out`, `build-cordova2.out` (reduced fixture) |
+| Stock Capacitor 8.6.3 storyboards | blocked | `idev capacitor build` on the unmodified template | `verify-24/build-cap.out`: `ibtool: viewController has no keyed view`; `build-cap3.out`: `<imageView>` unsupported. The fixture removes those bits, so this is not a stock success |
+| Stock Cordova 13 launch storyboard | blocked | `idev cordova build` on the unmodified template | `verify-24/build-cordova.out`: `<imageView> contentMode='scaleAspectFill'` unsupported; the fixture removes the image view |
+| Shell CLIs use no system Node/npm/npx | device-verified | `PATH=<fake node/npm/npx>:$PATH idev ionic sync` | `verify-24/sync-ionic-fakepath.out`; `fake-usage.log` is empty |
+| Shell device install/run | blocked | `idev capacitor build` on a signed device | no signed app and no iPhone; the fixtures are simulator builds |
+| NativeScript payload and `ns prepare ios` | device-verified | `idev nativescript setup`, `idev nativescript prepare` | `verify-25/setup.out`, `prepare2.log`; `platforms/ios` and the generator are in place |
+| NativeScript fixture build through the xcode arm | device-verified | `idev nativescript build --simulator` | `verify-25/build-merged.log`; `nscreated.app` Mach-O arm64, `** BUILD SUCCEEDED **` |
+| NativeScript metadata generator | device-verified with an explicit host `clang++` | `build-metadata-generator.sh`, `--check` | `verify-25/generator.out`: NativeScript/ios `1947334e`, provenance records `clang version 21.0.0` (swiftlang LLVM `fb5f84d`). The private Swift 6.4.2 toolchain has no `clang/Tooling` headers or `libclang-cpp`; `NATIVESCRIPT_LLVM_ROOT` or a host clang/LLVM development tree plus libxml2 is required. This is a documented external prerequisite, not a system package install |
+| NativeScript device run | blocked | `idev nativescript run` | no booted simulator or signed device on this host |
+| Godot 4.7.2 editor/template install and export | device-verified | `idev godot setup`, `idev godot export`, `idev godot build` | `verify-26/setup.out`, `export.out`, `godot-build2.out`; `** BUILD SUCCEEDED **`, Mach-O arm64 `Godot_Hello.app` |
+| Unity export driver with a stub editor | device-verified | `idev unity export --project <fixture>` | `verify-26/unity-export.out`; patched project, libtool/llvm-nm, `IdevBuild.cs` |
+| Real Unity export/build | blocked | `idev unity build` | needs a licensed Unity editor with iOS Build Support; none on this host. `verify-26/unity-missing.out` records the refusal |
+| `idev build` routes every arm | device-verified | `idev build --json --project <fixture>` | `verify-29/project-matrix.log`: SwiftUI, RN, Expo, Flutter, KMP, xcodeproj, workspace, CocoaPods, Carthage, XcodeGen, Tuist, .NET, Rust, Capacitor, Ionic, Cordova, NativeScript, Godot, Unity all route to their arm |
+
+## Multi-platform: tvOS, watchOS, visionOS, simulators
+
+| Feature | State | Command | Evidence and exact gate |
+|---|---|---|---|
+| Multi-platform pins in the lock | device-verified | `jq '.apple_dev.multi_platform' sources.lock` | `idev-verify-27/pins.json`: xtool `0a2b5d0`, stamp `epoch=6,darwinTools=1.2.0-x86sim.1,oam=1.4.1`, toolset `b15c86a`, AssetKit `ef657de`, OAM `1.4.1` |
+| Multi-platform xtool build beside the base pin | device-verified | `idev setup --multi-platform` | `idev-verify-27/setup-multiplatform.log`, `idev xtool-mp --version` |
+| SDK rebuild with the x86sim stamp | device-verified | `idev sdk build Xcode_27.2.xip <out> --install` | `idev-verify-27/sdk-build.log`; nine platforms; stale `epoch=4` and missing XROS are refused |
+| tvOS, watchOS, visionOS device builds | device-verified | `idev xtool dev build -c release --triple arm64-apple-{tvos,watchos,xros}` | `idev-verify-27/build-arm64-apple-*.log`; Info.plist platform/family and Mach-O `LC_BUILD_VERSION` |
+| tvOS/watchOS/visionOS simulator builds | device-verified | `... --triple arm64-apple-*-simulator` | `idev-verify-27/evidence/*-simulator.plist`, `platform tvossimulator/watchossimulator/xrsimulator` |
+| tvOS brand assets (`.brandassets`) | device-verified | actool golden `--platform appletvos --target-device tv --app-icon Icon` | `idev-verify-27/brandassets.log`; five renditions match actool 27.2, `car_check` passes |
+| arm64_32 chained fixups | device-verified | `tests/watchos-chained-fixups/run.sh` against the SDK toolset | `idev-verify-27/watchos-fixups.log`; fixups match Apple's ld64 27106.1 |
+| tvOS ship path (`TRIPLE`, icon, stamp) | device-verified | `TRIPLE=arm64-apple-tvos idev ship --device` | `idev-verify-27/ship-tvos-device-idev.log`; `Assets.car`, `CFBundleIcons`, tvOS SDK 27.2 stamp |
+| Darwin tools in every platform SDK | device-verified | `idev setup --apple-tools` | `idev-verify-27/apple-tools.log`: `actool` executable in all nine `Developer/usr/bin` directories |
+| tvOS app signing | blocked | `idev xtool-mp sign <tvOS.app>` | `idev-verify-27/sign-arm64-apple-tvos.log`: "sign requires logging in with xtool auth"; signed out, and a tvOS profile also needs a registered Apple TV UDID |
+| watchOS and visionOS signing | blocked | `idev xtool-mp sign <watchOS.app>`, `<visionOS.app>` | `idev-verify-27/sign-arm64_32-apple-watchos.log`, `sign-arm64-apple-xros.log`: not signed in; idev never logs in |
+| watch companion keys | build-only | `idev xtool dev build ...` with a companion `Info.plist` | `idev-verify-27/build-watch-companion.log`: companion keys kept, but the signed bundle is blocked by auth |
+| visionOS device install | refused | `idev install-app <visionOS.app>` | out of scope: visionOS is build and sign only (spec, upstream) |
+| Real simulators on this host | blocked | boot an iOS/tvOS/watchOS/visionOS simulator | no Apple simulator on Linux; `idev ship --simulator` is `build-only` here. Remote `simctl-remote` is the documented path when configured |
+
+## Apple TV, packaging, debugging and services
+
+| Feature | State | Command | Evidence and exact gate |
+|---|---|---|---|
+| Apple TV userspace tunnel command construction | device-verified | `idev tvos install/launch/status` with a fixture private venv | `verify-28/evidence/install-userspace.log`, `launch-userspace.log`, `install-tunneld.log`, `pmd-args.log`, `status.json`; exact `--remotepairing`/`--tunnel` args, no privileged path |
+| tvOS tunnel doctor and fail-closed path | device-verified | `idev doctor --private --json` with/without the fixture venv | `verify-28/doctor-fixture.json`, `doctor-missing.json`, `install-missing.log`, `status-missing.json` |
+| Real Apple TV install and launch | blocked | `idev tvos install --bundle <tvOS.app> --bundle-id <id> --udid <remote-id>` | no Apple TV, paired RemotePairing record or Developer Mode device on this host. The fixture proves argument construction only; no privileged tunneld was started |
+| `idev xcarchive` from a built `.app` + dSYM | device-verified | `idev xcarchive build/App.app --dsym dsym -o ...` | `verify-18/legacy-pack.log`, `App2.xcarchive`; Products, dSYMs, root `Info.plist` |
+| `idev xcarchive` project/workspace mode | device-verified | `idev xcarchive -project Template.xcodeproj -scheme Template -o ...` | `verify-18/archive/xcarchive.log`, `archive-layout.txt`; `Template.app`, `Template.app.dSYM` |
+| `idev xcframework` frameworks, libraries, headers and dSYMs | device-verified | `idev xcframework -framework ...`, `-library ... -headers ...` | `verify-18/xcframework-layout.txt`; `Info.plist`, `ios-arm64`, `ios-arm64_x86_64-simulator`, `HeadersPath`, `dSYMs` |
+| `idev ship --upload` / signed IPA | blocked | `idev ship --device --upload` | needs a paid Apple identity, provisioning profile and App Store Connect credentials; none in automation |
+| `idev xcarchive` + `-exportArchive` signed export | blocked | `idev xcodebuild -exportArchive ...` | same credential gate as the xcode arm row above (`verify-18/export-refused.log`) |
+| LLDB Swift expressions shadow and `target.sdk-path` | device-verified | `tools/lldb-ios-shadow.sh` with a fixture toolchain/SDK | `/tmp/opencode/verify-13/lldb-shadow.sh`, `device-run-lldb.sh`; the fixture check runs without a device and is idempotent, and `device-run.sh --help` lists `--lldb` and `LLDB_PLAIN` |
+| Real device `p`/`po`/`expression` | blocked | `idev device-run --lldb` on an iPhone | no iPhone or Developer Mode device on this host; the script path is proven without a device |
+| Console streaming and `--symbolicate` | device-verified (script construction) | `idev device-run --console`, `--symbolicate`, `idev ips-symbolicate` | `/tmp/opencode/verify-13/device-run-console.sh`, `device-run-symbolicate.sh`, `ips-symbolicate.sh`; a real RSD session still needs a device |
+| `idev asc` capability grants and TEST identity | device-verified (offline) | `idev asc test-identity`, `idev asc stamp-sdk` | `/tmp/opencode/idev-14-checks-merge/test-identity.out`, `stamp-sdk.out`: the TEST profile includes `aps-environment`, `com.apple.developer.applesignin` and associated domains; `stamp-sdk` writes the Mach-O build version |
+| `host-manifests.py --self-test` direct + transitive | device-verified | `idev host-manifests --self-test` | `/tmp/opencode/idev-14-checks/hm-self.out` covers direct, transitive and refusal cases |
+| Real push/Sign in with Apple/Associated Domains validation | blocked | portal validation with a paid team | needs an Apple Developer account; the offline TEST identity is the automation proof |
+| App Store Connect upload / App Review | blocked | `idev ship --upload` | needs a paid identity and App Store Connect API key; App Review submission is out of scope |
+| `idev simctl-remote` / `idev tailnet-tunnel` with a real remote simulator or Tailscale | blocked | remote simulator/tailnet run | no remote simulator and no Tailscale peer in automation; command construction is exposed and help is shipped |
+
+## Reproduce
+
+```bash
+go build ./...
+scripts/build-release --assemble dist
+scripts/check-manifest dist
+IDEV_CLEAN_HOST_CACHE=<download-cache> scripts/check-clean-host dist
+IDEV_HOME=/tmp/verify-home idev build --json --project <fixture>
+```
+
+The clean-host gate exits `3` with `blocked: no container runner` when Docker
+or Podman is absent, and records the blocked flow instead of converting it to a
+pass. The Darwin SDK and Apple identity are user-supplied and never
+redistributed.

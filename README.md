@@ -155,6 +155,7 @@ reports a stale copy.
 
 - [Install and setup](docs/INSTALL.md)
 - [Components](docs/COMPONENTS.md)
+- [Verification matrix](docs/VERIFICATION.md)
 - [Doctor](docs/DOCTOR.md)
 - [Relocation and repair](docs/RELOCATION.md)
 - [Uninstall](docs/UNINSTALL.md)

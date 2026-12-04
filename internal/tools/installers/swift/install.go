@@ -23,7 +23,13 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 		if err := installCompat(ctx, cfg, spec); err != nil {
 			return Result{}, err
 		}
+		if err := installGlibc(ctx, cfg, spec); err != nil {
+			return Result{}, err
+		}
 		if err := InstallLinkers(cfg); err != nil {
+			return Result{}, err
+		}
+		if err := InstallHostLinks(cfg); err != nil {
 			return Result{}, err
 		}
 		if err := Verify(ctx, cfg, runner); err == nil {
@@ -68,6 +74,9 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 	if err := installCompat(ctx, cfg, spec); err != nil {
 		return Result{}, err
 	}
+	if err := installGlibc(ctx, cfg, spec); err != nil {
+		return Result{}, err
+	}
 	if err := InstallCompat(cfg); err != nil {
 		return Result{}, err
 	}
@@ -75,6 +84,9 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 		return Result{}, err
 	}
 	if err := InstallLinkers(cfg); err != nil {
+		return Result{}, err
+	}
+	if err := InstallHostLinks(cfg); err != nil {
 		return Result{}, err
 	}
 	if err := Verify(ctx, cfg, runner); err != nil {

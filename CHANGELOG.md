@@ -32,9 +32,14 @@
 - Swift runtime: `swift-compat-<arch>.tar.gz` carries ncurses, sqlite3,
   libcurl, libxml2 and the transport libraries the official Swift toolchain
   links. `idev setup --swift` installs them into `$IDEV_HOME/lib/compat`, so
-  `swift --version` works on a host with only glibc and coreutils. A full C
-  link still needs the host's glibc development headers/crt; the verification
-  matrix records that clean-container limit.
+  `swift --version` works on a host with only glibc and coreutils. A second
+  release component, `glibc-dev-<arch>.tar.gz`, carries the pinned Debian glibc
+  headers, crt objects and link stubs plus the GCC/C++ and sqlite3 development
+  files under `$IDEV_HOME/lib/glibc`; `CPATH`, `LIBRARY_PATH`, `cc`, `c++` and
+  the private `ld` wrapper use it, so native gem extensions build on the
+  clean-host image. SwiftPM's manifest compiler still probes `/usr/include` for
+  `SwiftGlibc`; the `swift-build` clean-host row is recorded as `blocked` with
+  that reason and the bind-mount fallback.
 - Version: the self-contained base is `1.0.0`.
 
 - Game shells: `idev setup --flow games` installs the Godot export driver and
@@ -78,7 +83,8 @@
   built `.app` and `*.dSYM` through the apple-tools helper, and `--simulator`
   drives the RN engine's `iphonesimulator` destination. An RN project's
   `idev ship` routes through the same RN path; `idev xcodebuild` refuses RN and
-  Expo projects before any build starts.
+  Expo projects before any build starts. `idev rn build-ios --help` renders the
+  focused idev help instead of forwarding to the RN CLI.
 - Host floor: `idev system plan` reports Linux, glibc, `/bin/sh` with
   coreutils, and USB access. The package-plan and package-apply flow is
   removed; `idev setup` writes only under `$IDEV_HOME` and stops before writing

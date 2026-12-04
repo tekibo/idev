@@ -14,6 +14,7 @@ diagnostic, not an installer.
 | Component | Purpose |
 |---|---|
 | `Swift` | Official swift.org toolchain, its bundled non-glibc runtime libraries, and SourceKit-LSP |
+| `glibc development sysroot` | Pinned Debian `libc6-dev`, `libgcc-14-dev`, `libstdc++-14-dev`, `libsqlite3-dev` and `linux-libc-dev` headers, crt objects and link stubs for host builds |
 | `Python` | Private interpreter for pymobiledevice3 and the helper scripts |
 | `Node` | Official Node runtime, pinned per architecture, for React Native, Expo and the JavaScript shells |
 | `Ruby` | Homebrew portable Ruby for the CocoaPods layer |
@@ -36,9 +37,18 @@ libraries the toolchain links: ncurses, sqlite3, libcurl, libxml2 and their
 transport libraries. `idev setup --swift` installs the compat set into
 `$IDEV_HOME/lib/compat`, which is already first on the Swift
 `LD_LIBRARY_PATH`. `swift --version` and `swift build` therefore run on a host
-with only glibc and coreutils; a full C compile also needs the host's glibc
-development headers and crt objects, which the clean-host container does not
-provide.
+with only glibc and coreutils.
+
+The same install fetches `glibc-dev-<arch>.tar.gz`, a pinned Debian
+development sysroot with the glibc headers, crt objects and linker stubs, GCC
+start files, C++ headers and the sqlite3 header. It extracts to
+`$IDEV_HOME/lib/glibc`; `CPATH` and `LIBRARY_PATH` point there for host C/C++
+compiles, and `$IDEV_HOME/bin` gets `cc`, `c++` and an `ld` wrapper that
+resolves the sysroot's start files before the private `lld`. Native gem
+extensions (`bigdecimal`, `nkf`) now build on the clean-host image. SwiftPM's
+manifest compiler still probes the conventional `/usr/include` for
+`SwiftGlibc`; the verification matrix records that row as `blocked` with the
+bind-mount fallback documented in `docs/INSTALL.md`.
 
 `idev setup --xtool` installs the prebuilt xtool archive from the idev release.
 The archive carries the Swift runtime and every non-glibc shared library the
@@ -74,6 +84,10 @@ The native runtime packages keep their upstream licenses and are downloaded
 directly from Alpine: git `GPL-2.0-only`, OpenSSL `Apache-2.0`, libimobiledevice
 `LGPL-2.1-or-later`, usbmuxd `GPL-2.0-or-later`, zip Info-ZIP, rsync
 `GPL-3.0-or-later`, make `GPL-3.0-or-later`, file `BSD-2-Clause`, jq `MIT`.
+The `glibc-dev` sysroot keeps the Debian package notices (glibc
+`LGPL-2.1-or-later`, GCC `GPL-3.0-or-later` with the runtime exception,
+libstdc++ `GPL-3.0-or-later` with the runtime exception, sqlite3 public
+domain); idev extracts the package payloads unchanged.
 
 The release manifest carries the same runtime pins under `runtime.base`,
 `runtime.arch` and `runtime.components`. `idev update` treats the runtime as one
