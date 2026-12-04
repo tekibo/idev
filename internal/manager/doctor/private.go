@@ -46,8 +46,9 @@ func privateChecks(cfg config.Config, projectDir string) []Check {
 		privateOptionalFile("private.flutter_arm", cfg.Path("flutter", "setup.sh"), "run idev setup"),
 		privateOptionalFile("private.kmp", cfg.Path("kmp", "build-framework.sh"), "run idev setup --flow kmp"),
 		privateOptionalFile("private.reactnative", cfg.Path("react-native", "tools", "node-darwin.js"), "run idev setup"),
-		tailscaleCheck(cfg),
-		ipadScreenCheck(cfg),
+	}
+	if config.IsFile(cfg.Path("bin", "ipad-screen")) {
+		checks = append(checks, tailscaleCheck(cfg), ipadScreenCheck(cfg))
 	}
 	return append(checks, projectChecks(projectDir)...)
 }

@@ -31,7 +31,7 @@ func printDoctor(report manager.DoctorReport) {
 			fmt.Printf("       %s\n", detail)
 		}
 	}
-	if report.SystemPlan.Command != "" {
+	if len(report.SystemPlan.Packages) > 0 && report.SystemPlan.Command != "" {
 		fmt.Printf("\nsystem command:\n  %s\n", report.SystemPlan.Command)
 	}
 	if report.SystemPlan.Blocked != "" {

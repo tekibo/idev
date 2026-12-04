@@ -3,7 +3,6 @@ package system
 func coreSpecs() []spec {
 	return []spec{
 		{ID: "system.usbmuxd", Packages: pkgs("usbmuxd", "usbmuxd", "usbmuxd"), Command: "usbmuxd", Socket: "/var/run/usbmuxd"},
-		{ID: "system.tailscale", Packages: pkgs("tailscale", "tailscale", "tailscale"), Command: "tailscale", Critical: true},
 		{ID: "system.libimobiledevice", Packages: pkgs("libimobiledevice", "libimobiledevice-dev", "libimobiledevice-devel"), Pkg: "libimobiledevice-1.0", Critical: true},
 		{ID: "system.openssl", Packages: pkgs("openssl", "libssl-dev", "openssl-devel"), Pkg: "openssl", Critical: true},
 		{ID: "system.poppler", Packages: pkgs("poppler", "poppler-utils", "poppler-utils"), Command: "pdftocairo", Critical: true},
