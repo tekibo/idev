@@ -4,7 +4,10 @@
 # instead of running Microsoft's unpinned dotnet-install.sh.
 set -euo pipefail
 here=$(dirname "$(readlink -f "$0")")
-IDEV_HOME=${IDEV_HOME:?IDEV_HOME is not set}
+if [ -z "${IDEV_HOME:-}" ]; then
+  IDEV_HOME=$(dirname "$(dirname "$(dirname "$here")")")
+  export IDEV_HOME
+fi
 idev=${IDEV_BIN:-$IDEV_HOME/bin/idev}
 if [ ! -x "$idev" ]; then
   idev=$(command -v idev || true)

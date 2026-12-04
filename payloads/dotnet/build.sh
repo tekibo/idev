@@ -43,6 +43,7 @@ export NUGET_PACKAGES="${NUGET_PACKAGES:-$IDEV_HOME/cache/nuget}"
 export TMPDIR="${TMPDIR:-$IDEV_HOME/cache/tmp}"
 mkdir -p "$TMPDIR" "$DOTNET_CLI_HOME" "$NUGET_PACKAGES"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+export DOTNET_MULTILEVEL_LOOKUP=0
 export PATH="$here/bin:$DOTNET_ROOT:$(dirname "$python_bin"):$swift_bin:$IDEV_HOME/bin:$PATH"
 export IDEV_HOME IDEV_PYTHON="$python_bin" IDEV_CLANG="${IDEV_CLANG:-$swift_bin/clang}"
 export IDEV_APPLE_TOOLS="${IDEV_APPLE_TOOLS:-$IDEV_HOME/apple-tools}"

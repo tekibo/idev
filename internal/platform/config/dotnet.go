@@ -99,6 +99,7 @@ func (c Config) DotnetEnv() []string {
 	overrides["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1"
 	overrides["DOTNET_NOLOGO"] = "1"
 	overrides["DOTNET_SKIP_FIRST_TIME_EXPERIENCE"] = "1"
+	overrides["DOTNET_MULTILEVEL_LOOKUP"] = "0"
 	overrides["MSBUILDDISABLENODEREUSE"] = "1"
 	overrides["IDEV_HOME"] = c.Home
 	overrides["IDEV_BIN"] = c.Self
