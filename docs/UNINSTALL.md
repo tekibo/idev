@@ -33,6 +33,7 @@ is saved under `$IDEV_HOME/state`.
 | `python` | Portable Python runtime |
 | `pymobiledevice3` | pymobiledevice3 and its private venv |
 | `cocoapods` | Portable Ruby and CocoaPods gem tree |
+| `rust` | Private rustup, cargo, rustc and the iOS targets |
 | `rcodesign` | rcodesign |
 | `ipsw` | ipsw |
 

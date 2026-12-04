@@ -71,6 +71,12 @@ the SDK view the RN arm overlays.
 | `rust` | Rust iOS apps |
 | `shells` | Capacitor, Ionic, Cordova, NativeScript, Godot, Unity |
 
+The Rust arm installs the private rustup bootstrap pinned by URL and SHA-256 for
+`x86_64` and `aarch64` in `sources.lock`. `idev rust setup` adds
+`aarch64-apple-ios-sim` and `aarch64-apple-ios` under `$IDEV_HOME/rust`; cargo
+and rustc never come from the host. Builds use the private Swift clang and the
+Darwin SDK's `ld64.lld`.
+
 ## Build routing
 
 `idev build` detects the project kind and runs the arm that owns it:
@@ -82,6 +88,7 @@ the SDK view the RN arm overlays.
 | `react-native` | `package.json` with `react-native` | `idev rn build-ios` |
 | `flutter` | `pubspec.yaml` | `idev flutter build <dir>` |
 | `kmp` | Gradle settings plus a Kotlin Multiplatform module | `idev kmp <dir>` |
+| `rust` | `Cargo.toml` (or `src-tauri/Cargo.toml`) with a package name | `idev rust build <dir>` |
 
 An Xcode project is refused until the generic xcode arm lands; run
 `idev xcodeproj2xtool` to convert it. Unknown projects fail with a one-line
@@ -135,7 +142,8 @@ them; a bind mount is the fallback for a tool with a hardcoded path.
 - RN arm: `$IDEV_HOME/react-native`
 - xcode arm: `$IDEV_HOME/xcode`
 - xcode-tools: `$IDEV_HOME/xcode-tools`
-- Flutter, KMP, dotnet, rust, shells: `$IDEV_HOME/<arm>`
+- Flutter, KMP, dotnet, shells: `$IDEV_HOME/<arm>`
+- Rust: `$IDEV_HOME/rust` (`rustup/`, `cargo/`), with `rustup`, `cargo` and `rustc` wrappers in `$IDEV_HOME/bin`
 - pymobiledevice3: `$IDEV_HOME/pymobile3-venv`
 - CocoaPods: `$IDEV_HOME/cocoapods` (`ruby/`, `gems/`, `hooks/`, `shims/`), with the wrapper at `$IDEV_HOME/bin/pod`
 

@@ -31,6 +31,11 @@
   at `$IDEV_HOME/python` and creates the pymobiledevice3 11.58.0 venv. Device
   tools and shared helpers use that venv; `idev setup --python` and
   `idev doctor` expose the component and both versions.
+- Rust arm: `idev rust setup` installs the pinned rustup 1.29.3 bootstrap and
+  Rust 1.100.0 with `aarch64-apple-ios` and `aarch64-apple-ios-sim` under
+  `$IDEV_HOME/rust`; `idev rust build` produces the `.app` layout with the
+  private Python and Swift clang, and `idev build` routes a `Cargo.toml`
+  project to it. No system rustup, cargo or rustc is used.
 - CocoaPods layer: `idev setup --cocoapods` installs portable Ruby 3.4.6,
   CocoaPods 1.16.2 and the pinned gem set under `$IDEV_HOME/cocoapods`, with
   upstream's `linux.rb`, shims and one Node preload. The Expo autolinking patch
