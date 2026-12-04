@@ -28,23 +28,23 @@ Summary: 70 `device-verified`, 4 `build-only`, 25 `blocked`, 7 `refused`.
 
 | Feature | State | Command | Evidence and exact gate |
 |---|---|---|---|
-| Host floor: Linux, glibc, `/bin/sh`, coreutils, USB | device-verified | `idev system plan`, `idev doctor --json` | `verify-29/clean-host.log`: `host.linux`, `host.glibc 2.41`, `host.shell`, `host.coreutils`, `host.usb`; the host sandbox reports glibc 2.44 |
-| No sudo, package manager or system runtime during install | device-verified | `scripts/check-clean-host dist` | `verify-29/clean-host.log`: the container rejects any `python3`, `node`, `ruby`, `gem`, `swift`, `git`, `curl`, `wget` or `pod` on `PATH` before install |
-| Self-contained install from a local manifest | device-verified | `IDEV_SOURCES=http://127.0.0.1:<port>/manifest.json idev setup --base` | `verify-29/clean-host.log`; `release11/base2.log`: xtool, Swift, runtime, Python, Node, rcodesign and ipsw land under `$IDEV_HOME` |
-| Clean-host release gate | device-verified with one blocked flow | `scripts/check-clean-host dist` | `verify-29/clean-host.log`: install, auth hashes, doctor host/auth, `update check`, `update apply --all`, xtool and runtime apply pass; the Swift Build flow is blocked (see below) |
+| Host floor: Linux, glibc, `/bin/sh`, coreutils, USB | device-verified | `idev system plan`, `idev doctor --json` | `verify-29/clean-host-final.log`: `host.linux`, `host.glibc 2.41`, `host.shell`, `host.coreutils`, `host.usb`; the host sandbox reports glibc 2.44 |
+| No sudo, package manager or system runtime during install | device-verified | `scripts/check-clean-host dist` | `verify-29/clean-host-final.log`: the container rejects any `python3`, `node`, `ruby`, `gem`, `swift`, `git`, `curl`, `wget` or `pod` on `PATH` before install |
+| Self-contained install from a local manifest | device-verified | `IDEV_SOURCES=http://127.0.0.1:<port>/manifest.json idev setup --base` | `verify-29/clean-host-final.log`; `release11/base2.log`: xtool, Swift, runtime, Python, Node, rcodesign and ipsw land under `$IDEV_HOME` |
+| Clean-host release gate | device-verified with one blocked flow | `scripts/check-clean-host dist` | `verify-29/clean-host-final.log`: install, auth hashes, doctor host/auth, `update check`, `update apply --all`, xtool and runtime apply pass; the Swift Build flow is blocked (see below) |
 | Fail closed on a missing explicit root | refused | `IDEV_HOME=/absent idev auth status --json` | `verify-29/auth-gate.log` step 8: exit 2 names `/absent`; no fallback root is created |
 | Relocation and `idev repair` | device-verified | move `$IDEV_HOME`, then `idev repair` | `idev-10-verify/repair-json.out`, `repair-second.out`, `missing-repair.out`; auth hashes unchanged |
 | Uninstall preserves auth by default | device-verified | `idev uninstall --dry-run`, default uninstall | `idev-10-verify/uninstall-default.out`, `uninstall-dry.out`: auth state stays; `--purge-auth` is the only removal path |
 | `update check` covers every manifest component | device-verified | `idev update check --json` | `release11/update-final.json`: includes `xcode`, `runtime`, `xtool`, `swift-build`, `glibc-dev-*` |
-| `update apply` from the local manifest | device-verified | `idev update apply apple-tools`, `xtool`, `runtime`, `--all` | `verify-29/clean-host.log`; `release11/update-apply-final.log` |
-| Manager version is 1.0.0 | device-verified | `idev version` | `verify-29/clean-host.log`; `internal/platform/manifest/manifest.go` |
+| `update apply` from the local manifest | device-verified | `idev update apply apple-tools`, `xtool`, `runtime`, `--all` | `verify-29/clean-host-final.log`; `release11/update-apply-final.log` |
+| Manager version is 1.0.0 | device-verified | `idev version` | `verify-29/clean-host-final.log`; `internal/platform/manifest/manifest.go` |
 
 ## Authentication
 
 | Feature | State | Command | Evidence and exact gate |
 |---|---|---|---|
-| Auth fixture preserved across setup, update, xtool and runtime apply | device-verified | fixture `XTLAuthToken` + `UDID.plist`, hash before/after | `verify-29/clean-host.log`, `verify-29/auth-before.txt`, `auth-after.txt`: hashes identical |
-| Auth preserved across migrate, repair, relocation and confirm | device-verified | `idev auth migrate`, `idev repair`, move, `idev auth confirm` | `verify-29/auth-gate.log`: all 9 checks pass; `release11/auth-after.json` |
+| Auth fixture preserved across setup, update, xtool and runtime apply | device-verified | fixture `XTLAuthToken` + `UDID.plist`, hash before/after | `verify-29/clean-host-final.log`, `verify-29/auth-before.txt`, `auth-after.txt`: hashes identical |
+| Auth preserved across migrate, repair, relocation and confirm | device-verified | `idev auth migrate`, `idev repair`, move, `idev auth confirm` | `verify-29/auth-fixture.log`: before/mid/after hashes identical around migrate and confirm; `verify-29/auth-gate.log`: all 9 checks pass; `release11/auth-after.json` |
 | Auth status is read-only and never logs in/out | refused | `idev auth login`, `idev xtool auth login` | `verify-29/auth-gate.log` step 8: exit 2, "read-only"; no token is written |
 | Bind-mount fallback plan is unprivileged | device-verified | `idev auth migrate --bind` | `verify-29/auth-gate.log` step 9: prints `mount --bind`, copies nothing over the original, changes no hash |
 | Real-token manual gate | blocked | user runs `hash`, setup/update/migrate/move/confirm, `hash`, `idev auth status` | manual release action; automation never reads or writes the real `~/.config/xtool` or `~/.pymobiledevice3`. The fixture gate above is the automation substitute |
@@ -58,9 +58,9 @@ Summary: 70 `device-verified`, 4 `build-only`, 25 `blocked`, 7 `refused`.
 | Prebuilt xtool `arm64` | device-verified under qemu | cross Swift SDK build; `qemu-aarch64-static` in an arm64 Debian rootfs | `release11/xtool-arm64-qemu.log`; no arm64 hardware on this host |
 | Manifest publishes real xtool components and the runtime | device-verified | `scripts/write-manifest`, `scripts/check-manifest dist` | `verify-29/release-check.log`; `manifest.json`: `xtool-amd64`, `xtool-arm64`, `runtime.base=alpine-3.22`, 37 pinned packages per arch |
 | Swift runtime on a minimal host | device-verified | `swift --version` with `swift-compat-amd64` in `debian:stable-slim` | `release11/swift-clean.log`; compat carries ncurses, sqlite3, libcurl, libxml2, libatomic |
-| Private glibc development sysroot | device-verified | `idev setup --swift`; `swiftc hello.swift`, `clang hello.c` with no system development tree | `verify-29/clean-host.log`; the sysroot carries `stdio.h`, `crt1.o`, `libc_nonshared.a`, GCC start files and C++ headers |
-| Native gem extensions on a minimal host | device-verified | `idev setup --cocoapods`; `gem install bigdecimal`, `nkf` | `verify-29/cocoapods-clean.log`: bigdecimal 4.1.3 and nkf 0.3.0 build; CocoaPods 1.16.2 on Ruby 3.4.6 |
-| Swift Build source install on a minimal host | blocked | `idev setup --swift-build` | `verify-29/clean-host-blocked.txt`: SwiftPM's manifest compiler probes `/usr/include` for `SwiftGlibc`; the minimal image has no C/C++ development tree and `SDKROOT` is not a valid SwiftPM destination. The release's `glibc-dev` sysroot is available, but the probe is hardcoded; bind-mount fallback is documented in `docs/INSTALL.md` |
+| Private glibc development sysroot | device-verified | `idev setup --swift`; `swiftc hello.swift`, `clang hello.c`, `clang++ hello.cpp` in the clean image | `verify-29/c-link.log`: all three binaries run; the sysroot carries `stdio.h`, `crt1.o`, `libc_nonshared.a`, GCC start files and C++ headers |
+| Native gem extensions on a minimal host | device-verified | `idev setup --cocoapods`; `gem install bigdecimal`, `nkf` | `verify-29/cocoapods-clean-final.log`: bigdecimal 4.1.3 and nkf 0.3.0 build; CocoaPods 1.16.2 on Ruby 3.4.6 |
+| Swift Build source install on a minimal host | blocked | `idev setup --swift-build` | `verify-29/clean-host-blocked-final.txt`: SwiftPM's manifest compiler probes `/usr/include` for `SwiftGlibc`; the minimal image has no C/C++ development tree and `SDKROOT` is not a valid SwiftPM destination. The release's `glibc-dev` sysroot is available, but the probe is hardcoded; bind-mount fallback is documented in `docs/INSTALL.md` |
 | aarch64 real-hardware execution | blocked | run the release on an arm64 Linux host | this host is x86_64. The arm64 xtool is qemu-verified and the arm64 glibc/compat archives are built; no aarch64 hardware was available |
 | Release SHA256SUMS and manifest verification | device-verified | `sha256sum -c SHA256SUMS`, `scripts/check-manifest dist` | `verify-29/release-check.log`; both `idev-linux-amd64` and `idev-linux-arm64` archives |
 
@@ -69,7 +69,7 @@ Summary: 70 `device-verified`, 4 `build-only`, 25 `blocked`, 7 `refused`.
 | Feature | State | Command | Evidence and exact gate |
 |---|---|---|---|
 | SwiftUI fixture builds with `idev build` | device-verified | `idev build` on the `xtool.yml` + SwiftPM fixture | `release11/swiftui-final.log`, `fixtures/swiftui/xtool/Hello.app` with the Darwin SDK 27.2 bundle |
-| SwiftUI fixture in the minimal container | blocked | `idev build` in the clean image | `verify-29/clean-host.log`: no Darwin SDK mounted, and the same SwiftPM `/usr/include` probe as above. The host-sandbox build is the evidence above |
+| SwiftUI fixture in the minimal container | blocked | `idev build` in the clean image | `verify-29/clean-host-final.log`: no Darwin SDK mounted, and the same SwiftPM `/usr/include` probe as above. The host-sandbox build is the evidence above |
 | xcode arm install and SDK view | device-verified | `idev setup --xcode`; `idev xcodebuild -version`, `-showsdks` | `verify-17` setup and fake-SDK logs; the RN SDK view hash is unchanged |
 | xcode arm build of a synthetic project | device-verified | `idev xcodebuild -project Template.xcodeproj -scheme Template ... build` | `verify-17` build logs; `Debug-iphonesimulator/Template.app` |
 | xcode arm refuses RN and Expo projects | refused | `idev xcodebuild -project ios/Rn.xcodeproj -list` | `verify-18/rn-refusal.out`: exit 2 with the RN-arm message; `git diff -- payloads/react-native` is empty |
