@@ -74,6 +74,7 @@ idev setup --payloads
 idev setup --rcodesign
 idev setup --ipsw
 idev setup --swift-build
+idev setup --rust
 ```
 
 `--dry-run` prints the plan without installing. `idev setup --xtool --dry-run`
@@ -177,6 +178,7 @@ idev setup --flow reactnative --no-expo # bare React Native
 idev setup --flow flutter
 idev setup --flow kmp
 idev setup --flow dotnet
+idev setup --flow rust
 ```
 
 The xcode arm installs on demand:
@@ -192,6 +194,23 @@ the generic `xcodebuild`/`xcbuild`/sweetpad path.
 
 The selection is saved in `$IDEV_HOME/config/flows.json`. SwiftUI uses the base
 toolchain and needs no flow.
+
+## Rust
+
+```bash
+idev setup --flow rust     # payload and toolchain
+idev rust setup            # toolchain only, or after a payload update
+idev rust setup --check    # toolchain, targets and the C link check
+idev rust build --simulator
+idev rust build --device
+```
+
+`idev rust setup` downloads the pinned `rustup-init` for `x86_64` or `aarch64`,
+verifies its SHA-256, and installs rustup, rustc and the two iOS targets under
+`$IDEV_HOME/rust`. No system rustup, cargo or rustc is used; `RUSTUP_HOME` and
+`CARGO_HOME` stay private. A simulator or device build also needs the Darwin SDK
+from `Xcode.xip`, so a host without it reports the expected SDK path and stops
+before cargo runs.
 
 ## External storage
 

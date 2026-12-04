@@ -75,6 +75,7 @@ from `x86sim/x86sim` `tools/dev/pins.toml`; the exact values live in
 | portable Ruby | `3.4.6` (Homebrew portable Ruby) |
 | native runtime base | Alpine `3.22` packages, `edge/community` usbmuxd, per-arch URLs and SHA-256 in `sources.lock` |
 | CocoaPods | `1.16.2` + `gems.lock`; `1.17.0` is a later bump |
+| Rust | `1.100.0` toolchain; rustup `1.29.3` bootstrap per host arch |
 | sweetpad | `0.1.29` |
 | XcodeGen | `2.49.0` |
 | Tuist | `4.218.5` |
@@ -97,6 +98,11 @@ workload manifest is `27.2.10000`; another Darwin SDK version resolves the
 matching stable manifest from NuGet with the SHA-512 NuGet publishes. The
 payload keeps upstream's `build.sh`, `xcrun`, `codesign`, `derq`, and startup
 hook, adapted to the private clang, Python, rcodesign, and NuGet cache.
+
+The Rust arm pins the rustup bootstrap by URL and SHA-256 for both host arches
+and the `1.100.0` toolchain in `sources.lock`. Rustup verifies the component
+archives against that toolchain's signed manifest. The `aarch64-apple-ios` and
+`aarch64-apple-ios-sim` standard libraries are part of the pin.
 
 ## Classification
 
@@ -216,6 +222,7 @@ port.
 | `payloads/kmp/build-framework.sh` | Require `IDEV_HOME` and `DARWIN_SDK_BUNDLE`; cache under `$IDEV_HOME/cache/kmp`; keep `KONAN_DATA_DIR`. |
 | `payloads/kmp/build-app.sh` | Build the app through the RN/xcode routing table; never the generic path for an RN app. |
 | `payloads/xcode/` | sweetpad, `linux-bin`, `xcbuild`, `xcarchive`, `xcframework`; own SDK view; no mutation of the RN SDK. |
+| `payloads/rust/` | Private rustup and targets; SDK and clang from `$IDEV_HOME`; standalone xcrun; `build.py` on private Python. |
 | `internal/tools/installers/cocoapods/` | Portable Ruby + `gems.lock`; no system Ruby, `gem`, Bundler or `python3`; `linux.rb`, `node-linux.js`, shims; one Node preload; RN wrapper and private-Python Expo patch. |
 | `internal/manager/auth/` | `xtool auth status` only; never login/logout; fail closed when the state target is absent. |
 | `internal/platform/config/state_env.go` | Auth and pairing paths are exposed through the symlink/bind mount; do not change `HOME` for xtool. |
@@ -259,6 +266,7 @@ port.
 | Expo | `idev expo ...` | exists |
 | React Native | `idev rn ...` | exists |
 | KMP | `idev kmp ...` | exists |
+| Rust | `idev rust setup|build ...` | exists |
 | host-manifests | `idev host-manifests ...` | exists |
 | simview | `idev simview ...` | exists |
 | machoload | `idev machoload ...` | exists |

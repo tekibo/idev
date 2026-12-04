@@ -17,7 +17,14 @@ func flowsStep(cfg config.Config, info project.Info) Step {
 		if flow == "" {
 			return Step{ID: "flows", Label: "Flows", Done: true, Detail: "no optional flow needed"}
 		}
-		return Step{ID: "flows", Label: "Flows", Detail: "no flow selected", Command: "idev setup --flow " + flow}
+		if flow == "rust" && flowInstalled(cfg, flow) {
+			return Step{ID: "flows", Label: "Flows", Done: true, Detail: "rust arm installed"}
+		}
+		command := "idev setup --flow " + flow
+		if flow == "rust" {
+			command = "idev rust setup"
+		}
+		return Step{ID: "flows", Label: "Flows", Detail: "no flow selected", Command: command}
 	}
 	missing := []string{}
 	for _, flow := range flows.Flows {
@@ -46,6 +53,8 @@ func flowFor(kind project.Kind) string {
 		return "kmp"
 	case project.Dotnet:
 		return "dotnet"
+	case project.Rust:
+		return "rust"
 	}
 	return ""
 }
@@ -60,6 +69,9 @@ func flowInstalled(cfg config.Config, flow string) bool {
 		return config.IsFile(cfg.Path("react-native", "tools", "node-darwin.js"))
 	case "dotnet":
 		return config.IsExec(cfg.DotnetBin()) && config.IsFile(cfg.DotnetWorkloadFile())
+	case "rust":
+		return config.IsFile(cfg.Path("rust", "payload", "build.py")) && config.IsExec(cfg.RustcBin()) &&
+			cfg.RustTargetsInstalled()
 	}
 	return true
 }

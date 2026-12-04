@@ -61,7 +61,7 @@ func (s *Service) SetupPayloads(ctx context.Context, names []string, stdout io.W
 		if !ok {
 			return result, os.ErrNotExist
 		}
-		target := s.Config.Path(name)
+		target := s.Config.PayloadPath(name)
 		switch name {
 		case "react-native":
 			result.ReactNative = target

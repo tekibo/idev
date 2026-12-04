@@ -37,6 +37,7 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 		privateTool("private.swift", cfg, "swift", "install the private Swift toolchain"),
 		nodeCheck(cfg, runner),
 		dotnetCheck(cfg, runner),
+		rustCheck(cfg, runner),
 		privatePython(cfg, runner),
 		privatePymobile(cfg, runner),
 		cocoapodsCheck(cfg, runner),

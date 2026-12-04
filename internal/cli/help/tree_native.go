@@ -7,6 +7,7 @@ func nativeCommands() []*Command {
 		lspCommand(),
 		flutterCommand(),
 		dotnetCommand(),
+		rustCommand(),
 		shipCommand(),
 		xcarchiveCommand(),
 		shipMacCommand(),

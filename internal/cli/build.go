@@ -64,6 +64,8 @@ func Build(args []string) int {
 		return KMP(armArgs)
 	case "dotnet":
 		return Dotnet(armArgs)
+	case "rust":
+		return Rust(armArgs)
 	default:
 		fmt.Fprintf(os.Stderr, "idev build: no arm for %q\n", route.Arm)
 		return 2

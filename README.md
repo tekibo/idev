@@ -88,6 +88,7 @@ verifies the release SHA-256 and writes `~/.local/bin/idev`; set
 | Flutter | `idev flutter build`, `idev flutter ship` |
 | KMP | `idev kmp` |
 | .NET for iOS | `idev dotnet build`, `idev dotnet doctor` |
+| Rust | `idev rust setup`, `idev rust build` |
 | Xcode tools | `idev setup --xcode`, `idev setup --xcode-tools` |
 | Devices | `idev devices`, `idev install-app`, `idev launch-app`, `idev simctl-remote` |
 | Apple account (read-only) | `idev auth status`, `idev auth migrate`, `idev auth confirm` |
@@ -102,9 +103,9 @@ subcommands.
 ### Build routing
 
 `idev build` detects the current project (or `--project DIR`) and runs the
-matching arm: xtool for SwiftUI, RN for React Native, Expo, Flutter, KMP, or
-.NET for iOS. Unknown kinds and the generic xcode arm are refused with a
-one-line reason.
+matching arm: xtool for SwiftUI, RN for React Native, Expo, Flutter, KMP,
+.NET for iOS, or Rust. Unknown kinds and the generic xcode arm are refused
+with a one-line reason.
 `idev build --json` reports the detected kind and route without building;
 `idev build --dry-run` prints the same route as text. Arguments after `--` are
 passed to the arm.
@@ -136,7 +137,7 @@ them, and keeps the SDK, auth, config, state, xips, and installed payloads. Use
 
 `idev agents install` writes the embedded skill to `$IDEV_HOME/skills/idev` and
 links it into `~/.claude/skills` and `~/.agents/skills`. The skill covers setup,
-updates, cleanup, SwiftUI, Expo, React Native, Flutter, KMP, the xcode arm,
+updates, cleanup, SwiftUI, Expo, React Native, Flutter, KMP, Rust, the xcode arm,
 devices, shipping, the iPad viewer, and troubleshooting. `idev agents status`
 reports a stale copy.
 
