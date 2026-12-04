@@ -85,6 +85,11 @@ them; a bind mount is the fallback for a tool with a hardcoded path.
 - Flutter, KMP, dotnet, rust, shells: `$IDEV_HOME/<arm>`
 - pymobiledevice3: `$IDEV_HOME/pymobile3-venv`
 - CocoaPods: `$IDEV_HOME/cocoapods`
+
+The pymobiledevice3 venv is authoritative under the private root. An existing
+`$HOME/pymobile3-venv` symlink that resolves into `$IDEV_HOME/pymobile3-venv`
+is honoured read-only for older scripts; setup, update and uninstall never
+create, rewrite or remove it.
 - Agent skill: `$IDEV_HOME/skills/idev`
 - Xcode.xip: `$IDEV_HOME/xcode`
 

@@ -70,8 +70,10 @@ idev setup --swift-build
 ```
 
 `--dry-run` prints the command without running it. `--pymobile` installs the
-private Python first when it is absent, then creates the venv with no system
-`python3`, `pip`, `venv` or package manager.
+private Python first when it is absent, then creates the venv under
+`$IDEV_HOME/pymobile3-venv` with no system `python3`, `pip`, `venv` or package
+manager. An existing `$HOME/pymobile3-venv` symlink into the private root is
+honoured read-only, but setup never creates or modifies it.
 
 ## Auth state
 

@@ -27,23 +27,9 @@ func pythonPaths(cfg config.Config) []string {
 	return []string{cfg.PythonRoot(), cfg.PythonLink(), cfg.PythonAlias()}
 }
 
-// pymobilePaths returns the private venv, its link, and the compat link.
+// pymobilePaths returns the private venv and its manager link.
 func pymobilePaths(cfg config.Config) []string {
-	paths := []string{cfg.PymobileRoot(), cfg.Path("bin", "pymobiledevice3")}
-	if compat := pymobileCompat(cfg); compat != "" {
-		paths = append(paths, compat)
-	}
-	return paths
-}
-
-// pymobileCompat returns the apple-dev venv link when idev owns it.
-func pymobileCompat(cfg config.Config) string {
-	link := filepath.Join(config.UserHome(), "pymobile3-venv")
-	target, err := os.Readlink(link)
-	if err != nil || target != cfg.PymobileRoot() {
-		return ""
-	}
-	return link
+	return []string{cfg.PymobileRoot(), cfg.Path("bin", "pymobiledevice3")}
 }
 
 // cocoapodsPaths returns the private gem tree and its wrapper.

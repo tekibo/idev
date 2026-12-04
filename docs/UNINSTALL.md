@@ -60,6 +60,8 @@ them.
   the `~/.config/xtool` and `~/.pymobiledevice3` shims, unless `--purge-auth`
   is used
 - `$IDEV_HOME/xcode` and `Xcode.xip`
+- an existing `$HOME/pymobile3-venv` compatibility symlink; idev never creates
+  or removes it
 - `~/.local/share/xtool` (an older xtool sign-in; not read by current xtool)
 - `~/.appstoreconnect`
 - the `<!-- idev:begin -->` section in agent instructions; run
