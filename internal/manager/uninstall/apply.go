@@ -22,10 +22,8 @@ func ApplyProgress(ctx context.Context, report Report, progress func(int, int)) 
 		Home:           report.Home,
 		Kept:           report.Keep,
 		KeptComponents: keptComponents(report.Components),
-		System:         report.System,
 		Configs:        report.Configs,
 		ProjectData:    report.ProjectData,
-		SystemErr:      report.SystemErr,
 	}
 	applyErr := removeAll(ctx, &receipt, report, progress)
 	if applyErr != nil {

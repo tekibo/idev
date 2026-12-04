@@ -4,23 +4,19 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/tekibo/idev/internal/platform/config"
 )
 
-// registerShim creates one user-facing xtool shim with the manager environment.
-func registerShim(cfg config.Config) (string, bool, error) {
-	dir := filepath.Join(config.UserHome(), ".local", "bin")
-	if err := os.MkdirAll(dir, 0755); err != nil {
+// writeShim creates the private xtool wrapper. It never writes outside
+// $IDEV_HOME.
+func writeShim(cfg config.Config) (string, bool, error) {
+	path := cfg.XtoolLink()
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 		return "", false, err
 	}
-	path := filepath.Join(dir, "xtool")
-	if data, err := os.ReadFile(path); err == nil && !strings.Contains(string(data), "idev xtool shim") {
-		return "", false, fmt.Errorf("%s exists and is not the idev shim", path)
-	}
 	swiftBin := cfg.SwiftBin()
-	script := fmt.Sprintf(`#!/usr/bin/env bash
+	script := fmt.Sprintf(`#!/bin/sh
 # idev xtool shim
 export IDEV_HOME=%q
 export IDEV_SWIFT_BIN=%q
@@ -35,13 +31,13 @@ exec %q "$@"
 		cfg.Path(".cache"), cfg.Path(".cache", "xtool"),
 		swiftBin+":"+cfg.Path("bin"),
 		cfg.SwiftLib()+":"+cfg.Path("lib", "compat")+":"+cfg.Path("lib"),
-		cfg.Path("bin", "xtool"))
+		cfg.XtoolBin())
 	if err := os.WriteFile(path, []byte(script), 0755); err != nil {
 		return "", false, err
 	}
 	onPath := false
 	for _, entry := range filepath.SplitList(os.Getenv("PATH")) {
-		if filepath.Clean(entry) == dir {
+		if filepath.Clean(entry) == filepath.Dir(path) {
 			onPath = true
 			break
 		}

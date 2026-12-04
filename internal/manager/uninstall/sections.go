@@ -18,12 +18,3 @@ func userConfigs(userHome string) []Config {
 func projectData() []string {
 	return []string{"Project files", "node_modules", "ios/Pods", "build outputs"}
 }
-
-// systemPackages maps the app-owned changeset package list to the report rows.
-func systemPackages(names []string) []SystemPackage {
-	packages := make([]SystemPackage, 0, len(names))
-	for _, name := range names {
-		packages = append(packages, SystemPackage{Package: name})
-	}
-	return packages
-}

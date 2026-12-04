@@ -10,7 +10,9 @@ import (
 func printDoctor(report manager.DoctorReport) {
 	fmt.Printf("idev %s\n", report.Version)
 	fmt.Printf("home:    %s\n", report.Home)
-	fmt.Printf("manager: %s\n", report.Manager)
+	if report.HostFloor != nil {
+		fmt.Printf("host:    %s\n", report.HostFloor.Host)
+	}
 	fmt.Printf("distro:  %s\n", report.Distro)
 	lastClass := ""
 	for _, check := range report.Checks {
@@ -33,12 +35,6 @@ func printDoctor(report manager.DoctorReport) {
 		if detail != "" {
 			fmt.Printf("       %s\n", detail)
 		}
-	}
-	if len(report.SystemPlan.Packages) > 0 && report.SystemPlan.Command != "" {
-		fmt.Printf("\nsystem command:\n  %s\n", report.SystemPlan.Command)
-	}
-	if report.SystemPlan.Blocked != "" {
-		fmt.Printf("blocked: %s\n", report.SystemPlan.Blocked)
 	}
 	if next := doctorNext(report); next != "" {
 		fmt.Printf("\nnext: %s\n", next)
@@ -89,7 +85,7 @@ func doctorLabel(id string) string {
 	if label, ok := labels[id]; ok {
 		return label
 	}
-	for _, prefix := range []string{"system.", "project.", "device.", "auth."} {
+	for _, prefix := range []string{"host.", "system.", "project.", "device.", "auth."} {
 		if strings.HasPrefix(id, prefix) {
 			return strings.ReplaceAll(strings.TrimPrefix(id, prefix), "_", "-")
 		}
@@ -98,8 +94,8 @@ func doctorLabel(id string) string {
 }
 
 func doctorNext(report manager.DoctorReport) string {
-	if len(report.SystemPlan.Packages) > 0 {
-		return "idev system apply"
+	if report.HostFloor != nil && !report.HostFloor.OK {
+		return "idev system plan"
 	}
 	for _, check := range report.Checks {
 		if check.OK() {

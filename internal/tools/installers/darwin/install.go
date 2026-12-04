@@ -30,7 +30,7 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 	if err := validate(cfg, spec); err != nil {
 		return Result{}, err
 	}
-	if !force && config.IsExec(filepath.Join(spec.ToolsBin, "actool")) && config.IsExec(spec.OAMServer) {
+	if !force && toolsInstalled(spec) && config.IsExec(spec.OAMServer) {
 		if err := patchSDK(cfg, runner, spec, stdout, stderr); err != nil {
 			return Result{}, err
 		}

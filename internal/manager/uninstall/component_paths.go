@@ -19,10 +19,7 @@ func swiftPaths(cfg config.Config) []string {
 // xtoolPaths returns every xtool build root and the manager link.
 func xtoolPaths(cfg config.Config) []string {
 	paths := scanDirs(cfg.Path("lib", "xtool"), "")
-	return append(paths,
-		cfg.Path("bin", "xtool"),
-		filepath.Join(config.UserHome(), ".local", "bin", "xtool"),
-	)
+	return append(paths, cfg.Path("bin", "xtool"))
 }
 
 // pythonPaths returns the portable Python root and its manager links.

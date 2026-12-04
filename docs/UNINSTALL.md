@@ -50,8 +50,6 @@ idev will no longer update them.
 - Swift Build and the React Native engine
 - `$IDEV_HOME/config`, `state`, and `cache`
 - `~/.local/bin/idev` when it is the installed binary
-- `~/.local/bin/xtool` when it is the idev shim
-- `~/.local/bin/pymobiledevice3` when it is the idev link
 
 ## Kept
 
