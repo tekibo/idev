@@ -44,6 +44,11 @@ The private Node check runs `$IDEV_HOME/node/bin/node --version` and reports tha
 version in text and JSON. A missing executable, or one that differs from the
 lock pin, fails the check with the expected path.
 
+`private.dotnet` runs `$IDEV_HOME/dotnet/sdk/dotnet --version` and reports the
+SDK version plus the recorded iOS workload. A missing SDK, workload record,
+startup hook, or Xcode.app stand-in is a WARN with the `idev setup --flow dotnet`
+hint; the arm is optional and does not fail the whole doctor.
+
 `private.rust` reports the private rustc version and the installed
 `aarch64-apple-ios` / `aarch64-apple-ios-sim` targets. It is optional on hosts
 without a Rust project; `idev rust setup` installs the toolchain.

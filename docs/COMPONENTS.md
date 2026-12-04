@@ -88,6 +88,7 @@ Darwin SDK's `ld64.lld`.
 | `react-native` | `package.json` with `react-native` | `idev rn build-ios` |
 | `flutter` | `pubspec.yaml` | `idev flutter build <dir>` |
 | `kmp` | Gradle settings plus a Kotlin Multiplatform module, or an xtool app whose `xtool.env` sets `KMP_GRADLE_ROOT` | `idev kmp <dir>`, `idev kmp build-app` |
+| `dotnet` | `.csproj` with a `net*-ios` target framework | `idev dotnet build` |
 | `rust` | `Cargo.toml` (or `src-tauri/Cargo.toml`) with a package name | `idev rust build <dir>` |
 
 An Xcode project is refused until the generic xcode arm lands; run
@@ -117,6 +118,7 @@ external prerequisites. idev does not install a JDK or Gradle, and `idev
 doctor` reports the JDK it finds or the missing prerequisite. `--simulator`
 builds the `.app` and installs it only into a booted simulator; with no booted
 simulator the artifact is kept and the row is build-only (ship exits 3).
+
 
 ## .NET arm
 

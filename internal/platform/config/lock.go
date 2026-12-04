@@ -66,6 +66,7 @@ type IdevLock struct {
 	Ruby            BinaryPin     `json:"ruby"`
 	SwiftBuild      SwiftBuildPin `json:"swift_build"`
 	Node            NodePin       `json:"node"`
+	Dotnet          DotnetPin     `json:"dotnet"`
 	Rust            RustPin       `json:"rust"`
 }
 
@@ -104,11 +105,8 @@ func LoadLock() (Lock, error) {
 	if lock.Idev.SwiftBuild.SHA == "" {
 		return Lock{}, errors.New("lock: Swift Build pin is empty")
 	}
-	node := lock.Idev.Node
-	if node.Version == "" || node.Shasums.URL == "" || node.Shasums.SHA256 == "" ||
-		node.AMD64.URL == "" || node.AMD64.SHA256 == "" ||
-		node.ARM64.URL == "" || node.ARM64.SHA256 == "" {
-		return Lock{}, errors.New("lock: Node pin is empty")
+	if err := validateIdevPins(lock.Idev); err != nil {
+		return Lock{}, err
 	}
 	if err := validateRust(lock.Idev.Rust); err != nil {
 		return Lock{}, err

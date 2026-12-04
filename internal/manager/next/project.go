@@ -45,6 +45,8 @@ func action(info project.Info) string {
 			return "idev kmp build-app --device"
 		}
 		return "idev kmp"
+	case project.Dotnet:
+		return "idev dotnet build"
 	case project.Rust:
 		return "idev rust build"
 	case project.Xcode:

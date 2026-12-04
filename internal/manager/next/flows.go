@@ -51,6 +51,8 @@ func flowFor(kind project.Kind) string {
 		return "flutter"
 	case project.KMP:
 		return "kmp"
+	case project.Dotnet:
+		return "dotnet"
 	case project.Rust:
 		return "rust"
 	}
@@ -65,6 +67,8 @@ func flowInstalled(cfg config.Config, flow string) bool {
 		return config.IsFile(cfg.Path("kmp", "build-framework.sh"))
 	case "reactnative":
 		return config.IsFile(cfg.Path("react-native", "tools", "node-darwin.js"))
+	case "dotnet":
+		return config.IsExec(cfg.DotnetBin()) && config.IsFile(cfg.DotnetWorkloadFile())
 	case "rust":
 		return config.IsFile(cfg.Path("rust", "payload", "build.py")) && config.IsExec(cfg.RustcBin()) &&
 			cfg.RustTargetsInstalled()

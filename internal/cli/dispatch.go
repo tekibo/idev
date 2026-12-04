@@ -1,17 +1,10 @@
 package cli
 
-import (
-	"fmt"
-
-	"github.com/tekibo/idev/internal/manager"
-)
-
 // dispatch runs one parsed command.
 func dispatch(args []string) int {
 	switch args[0] {
 	case "version", "-v", "--version":
-		fmt.Printf("idev %s\n", manager.New().Version())
-		return 0
+		return Version()
 	case "setup":
 		return Setup(args[1:])
 	case "next":
@@ -38,6 +31,8 @@ func dispatch(args []string) int {
 		return SDK(args[1:])
 	case "xcode":
 		return Xcode(args[1:])
+	case "xcodebuild":
+		return XcodeBuild(args[1:])
 	case "new":
 		return NewProject(args[1:])
 	case "config":

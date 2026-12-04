@@ -52,8 +52,8 @@ func shipCommand() *Command {
 		Group:   "Build & Run",
 		Summary: "Build and ship an xtool SwiftUI app.",
 		Usage:   "idev ship [--upload] [--xcarchive [PATH]] | [--device [TEAMID]] | [--simulator] [--xcode-version V] [--xcode-build B]",
-		Description: "The xtool SwiftUI path only. React Native and Expo projects are refused; " +
-			"ship them through idev rn or idev expo.",
+		Description: "The xtool SwiftUI path. React Native projects route through idev rn and accept " +
+			"--xcarchive and --simulator (the RN simulator layout is build-only on Linux); Expo projects are refused and use idev expo.",
 		Options: []Option{
 			opt("--upload", "Sign with the App Store identity and upload; needs ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH."),
 			opt("--xcarchive [PATH]", "Also write a standard .xcarchive with Products, dSYMs, and Info.plist."),
