@@ -44,30 +44,62 @@ type RustPin struct {
 	ARM64         ArchivePin `json:"arm64"`
 }
 
+// NativescriptPin is the pinned NativeScript/ios metadata-generator source.
+type NativescriptPin struct {
+	Repo   string `json:"repo"`
+	Commit string `json:"commit"`
+}
+
+// SourcePin is one pinned source build: the repository, release tag and commit.
+type SourcePin struct {
+	Repo    string `json:"repo"`
+	Version string `json:"version"`
+	Commit  string `json:"commit"`
+}
+
+// XcodeToolsPin is the Carthage, XcodeGen and Tuist source pins.
+type XcodeToolsPin struct {
+	Carthage SourcePin `json:"carthage"`
+	Xcodegen SourcePin `json:"xcodegen"`
+	Tuist    SourcePin `json:"tuist"`
+}
+
+// ShellsPin is the npm CLI version pin for the JavaScript shells.
+type ShellsPin struct {
+	Registry     string `json:"registry"`
+	CapacitorCLI string `json:"capacitor_cli"`
+	CordovaCLI   string `json:"cordova_cli"`
+}
+
 // AppleDevLock is the maintainer provenance lock.
 type AppleDevLock struct {
-	Repo      string    `json:"repo"`
-	Commit    string    `json:"commit"`
-	XtoolRepo string    `json:"xtool_repo"`
-	XtoolSHA  string    `json:"xtool_sha"`
-	OamRepo   string    `json:"oam_repo"`
-	OamSHA    string    `json:"oam_sha"`
-	SDKStamp  string    `json:"sdk_stamp"`
-	Rcodesign BinaryPin `json:"rcodesign"`
-	Ipsw      BinaryPin `json:"ipsw"`
+	Repo          string            `json:"repo"`
+	Commit        string            `json:"commit"`
+	XtoolRepo     string            `json:"xtool_repo"`
+	XtoolSHA      string            `json:"xtool_sha"`
+	OamRepo       string            `json:"oam_repo"`
+	OamSHA        string            `json:"oam_sha"`
+	SDKStamp      string            `json:"sdk_stamp"`
+	MultiPlatform MultiPlatformLock `json:"multi_platform"`
+	Rcodesign     BinaryPin         `json:"rcodesign"`
+	Ipsw          BinaryPin         `json:"ipsw"`
 }
 
 // IdevLock is the maintainer pin for the React Native and Expo stack.
 type IdevLock struct {
-	Python          BinaryPin     `json:"python"`
-	Pymobiledevice3 string        `json:"pymobiledevice3"`
-	Cocoapods       string        `json:"cocoapods"`
-	Ruby            BinaryPin     `json:"ruby"`
-	SwiftBuild      SwiftBuildPin `json:"swift_build"`
-	Node            NodePin       `json:"node"`
-	Sweetpad        BinaryPin     `json:"sweetpad"`
-	Dotnet          DotnetPin     `json:"dotnet"`
-	Rust            RustPin       `json:"rust"`
+	Python          BinaryPin       `json:"python"`
+	Pymobiledevice3 string          `json:"pymobiledevice3"`
+	Cocoapods       string          `json:"cocoapods"`
+	Ruby            BinaryPin       `json:"ruby"`
+	SwiftBuild      SwiftBuildPin   `json:"swift_build"`
+	Node            NodePin         `json:"node"`
+	Sweetpad        BinaryPin       `json:"sweetpad"`
+	Dotnet          DotnetPin       `json:"dotnet"`
+	Rust            RustPin         `json:"rust"`
+	Nativescript    NativescriptPin `json:"nativescript"`
+	Games           GamesPin        `json:"games"`
+	XcodeTools      XcodeToolsPin   `json:"xcode_tools"`
+	Shells          ShellsPin       `json:"shells"`
 }
 
 // Lock is the pinned upstream provenance and idev stack.

@@ -47,7 +47,7 @@ type Example struct {
 func Root() *Command {
 	return &Command{
 		Name:     "idev",
-		Summary:  "Native iOS build manager for xtool, Expo, React Native, Flutter, KMP, and Rust on Linux.",
+		Summary:  "Native iOS build manager for xtool, Expo, React Native, NativeScript, Flutter, KMP, and Rust on Linux.",
 		Usage:    "idev [--json] <command> [options]",
 		Options:  globalOptions(),
 		Env:      globalEnv(),

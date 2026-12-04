@@ -43,7 +43,7 @@ func NewProject(args []string) int {
 	if !skipSetup {
 		rest = append(rest, "--skip-setup")
 	}
-	code := runXtool(append([]string{"new"}, rest...))
+	code := runXtool(append([]string{"new"}, rest...), false)
 	if code != 0 || bundleID == "" {
 		return code
 	}

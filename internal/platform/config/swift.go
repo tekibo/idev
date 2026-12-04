@@ -32,6 +32,9 @@ func (c Config) BaseEnv() []string {
 
 func (c Config) baseOverrides() map[string]string {
 	pathParts := []string{c.RuntimeBin()}
+	if c.MultiPlatformActive() {
+		pathParts = append(pathParts, c.MultiPlatformXtoolRoot())
+	}
 	if node := c.NodePathEntry(); node != "" {
 		pathParts = append(pathParts, node)
 	}
@@ -46,6 +49,9 @@ func (c Config) baseOverrides() map[string]string {
 		overrides[key] = value
 	}
 	libs := c.SwiftLib() + string(os.PathListSeparator) + c.Path("lib", "compat") + string(os.PathListSeparator) + c.Path("lib")
+	if c.MultiPlatformActive() {
+		libs = c.MultiPlatformXtoolRoot() + string(os.PathListSeparator) + libs
+	}
 	if existing := os.Getenv("LD_LIBRARY_PATH"); existing != "" {
 		libs += string(os.PathListSeparator) + existing
 	}
@@ -78,7 +84,12 @@ func (c Config) SwiftEnvWith(extra map[string]string) []string {
 // SwiftPM's SwiftBuild backend registers the SDK platforms itself; a
 // DEVELOPER_DIR makes it register the same platforms twice.
 func (c Config) SwiftBuildEnv() []string {
-	env := c.SwiftEnv()
+	return c.SwiftBuildEnvWith(nil)
+}
+
+// SwiftBuildEnvWith is SwiftBuildEnv with extra overrides.
+func (c Config) SwiftBuildEnvWith(extra map[string]string) []string {
+	env := c.SwiftEnvWith(extra)
 	filtered := make([]string, 0, len(env))
 	for _, entry := range env {
 		if strings.HasPrefix(entry, "DEVELOPER_DIR=") {

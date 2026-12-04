@@ -7,6 +7,49 @@
     "oam_repo": "https://github.com/joshuaswarren/OpenAppleMacros",
     "oam_sha": "cb003a1763b08947dd37376ed8240cbfb4745c32",
     "sdk_stamp": "epoch=4,darwinTools=1.1.0,oam=1.4.1",
+    "multi_platform": {
+      "xtool_repo": "https://github.com/x86sim/xtool",
+      "xtool_sha": "0a2b5d077d44daf97789573602e8858d2c0e9024",
+      "xtool_url": "https://github.com/x86sim/xtool/archive/0a2b5d077d44daf97789573602e8858d2c0e9024.tar.gz",
+      "xtool_sha256": "a0fa0417f78420b363e99ac3a18ca66de116bb0ed841567c6ae693307f888085",
+      "sdk_stamp": "epoch=6,darwinTools=1.2.0-x86sim.1,oam=1.4.1",
+      "darwin_tools": {
+        "version": "1.2.0-x86sim.1",
+        "repo": "https://github.com/x86sim/darwin-tools-linux-llvm",
+        "commit": "b15c86a5b74914caeebddcd0663c4e3d0ff0b0cc",
+        "llvm_repo": "https://github.com/x86sim/llvm-project",
+        "llvm_commit": "71b333ea9f71eac7078d389e991344315b29db53",
+        "amd64": {
+          "url": "https://github.com/x86sim/darwin-tools-linux-llvm/releases/download/v1.2.0-x86sim.1/toolset-x86_64.tar.gz",
+          "sha256": "006f51328fb59c02e9f0a2c23d8784188fdc302733f432ffd66a4b5ca79fcb28"
+        },
+        "arm64": {
+          "url": "https://github.com/x86sim/darwin-tools-linux-llvm/releases/download/v1.2.0-x86sim.1/toolset-aarch64.tar.gz",
+          "sha256": "fd2005d53c7357e3578787e8bf48cbcc1458ec0c360b1808418282a583131cb6"
+        }
+      },
+      "assetkit": {
+        "repo": "https://github.com/x86sim/AssetKit",
+        "commit": "ef657de4db8f395d5510efe997cecec8f94e2cea",
+        "swift_png_commit": "8a0bcd4df5e4b307c804937776a56dd6ecdf6396",
+        "h_commit": "aa3626829160917d4378330617971977cbd78f5b"
+      },
+      "oam_runtime": {
+        "version": "1.4.1",
+        "amd64": {
+          "url": "https://github.com/xtool-org/OpenAppleMacros/releases/download/v1.4.1/OpenAppleMacrosServer-x86_64.tar.gz",
+          "sha256": "2d80c922d0873dd8b0a85e19d10bd7f42a1aea3db3a85f7b6edf56fe9b687a21"
+        },
+        "arm64": {
+          "url": "https://github.com/xtool-org/OpenAppleMacros/releases/download/v1.4.1/OpenAppleMacrosServer-aarch64.tar.gz",
+          "sha256": "c57bfabd6236b499998ec9c1f9e4017b014d925253fbc4aec20321a3f78c3f66"
+        }
+      },
+      "xcode": {
+        "min_version": "27.0",
+        "verified": "27.2 (27B52)"
+      }
+    },
     "rcodesign": {
       "version": "0.29.0",
       "amd64": {
@@ -70,6 +113,23 @@
         "sha256": "6dcd20f8d021fc52c490b8f5a6da804cf1e696219eed1206d511b0704135ff86"
       }
     },
+    "xcode_tools": {
+      "carthage": {
+        "repo": "https://github.com/Carthage/Carthage",
+        "version": "0.40.0",
+        "commit": "e33e133a5427129b38bfb1ae18d8f56b29a93204"
+      },
+      "xcodegen": {
+        "repo": "https://github.com/yonaskolb/XcodeGen",
+        "version": "2.49.0",
+        "commit": "45ad520d50c26f42b0f4e823e8dd5e18e3ae27c9"
+      },
+      "tuist": {
+        "repo": "https://github.com/tuist/tuist",
+        "version": "4.218.5",
+        "commit": "d6ea260c244b3221900880ccfbd4a5c081c85a31"
+      }
+    },
     "node": {
       "version": "26.14.0",
       "shasums": {
@@ -118,6 +178,37 @@
         "url": "https://static.rust-lang.org/rustup/archive/1.29.3/aarch64-unknown-linux-gnu/rustup-init",
         "sha256": "9f608c142e0e38a78957d0661ba1dfaf0b6fb37184cfaa4b9a0aa57af6184282"
       }
+    },
+    "nativescript": {
+      "repo": "https://github.com/NativeScript/ios.git",
+      "commit": "1947334ef7400d05eba37982ac21c50cda5e1688"
+    },
+    "games": {
+      "godot": {
+        "version": "4.7.2",
+        "editor": {
+          "x86_64": {
+            "url": "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip",
+            "sha256": "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4",
+            "sha512": "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
+          },
+          "arm64": {
+            "url": "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.arm64.zip",
+            "sha256": "5dd0d86405cf7e8adf79fb6377b38ba682a2846cb378ffe5364f38c01ad29b9d",
+            "sha512": "dd59918da086bd49bde2f5450b5e567ff8650cbde9abbd7b8f4ca1197ff8c609baa38834666d032deafb47099078d7822279e2a0e06e5665745468f26533e7e2"
+          }
+        },
+        "templates": {
+          "url": "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz",
+          "sha256": "f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011",
+          "sha512": "ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079"
+        }
+      }
+    },
+    "shells": {
+      "registry": "https://registry.npmjs.org",
+      "capacitor_cli": "8.6.3",
+      "cordova_cli": "13.0.0"
     }
   },
   "runtime": {

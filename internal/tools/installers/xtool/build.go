@@ -11,6 +11,10 @@ import (
 )
 
 func build(cfg config.Config, runner execx.Runner, source string, stdout, stderr io.Writer) error {
+	return buildWithEnv(cfg, runner, source, cfg.XtoolBuildEnv(), stdout, stderr)
+}
+
+func buildWithEnv(cfg config.Config, runner execx.Runner, source string, env []string, stdout, stderr io.Writer) error {
 	swift := filepath.Join(cfg.SwiftBin(), "swift")
 	if !config.IsExec(swift) {
 		return ErrSwiftMissing
@@ -19,18 +23,22 @@ func build(cfg config.Config, runner execx.Runner, source string, stdout, stderr
 		Name:   swift,
 		Args:   []string{"build", "-c", "release", "--product", "xtool", "-Xswiftc", "-no-toolchain-stdlib-rpath"},
 		Dir:    source,
-		Env:    cfg.XtoolBuildEnv(),
+		Env:    env,
 		Stdout: stdout,
 		Stderr: stderr,
 	})
 }
 
 func binPath(cfg config.Config, runner execx.Runner, source string) (string, error) {
+	return binPathWithEnv(cfg, runner, source, cfg.XtoolBuildEnv())
+}
+
+func binPathWithEnv(cfg config.Config, runner execx.Runner, source string, env []string) (string, error) {
 	output, err := runner.Output(execx.Command{
 		Name: filepath.Join(cfg.SwiftBin(), "swift"),
 		Args: []string{"build", "-c", "release", "--show-bin-path"},
 		Dir:  source,
-		Env:  cfg.XtoolBuildEnv(),
+		Env:  env,
 	})
 	if err != nil {
 		return "", err

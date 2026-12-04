@@ -1,8 +1,31 @@
 #!/usr/bin/env bash
-# Flutter only asks this for the Xcode version.
-v=$(ls "$HOME"/.cache/xtool/darwin-*.xtoolsdk.version.plist 2>/dev/null | tail -n1)
-if [ -n "$v" ]; then
-  python3 -c 'import plistlib,sys; p=plistlib.load(open(sys.argv[1],"rb")); print("Xcode", p["CFBundleShortVersionString"]); print("Build version", p["ProductBuildVersion"])' "$v"
-else
-  echo "Xcode 27.0"; echo "Build version 27A266a"
+# xcodebuild on Linux. -version answers from the Darwin SDK bundle (Flutter asks
+# it); workspace, project and Swift package builds go to the xcode arm's
+# tools/xcbuild.py, which also serves CocoaPods script phases.
+here=$(dirname "$(readlink -f "$0")")
+idev_home=${IDEV_HOME:-$(dirname "$(dirname "$here")")}
+sdkb=${DARWIN_SDK_BUNDLE:-$idev_home/.config/swiftpm/swift-sdks/darwin.artifactbundle}
+
+case " $* " in
+  *" -version "* | " " | "  ")
+    for v in "$sdkb/Xcode.app/Contents/version.plist" "$sdkb/version.plist"; do
+      [ -f "$v" ] || continue
+      exec python3 -c 'import plistlib,sys
+p = plistlib.load(open(sys.argv[1], "rb"))
+print("Xcode", p["CFBundleShortVersionString"])
+print("Build version", p["ProductBuildVersion"])' "$v"
+    done
+    echo "xcodebuild: no SDK version at $sdkb; run idev setup --xcode" >&2
+    exit 2 ;;
+esac
+
+xcbuild=$idev_home/xcode/arm/tools/xcbuild.py
+if [ -f "$xcbuild" ]; then
+  py=$idev_home/python/bin/python3
+  [ -x "$py" ] || py=$(command -v python3 || true)
+  [ -n "$py" ] || { echo "xcodebuild: private Python missing; run idev setup --python" >&2; exit 2; }
+  exec "$py" "$xcbuild" "$@"
 fi
+[ -x "$idev_home/xcode/bin/xcodebuild" ] && exec "$idev_home/xcode/bin/xcodebuild" "$@"
+echo "xcodebuild: the xcode arm is missing at $idev_home/xcode; run idev setup --xcode" >&2
+exit 2

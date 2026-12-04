@@ -47,5 +47,10 @@ func (s *Service) applyPayload(ctx context.Context, manifestFile release.Manifes
 			return err
 		}
 	}
+	if component == "shells" {
+		if _, err := s.Components.InstallShells(ctx, true, stdout); err != nil {
+			return err
+		}
+	}
 	return core.RecordComponents(s.Config.Home, map[string]string{component: item.Version})
 }

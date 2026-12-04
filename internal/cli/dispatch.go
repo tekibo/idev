@@ -23,6 +23,8 @@ func dispatch(args []string) int {
 		return Auth(args[1:])
 	case "xtool":
 		return Xtool(args[1:])
+	case "xtool-mp":
+		return XtoolMultiPlatform(args[1:])
 	case "swift":
 		return Swift(args[1:])
 	case "ds":
@@ -35,6 +37,12 @@ func dispatch(args []string) int {
 		return XcodeBuild(args[1:])
 	case "xcbuild":
 		return Xcbuild(args[1:])
+	case "carthage":
+		return Carthage(args[1:])
+	case "xcodegen":
+		return XcodeGen(args[1:])
+	case "tuist":
+		return Tuist(args[1:])
 	case "new":
 		return NewProject(args[1:])
 	case "config":
@@ -65,6 +73,8 @@ func dispatch(args []string) int {
 		return Ship(args[1:])
 	case "xcarchive":
 		return XCArchive(args[1:])
+	case "xcframework":
+		return Xcframework(args[1:])
 	case "ship-mac":
 		return ShipMac(args[1:])
 	case "simctl-remote":

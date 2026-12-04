@@ -25,6 +25,9 @@ func validateLock(lock Lock) error {
 	if lock.Idev.SwiftBuild.SHA == "" {
 		return errors.New("lock: Swift Build pin is empty")
 	}
+	if err := validateMultiPlatform(lock.AppleDev.MultiPlatform); err != nil {
+		return err
+	}
 	if err := validateIdevPins(lock.Idev); err != nil {
 		return err
 	}
@@ -35,6 +38,12 @@ func validateLock(lock Lock) error {
 	}
 	if err := validateRust(lock.Idev.Rust); err != nil {
 		return err
+	}
+	if err := validateGames(lock.Idev.Games); err != nil {
+		return err
+	}
+	if lock.Idev.Shells.CapacitorCLI == "" || lock.Idev.Shells.CordovaCLI == "" {
+		return errors.New("lock: shell CLI pins are empty")
 	}
 	return validateRuntime(lock.Runtime)
 }

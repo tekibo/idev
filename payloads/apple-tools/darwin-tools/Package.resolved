@@ -1,12 +1,12 @@
 {
-  "originHash" : "7af243e50a6ebcf94067c70ad5ce5804bc1a9e21e3418f00283b9bdc4ebffc47",
+  "originHash" : "c2b8d941a908a589005fe5e6190141dd2ccf4d07ed5430b4c0eb232c638016e2",
   "pins" : [
     {
       "identity" : "assetkit",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/joshuaswarren/AssetKit",
+      "location" : "https://github.com/x86sim/AssetKit",
       "state" : {
-        "revision" : "d797d6ea3421381115faae85b719cb0f2e1d6359"
+        "revision" : "ef657de4db8f395d5510efe997cecec8f94e2cea"
       }
     },
     {

@@ -16,8 +16,20 @@ func dispatchExtra(args []string) int {
 		return Dotnet(args[1:])
 	case "rust":
 		return Rust(args[1:])
+	case "nativescript":
+		return Nativescript(args[1:])
+	case "capacitor":
+		return Capacitor(args[1:])
+	case "ionic":
+		return Ionic(args[1:])
+	case "cordova":
+		return Cordova(args[1:])
 	case "kmp":
 		return KMP(args[1:])
+	case "godot":
+		return Godot(args[1:])
+	case "unity":
+		return Unity(args[1:])
 	case "host-manifests":
 		return HostManifests(args[1:])
 	case "simview":
@@ -30,6 +42,8 @@ func dispatchExtra(args []string) int {
 		return IPSSymbolicate(args[1:])
 	case "tailnet-tunnel":
 		return TailnetTunnel(args[1:])
+	case "tvos":
+		return Tvos(args[1:])
 	case "xcodeproj2xtool":
 		return XcodeProject(args[1:])
 	case "asc":

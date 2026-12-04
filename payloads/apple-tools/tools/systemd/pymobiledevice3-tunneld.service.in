@@ -1,0 +1,17 @@
+[Unit]
+Description=pymobiledevice3 tunneld: iOS 17+/tvOS tunnels for Apple devices (localhost only)
+Documentation=https://github.com/doronz88/pymobiledevice3
+After=network-online.target usbmuxd.service
+Wants=network-online.target
+
+[Service]
+# Explicit privileged exception, manual install only. The kernel TUN interface
+# needs root. idev never installs, enables or starts this unit. Pair records
+# stay in the invoking user's private pymobiledevice3 state.
+Environment=SUDO_USER=@USER@ SUDO_UID=@UID@ SUDO_GID=@GID@
+ExecStart=@VENV@/bin/pymobiledevice3 remote tunneld --host 127.0.0.1 --port 49151
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

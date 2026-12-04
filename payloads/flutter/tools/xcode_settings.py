@@ -4,6 +4,7 @@
   xcode_settings.py <ios dir> <configuration> NAME...
   xcode_settings.py <ios dir> --flavor FLAVOR
   xcode_settings.py <ios dir> --storyboards
+  xcode_settings.py <ios dir> --resources
 
 The first form prints the value of each NAME on its own line, with its $(VAR)s
 expanded. The configuration is matched ignoring case, as Flutter does; a
@@ -12,7 +13,9 @@ The second prints the Release configuration and the scheme `flutter build ios
 --flavor FLAVOR` builds, one per line, or stops with the schemes and
 configurations the project has when there is no single match. The third prints
 the storyboards the Runner target's Copy Bundle Resources phase lists, relative
-to the ios dir (a localized one under its X.lproj), one per line.
+to the ios dir (a localized one under its X.lproj), one per line. The fourth
+prints every file that phase lists, storyboards and asset catalogs included,
+for build.sh to copy the rest into the bundle.
 
 As in Xcode, the target's settings win over the target's xcconfig, then the
 project's settings, then the project's xcconfig, and $(inherited) is the value
@@ -104,6 +107,14 @@ def storyboards(ios_dir):
             if path.lower().endswith(".storyboard")]
 
 
+def resources(ios_dir):
+    """Every file the Runner target's Copy Bundle Resources phase lists, storyboards
+    and asset catalogs included (the caller decides what to compile vs copy)."""
+    gen = xcodeproj2xtool.Generator(os.path.join(ios_dir, "Runner.xcodeproj"), "Runner")
+    _oid, target = gen.pick_target()
+    return [path for _ref, path in gen.phase_files(target, "PBXResourcesBuildPhase")]
+
+
 def find_target(gen, target_name):
     """A native target by name. Unlike Generator.pick_target, which only looks
     at application targets, this also finds extension and test targets, whose
@@ -161,11 +172,14 @@ class Settings:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3 or len(sys.argv) < 4 and sys.argv[2] != "--storyboards":
+    if len(sys.argv) < 3 or len(sys.argv) < 4 and sys.argv[2] not in ("--storyboards", "--resources"):
         sys.exit("usage: xcode_settings.py <ios dir> <configuration> NAME... | <ios dir> --flavor FLAVOR"
-                 " | <ios dir> --storyboards")
+                 " | <ios dir> --storyboards | <ios dir> --resources")
     if sys.argv[2] == "--storyboards":
         print("\n".join(storyboards(sys.argv[1])))
+        sys.exit()
+    if sys.argv[2] == "--resources":
+        print("\n".join(resources(sys.argv[1])))
         sys.exit()
     if sys.argv[2] == "--flavor":
         print("\n".join(flavor_configuration(sys.argv[1], sys.argv[3])))

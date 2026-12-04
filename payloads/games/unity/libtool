@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Apple's `libtool -static` for Linux (see libtool.py). idev puts this into the
+# exported Unity project; the IL2CPP script phase runs it with IDEV_HOME set, so
+# the private Python is preferred over a host interpreter.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+py=${IDEV_PYTHON:-}
+if [ -z "$py" ] && [ -n "${IDEV_HOME:-}" ]; then py=$IDEV_HOME/python/bin/python3; fi
+if [ ! -x "$py" ]; then py=$(command -v python3 || true); fi
+[ -n "$py" ] || { echo "libtool (Linux stand-in): no Python interpreter" >&2; exit 1; }
+exec "$py" -I "$here/libtool.py" "$@"

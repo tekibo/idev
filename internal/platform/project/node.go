@@ -18,9 +18,12 @@ func inspectNode(dir, workspaceDir string) (Info, bool) {
 	if !ok {
 		return Info{}, false
 	}
-	kind, expoVersion, rnVersion := nodeKind(dir, pkg)
+	kind, expoVersion, rnVersion, ionic := nodeKind(dir, pkg)
 	if kind == Unknown {
 		return Info{}, false
+	}
+	if kind == NativeScript {
+		return inspectNativescript(dir, pkg), true
 	}
 	info := Info{
 		Kind:         kind,
@@ -30,10 +33,19 @@ func inspectNode(dir, workspaceDir string) (Info, bool) {
 		Label:        LabelFor(kind),
 		ExpoVersion:  expoVersion,
 		RNVersion:    rnVersion,
+		Ionic:        ionic,
 		DevClient:    dependency(pkg, "expo-dev-client") != "",
 	}
-	info.NativeDir, info.ProjectPath, info.Scheme = nodeNative(dir)
-	info.Workflow = nodeWorkflow(kind, info.NativeDir)
+	if kind.Shell() {
+		info.Label = shellLabel(kind, ionic)
+		info.NativeDir = existingDir(shellNative(dir, kind))
+		info.ProjectPath = firstGlob(filepath.Join(info.NativeDir, "*.xcodeproj"))
+		info.Scheme = firstScheme(info.ProjectPath)
+		info.Workflow = shellWorkflow(kind, info.NativeDir)
+	} else {
+		info.NativeDir, info.ProjectPath, info.Scheme = nodeNative(dir)
+		info.Workflow = nodeWorkflow(kind, info.NativeDir)
+	}
 	info.BundleID, info.BundleIDSource = nodeBundleID(dir, info.ProjectPath)
 	info.PackageManager = packageManager(workspaceDir, dir)
 	if info.BundleID == "" {
@@ -54,21 +66,27 @@ func readPackageJSON(dir string) (packageJSON, bool) {
 	return pkg, true
 }
 
-func nodeKind(dir string, pkg packageJSON) (Kind, string, string) {
+func nodeKind(dir string, pkg packageJSON) (Kind, string, string, bool) {
+	if kind, ionic := shellKind(dir, pkg); kind != Unknown {
+		return kind, "", "", ionic
+	}
 	expoVersion := pkg.Dependencies["expo"]
 	rnVersion := pkg.Dependencies["react-native"]
+	if nativescriptProject(dir, pkg) {
+		return NativeScript, "", "", false
+	}
 	if expoVersion != "" {
-		return Expo, expoVersion, rnVersion
+		return Expo, expoVersion, rnVersion, false
 	}
 	if rnVersion != "" {
-		return ReactNative, "", rnVersion
+		return ReactNative, "", rnVersion, false
 	}
 	// Libraries often keep react-native in devDependencies. Require an app
 	// project before treating that as a bare RN app.
 	if dev := pkg.DevDependencies["react-native"]; dev != "" && firstGlob(filepath.Join(dir, "ios", "*.xcodeproj")) != "" {
-		return ReactNative, "", dev
+		return ReactNative, "", dev, false
 	}
-	return Unknown, "", ""
+	return Unknown, "", "", false
 }
 
 func dependency(pkg packageJSON, name string) string {

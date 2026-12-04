@@ -59,3 +59,30 @@ func inspectKMP(dir string) Info {
 		Label: LabelFor(KMP),
 	}
 }
+
+// hasKMPApp reports an xtool project whose xtool.env points at a Gradle
+// build: the app must go through the KMP arm (build-app), not the generic
+// xtool build, so the shared framework is linked first.
+func hasKMPApp(dir string) bool {
+	data, err := os.ReadFile(filepath.Join(dir, "xtool.env"))
+	if err != nil {
+		return false
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		line = strings.TrimPrefix(strings.TrimSpace(line), "export ")
+		value, ok := strings.CutPrefix(line, "KMP_GRADLE_ROOT=")
+		if !ok {
+			continue
+		}
+		return strings.Trim(strings.TrimSpace(value), `"'`) != ""
+	}
+	return false
+}
+
+// inspectKMPApp returns the app variant of a Kotlin Multiplatform project.
+func inspectKMPApp(dir string) Info {
+	info := inspectKMP(dir)
+	info.KMPApp = true
+	info.XtoolFile = filepath.Join(dir, "xtool.yml")
+	return info
+}

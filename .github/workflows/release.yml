@@ -113,6 +113,8 @@ jobs:
           test -f dist/kmp-*.tar.gz
           test -f dist/xcode-*.tar.gz
           test -f dist/rust-*.tar.gz
+          test -f dist/games-*.tar.gz
+          test -f dist/shells-*.tar.gz
           (cd dist && sha256sum -c SHA256SUMS)
           jq -e '.components["xtool-amd64"] and .components["xtool-arm64"] and .runtime.arch.amd64' dist/manifest.json
       - name: Validate the manifest
@@ -138,6 +140,8 @@ jobs:
             dist/xcode-*.tar.gz \
             dist/dotnet-*.tar.gz \
             dist/rust-*.tar.gz \
+            dist/games-*.tar.gz \
+            dist/shells-*.tar.gz \
             dist/xtool-source-*.tar.gz \
             dist/swift-build-source-*.tar.gz \
             dist/manifest.json \

@@ -10,7 +10,9 @@ idev doctor --json
 ```
 
 `next` reports the setup state and the next command. `doctor` reports the full
-state, including JSON fields for machine use.
+state, including JSON fields for machine use. `idev build` routes Godot and
+Unity projects to `idev godot build` and `idev unity build`; the Unity editor
+is external and must already be installed.
 
 ## Install and update
 
@@ -33,7 +35,7 @@ idev agents status
 
 The embedded skill is written to `$IDEV_HOME/skills/idev` and linked into
 `~/.claude/skills/idev` and `~/.agents/skills/idev`. It covers setup, updates,
-SwiftUI, Expo, React Native, Flutter, KMP, Rust, devices, shipping, the iPad
+SwiftUI, Expo, React Native, NativeScript, Flutter, KMP, Rust, devices, shipping, the iPad
 viewer, and troubleshooting.
 
 ## Rules
