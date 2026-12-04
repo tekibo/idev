@@ -1,7 +1,7 @@
 # Uninstall
 
-`idev uninstall` removes the paths idev manages. System packages, Apple
-credentials, device pairing records, and project files stay in place.
+`idev uninstall` removes the paths idev manages. Apple credentials, device
+pairing records, and project files stay in place.
 
 ## Preview
 
@@ -11,8 +11,8 @@ idev uninstall --dry-run --json
 idev uninstall --keep swift --keep xtool
 ```
 
-The report lists every managed component, its exact paths, the system packages
-idev installed, and the user configs it will not remove.
+The report lists every managed component, its exact paths, and the user state it
+will not remove.
 
 ## Apply
 
@@ -31,7 +31,7 @@ is saved under `$IDEV_HOME/state`.
 | `swift` | Swift toolchain and SourceKit-LSP |
 | `xtool` | xtool signer |
 | `pymobiledevice3` | pymobiledevice3 and its private venv |
-| `cocoapods` | CocoaPods gem tree |
+| `cocoapods` | Portable Ruby and CocoaPods gem tree |
 | `rcodesign` | rcodesign |
 | `ipsw` | ipsw |
 
@@ -40,7 +40,10 @@ idev will no longer update them.
 
 ## Removed
 
-- `$IDEV_HOME/apple-tools`, `flutter`, `kmp`, `react-native`
+- `$IDEV_HOME/apple-tools`, `react-native`, `xcode`, `xcode-tools`
+- `$IDEV_HOME/flutter`, `kmp`, `dotnet`, `rust`, `shells`
+- the private runtime: Python, Node, Ruby, git, OpenSSL, libimobiledevice,
+  usbmuxd and the static helpers
 - `$IDEV_HOME/skills/idev` and the links in `~/.claude/skills` and `~/.agents/skills`
 - `$IDEV_HOME/bin/ipad-screen`, its desktop entry, and its user unit
 - the private Darwin SDK
@@ -52,11 +55,14 @@ idev will no longer update them.
 
 ## Kept
 
-- system packages
+- auth state: `~/.config/xtool` and the pymobiledevice3 pairing records, unless
+  `--purge-auth` is used
 - `$IDEV_HOME/xcode` and `Xcode.xip`
-- `~/.local/share/xtool` and `~/.config/xtool`
-- `~/.pymobiledevice3` and `/var/lib/lockdown`
+- `~/.local/share/xtool` (an older xtool sign-in; not read by current xtool)
 - `~/.appstoreconnect`
 - the `<!-- idev:begin -->` section in agent instructions; run
   `idev agents uninstall` first to remove it
 - project files, `node_modules`, `ios/Pods`, and build output
+
+The auth state survives uninstall so a reinstall does not require a new login.
+`--purge-auth` removes it explicitly.

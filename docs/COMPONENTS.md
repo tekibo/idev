@@ -1,33 +1,53 @@
 # Components
 
-`idev` keeps its toolchain under `$IDEV_HOME` and uses the host package manager
-for system packages.
+`idev` keeps its whole runtime under `$IDEV_HOME`. It does not install system
+packages and never runs `sudo`.
 
-## System packages
+## Host floor
 
-`idev system plan` prints one exact command for your package manager. The plan
-covers USB device support, Tailscale, compilers, Python, Ruby, Node, and shared
-libraries used by the toolchain. `idev system plan --all` adds the optional
-SDK-free tools.
+The host supplies the kernel, glibc, `/bin/sh` with coreutils, and USB access
+for a connected device. `idev system plan` reports what it finds; it is a
+diagnostic, not an installer.
 
-Review the command, then run `idev system apply` to execute it through the sudo
-prompt.
-
-## Private components
+## Self-contained runtime
 
 | Component | Purpose |
 |---|---|
-| `apple-tools` | SwiftUI, shipping, device-run, Darwin tools, SDK-free, simview, machoload |
 | `Swift` | Official swift.org toolchain and SourceKit-LSP |
+| `Python` | Private interpreter for pymobiledevice3 and the helper scripts |
+| `Node` | Private Node for React Native, Expo and the JavaScript shells |
+| `Ruby` | Homebrew portable Ruby for the CocoaPods layer |
+| `git` | Private git for xtool and Swift packages |
+| `OpenSSL`, `libimobiledevice`, `usbmuxd` | Device transport, built into the private runtime |
+| `static helpers` | `zip`, `rsync`, `make`, `file`, `jq` and the shims the scripts call |
+| `Darwin SDK` | Private SDK from `Xcode.xip`; no system Xcode |
+
+## Arms
+
+Each arm has its own root, engine and environment. They share apple-tools,
+xtool, pymobiledevice3, rcodesign and ipsw.
+
+| Arm | Purpose |
+|---|---|
+| `RN` | idev-owned React Native and Expo engine: PIF, `expo-build-bin`, Expo CLI adapter |
+| `xcode` | Generic Xcode and CocoaPods builds: sweetpad, Swift Build, `xcodebuild`, `xcbuild`, `xcarchive`, `xcframework` |
+| `xcode-tools` | Carthage, XcodeGen and Tuist |
+| `Flutter` | Flutter setup, build, and ship |
+| `KMP` | Kotlin Multiplatform framework and app build |
+| `dotnet` | .NET for iOS |
+| `rust` | Rust iOS apps |
+| `shells` | Capacitor, Ionic, Cordova, NativeScript, Godot, Unity |
+
+## Shared components
+
+| Component | Purpose |
+|---|---|
+| `apple-tools` | SwiftUI, shipping, device-run, Darwin tools, SDK-free, simview, machoload, iPad viewer, `build-project` |
 | `xtool` | Signing, provisioning, and device install |
 | `pymobiledevice3` | Device transport and the iPad viewer |
 | `rcodesign` | Code signing helper |
 | `ipsw` | IPSW downloads and inspection |
-| `Swift Build` | Build engine for SwiftUI and React Native |
-| `CocoaPods` | Private gem tree and `pod` wrapper |
-| `Flutter` | Flutter setup, build, and ship scripts |
-| `KMP` | Kotlin Multiplatform framework link |
-| `React Native` | idev-owned React Native and Expo engine |
+| `CocoaPods` | Portable Ruby, pinned gems, `linux.rb`, shims and the `pod` wrapper |
 | `Agent skill` | Embedded `idev` skill in `$IDEV_HOME/skills/idev` |
 
 ## Paths
@@ -35,11 +55,23 @@ prompt.
 - Swift: `$IDEV_HOME/toolchains/swift-6.4.2`
 - xtool: `$IDEV_HOME/lib/xtool/<sha>`
 - apple-tools: `$IDEV_HOME/apple-tools`
-- Flutter, KMP, React Native: `$IDEV_HOME/flutter`, `kmp`, `react-native`
+- RN arm: `$IDEV_HOME/react-native`
+- xcode arm: `$IDEV_HOME/xcode`
+- xcode-tools: `$IDEV_HOME/xcode-tools`
+- Flutter, KMP, dotnet, rust, shells: `$IDEV_HOME/<arm>`
 - pymobiledevice3: `$IDEV_HOME/pymobile3-venv`
-- CocoaPods: `$IDEV_HOME/gems`
+- CocoaPods: `$IDEV_HOME/cocoapods`
 - Agent skill: `$IDEV_HOME/skills/idev`
 - Xcode.xip: `$IDEV_HOME/xcode`
+
+## Auth state
+
+xtool owns the Apple ID token at `~/.config/xtool/data/XTLAuthToken`. The
+self-contained layout exposes it through a symlink or bind mount into
+`$IDEV_HOME/state/xtool`. The pymobiledevice3 pairing records are exposed the
+same way. `idev` never logs in, logs out, rotates or rewrites the token during
+setup, update, repair or relocation; it runs `status` only. If the state target
+is missing, idev fails closed.
 
 ## Updates
 
@@ -52,12 +84,12 @@ idev update clean
 
 `idev update check` lists every component. `idev update apply <component>`
 installs one; `--all` updates outdated components and reconciles the manager.
-`idev update clean` removes leftover downloads and build caches.
+`idev update clean` removes leftover downloads and build caches. Auth state is
+never touched.
 
 ## User-supplied
 
 - `Xcode.xip`: downloaded from Apple.
 - Apple ID and team: you sign in through xtool.
 - Device trust and Developer Mode.
-- Tailscale daemon started (`sudo systemctl enable --now tailscaled`), login
-  (`tailscale up`), and Serve operator permission.
+- Tailscale in userspace mode for the iPad viewer; no system daemon or `sudo`.

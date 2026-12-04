@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased — 1.0 target
+
+- Self-contained runtime: every dependency lives under `$IDEV_HOME`; no system
+  packages and no `sudo`. The host floor is Linux, glibc, `/bin/sh` with
+  coreutils, and USB access.
+- Portable runtime: Swift, Python, Node, Ruby, git, OpenSSL, libimobiledevice,
+  usbmuxd and the static helpers. CocoaPods runs on Homebrew portable Ruby
+  3.4.6 with a pinned `gems.lock`.
+- Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
+  arm adds sweetpad Swift Build, `xcodebuild`, `xcarchive`, `xcframework`,
+  Carthage, XcodeGen and Tuist; .NET, Rust and the shells get their own arms.
+- Apple auth state is preserved across setup, update, repair and relocation.
+  The token and pairing records move into `$IDEV_HOME/state` behind a
+  symlink/bind mount; idev never logs in, logs out or rotates them.
+- New commands: `idev build`, `idev xcodebuild`, `idev xcarchive`,
+  `idev xcframework`, `idev ship-mac`, `idev ips-symbolicate`,
+  `idev simctl-remote`, `idev tailnet-tunnel`, `idev tomacco`.
+- Public engineering docs: `CODING_STANDARDS.md`, `GLOSSARY.md`, `docs/adr/`,
+  `docs/UPSTREAM.md` and `docs/EXPO-CLI.md`. `docs/internal/` is retired.
+- Pins: apple-dev `32ec8dc`, xtool `7cc56c3` for the base, portability pins
+  from the x86sim fork set for the multi-platform phase.
+
 ## 0.1.0
 
 - First public release.
@@ -18,9 +40,9 @@
 - `idev xcode` and `idev sdk` manage `Xcode.xip` and the private Darwin SDK.
 - `idev devices`, `idev install-app`, `idev launch-app`, and
   `idev uninstall-app` cover the device loop.
-- `idev ipad-screen` mirrors and controls a USB iPad over Tailscale. Its docs
-  and `doctor` state that installing `tailscale` does not start the daemon;
-  they show the daemon, login, and Serve operator commands.
+- `idev ipad-screen` mirrors and controls a USB iPad over Tailscale. Tailscale
+  is optional and part of `idev system plan --all`; `doctor` checks it only when
+  the viewer is installed.
 - `idev lsp` starts SourceKit-LSP in the LSP workspace root without the
   duplicate-toolchain `DEVELOPER_DIR`, fixing editor timeouts in monorepos.
 - Pins: apple-dev `d0f4980`, xtool `7cc56c3`, pymobiledevice3 `11.58.0`.

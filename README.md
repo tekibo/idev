@@ -6,22 +6,34 @@
 
 <p align="center">
   <strong>Build, run, and ship iOS apps from Linux.</strong><br>
-  One CLI for SwiftUI, Expo, React Native, Flutter, and Kotlin Multiplatform.
+  One self-contained CLI for SwiftUI, Expo, React Native, Flutter, Kotlin Multiplatform, .NET, Rust, and the Xcode ecosystems.
 </p>
 
-`idev` installs a private iOS toolchain under `~/.local/share/idev`, then wraps
-xtool, the Darwin tools, and your project's build system. Setup, diagnostics,
-devices, shipping, updates, and coding-agent support come from one command.
+`idev` installs a private iOS toolchain under `~/.local/share/idev`. Everything
+it needs — Swift, Python, Node, Ruby, git, the device tools, and the build
+engines — lives there. It does not install system packages and never runs
+`sudo`. Setup, diagnostics, devices, shipping, updates, and coding-agent support
+come from one command.
+
+> This page describes the self-contained 1.0 contract. Until 1.0 ships, some
+> commands are still landing; the current release is 0.1.0.
 
 ## What it does
 
-- **One private toolchain.** Swift, xtool, pymobiledevice3, rcodesign, and ipsw
-  live under `IDEV_HOME`. System packages come from your package manager.
+- **Self-contained.** The whole runtime lives under `IDEV_HOME`; the host floor
+  is Linux, glibc, `/bin/sh` with coreutils, and USB access. Move `IDEV_HOME`
+  and repair; use a bind mount only as the fallback.
+- **Auth that lasts.** The xtool Apple ID token and the pairing records are
+  preserved across setup, update, repair and relocation. idev never logs you out.
+- **One toolchain, separate arms.** The RN arm keeps idev's PIF and Swift Build
+  engine; the xcode arm adds sweetpad Swift Build, `xcodebuild`, `xcarchive`,
+  `xcframework`, Carthage, XcodeGen and Tuist; Flutter, KMP, .NET, Rust and the
+  shells have their own arms.
 - **Know the next step.** `idev next` reads the host and prints what to run next.
-  `idev doctor` shows the full report.
+  `idev doctor` shows the full report, including the host floor and the auth gate.
 - **Real devices.** Build, sign, install, and launch on a USB iPhone or iPad.
-- **Project-native.** Expo, React Native, Flutter, KMP, and SwiftUI projects stay
-  ordinary apps; idev adds no project dependency.
+- **Project-native.** Expo, React Native, Flutter, KMP, .NET, Rust, shells and
+  SwiftUI projects stay ordinary apps; idev adds no project dependency.
 - **Agent-ready.** `idev agents install` adds the embedded skill to Claude Code
   and Codex. `next`, `doctor`, updates, and device state support `--json`.
 
@@ -42,18 +54,19 @@ curl -fsSL https://github.com/tekibo/idev/releases/latest/download/install.sh | 
 idev next
 ```
 
-`idev next` walks through the remaining setup: system packages, the private
-toolchain, `Xcode.xip`, the Darwin SDK, and project flows. The installer verifies
-the release SHA-256 and writes `~/.local/bin/idev`; set `IDEV_INSTALL_DIR` to
-change the destination.
+`idev next` walks through the remaining setup: the private runtime, the auth
+state migration, `Xcode.xip`, the Darwin SDK, and project flows. The installer
+verifies the release SHA-256 and writes `~/.local/bin/idev`; set
+`IDEV_INSTALL_DIR` to change the destination.
 
 ### What you need
 
-- Linux on x86_64 or arm64 with pacman, apt, or dnf.
+- Linux on `x86_64` or `aarch64` with glibc and `/bin/sh`.
 - `Xcode.xip` downloaded from Apple.
-- For device runs: a USB iPhone or iPad with Developer Mode enabled.
-- For the iPad viewer: Tailscale running (`sudo systemctl enable --now tailscaled`),
-  signed in (`tailscale up`), and Serve operator permission.
+- For device runs: a USB iPhone or iPad with Developer Mode enabled, and USB
+  access already granted by the host.
+- For the iPad viewer: Tailscale in userspace mode from `IDEV_HOME`; no system
+  daemon and no `sudo`.
 
 ## Commands
 
@@ -62,17 +75,20 @@ change the destination.
 | Setup state | `idev next`, `idev next --json` |
 | Diagnostics | `idev doctor`, `idev doctor --json` |
 | Setup | `idev setup --base`, `idev setup --flow <name>` |
-| System packages | `idev system plan`, `idev system apply` |
+| Host floor | `idev system plan` |
 | Xcode and SDK | `idev xcode import`, `idev sdk install` |
+| Any project | `idev build [DIR]` |
+| Generic Xcode | `idev xcodebuild`, `idev xcarchive`, `idev xcframework` |
 | SwiftUI | `idev swift run`, `idev device-run`, `idev ship` |
 | Expo | `idev expo run:ios`, `idev expo start` |
 | React Native | `idev rn run-ios`, `idev rn start` |
 | Flutter | `idev flutter build`, `idev flutter ship` |
 | KMP | `idev kmp` |
+| Xcode tools | `idev setup --xcode`, `idev setup --xcode-tools` |
 | Devices | `idev devices`, `idev install-app`, `idev launch-app` |
 | Apple account | `idev auth status`, `idev auth login` |
 | iPad viewer | `idev ipad-screen start`, `idev ipad-screen status` |
-| Ship | `idev ship`, `idev asc` |
+| Ship | `idev ship`, `idev ship-mac`, `idev asc`, `idev ips-symbolicate` |
 | Updates | `idev update check`, `idev update apply --all`, `idev update clean` |
 | Agents | `idev agents install`, `idev agents status` |
 
@@ -96,7 +112,7 @@ idev update apply --all
 
 `update apply --all` verifies the release SHA-256, updates outdated components,
 reconciles the manager, and refreshes an installed agent skill. Restart `idev`
-after the manager changes.
+after the manager changes. Auth state is never touched.
 
 `idev update clean` lists update downloads and build caches, asks before removing
 them, and keeps the SDK, auth, config, state, xips, and installed payloads. Use
@@ -106,8 +122,9 @@ them, and keeps the SDK, auth, config, state, xips, and installed payloads. Use
 
 `idev agents install` writes the embedded skill to `$IDEV_HOME/skills/idev` and
 links it into `~/.claude/skills` and `~/.agents/skills`. The skill covers setup,
-updates, cleanup, SwiftUI, Expo, Flutter, KMP, devices, shipping, the iPad
-viewer, and troubleshooting. `idev agents status` reports a stale copy.
+updates, cleanup, SwiftUI, Expo, React Native, Flutter, KMP, the xcode arm,
+devices, shipping, the iPad viewer, and troubleshooting. `idev agents status`
+reports a stale copy.
 
 ## Docs
 
@@ -116,12 +133,17 @@ viewer, and troubleshooting. `idev agents status` reports a stale copy.
 - [Doctor](docs/DOCTOR.md)
 - [Uninstall](docs/UNINSTALL.md)
 - [Agent usage](docs/AGENT-USAGE.md)
+- [Upstream sync](docs/UPSTREAM.md)
+- [Expo CLI playbook](docs/EXPO-CLI.md)
+- [Coding standards](CODING_STANDARDS.md)
+- [Glossary](GLOSSARY.md)
+- [Decisions](docs/adr/)
 
 ## Credits
 
 `idev` builds on [omarchy-apple-dev](https://github.com/joshuaswarren/omarchy-apple-dev),
-xtool, and the upstream Flutter, React Native, and Kotlin Multiplatform
-toolchains. Their licenses remain their own.
+its x86sim fork pins, xtool, and the upstream Flutter, React Native, Kotlin
+Multiplatform, .NET, Rust and shell toolchains. Their licenses remain their own.
 
 ## License
 

@@ -1,7 +1,10 @@
 # Install and setup
 
-`idev` installs a private iOS toolchain on Linux and wraps xtool, the Darwin
-tools, and your project's build system.
+`idev` installs a self-contained iOS toolchain on Linux. Everything lives under
+`$IDEV_HOME`; no system packages and no `sudo`.
+
+> This page describes the self-contained 1.0 contract. Until 1.0 ships, some
+> steps are still landing; the current release is 0.1.0.
 
 ## Install the CLI
 
@@ -19,19 +22,17 @@ idev next
 `idev next` is read-only. It prints the setup steps and the one command to run
 next. `idev next --json` is the machine-readable form.
 
-## System packages
+## Host floor
+
+The host supplies Linux, glibc, `/bin/sh` with coreutils, and USB access for a
+connected device. idev does not install or replace any of them.
 
 ```bash
 idev system plan
-idev system plan --all
-idev system apply
 ```
 
-`idev system plan` detects `pacman`, `apt`, or `dnf` and prints one exact
-command. Review it, then run `idev system apply`; it executes that command
-through the sudo prompt.
-
-`--all` includes the optional SDK-free packages.
+`idev system plan` reports the host floor. It does not print a package command
+and it never runs `sudo`.
 
 ## Private toolchain
 
@@ -41,7 +42,7 @@ through the sudo prompt.
 idev setup --base
 ```
 
-This installs the shared toolchain:
+This installs the shared toolchain and the private runtime:
 
 - apple-tools
 - Swift
@@ -49,6 +50,7 @@ This installs the shared toolchain:
 - pymobiledevice3
 - rcodesign
 - ipsw
+- Python, Node, Ruby, git, OpenSSL, libimobiledevice and the static helpers
 
 Repair one component at a time:
 
@@ -65,6 +67,25 @@ idev setup --swift-build
 ```
 
 `--dry-run` prints the command without running it.
+
+## Auth state
+
+The first run moves the existing xtool token and pymobiledevice3 pairing records
+into `$IDEV_HOME/state` and keeps their hardcoded paths through a symlink or
+bind mount. It copies first, verifies `idev auth status --json`, swaps, verifies
+again, and rolls back on any difference. Keep the backup until you confirm.
+
+idev never runs `xtool auth` login or logout during setup, update or repair. If
+`$IDEV_HOME` is not mounted, idev fails closed instead of showing a fresh login.
+
+## Self-contained runtime
+
+The runtime installs under `$IDEV_HOME`. Nothing comes from the system:
+
+- Python for pymobiledevice3 and the helper scripts
+- Node for React Native, Expo and the JavaScript shells
+- Ruby for the CocoaPods layer
+- git, OpenSSL, libimobiledevice, usbmuxd and the static helpers
 
 ## Xcode and the Darwin SDK
 
@@ -89,24 +110,41 @@ idev setup --flow flutter
 idev setup --flow kmp
 ```
 
+The xcode arm installs on demand:
+
+```bash
+idev setup --xcode
+idev setup --xcode-tools
+```
+
 The selection is saved in `$IDEV_HOME/config/flows.json`. SwiftUI uses the base
 toolchain and needs no flow.
+
+## External storage
+
+`$IDEV_HOME` is relocatable. Move it, then run:
+
+```bash
+idev repair
+idev doctor
+```
+
+The repair re-registers the SDK and rewrites the private wrappers. If a tool
+still has a hardcoded path, use a bind mount at the old `$IDEV_HOME` path. The
+auth state uses the same shim. idev fails closed when the target is absent.
 
 ## iPad viewer
 
 ```bash
 idev setup --apple-tools
 idev ipad-screen install
-sudo systemctl enable --now tailscaled
-tailscale up
-sudo tailscale set --operator=$USER
 idev ipad-screen start --udid <udid>
 ```
 
-Installing the `tailscale` package does not start the daemon. `tailscale up`
-signs in, and Tailscale Serve needs operator permission. The iPad needs USB
-trust and Developer Mode. `idev doctor` warns when the Tailscale daemon socket
-is missing.
+Tailscale runs in userspace mode from `$IDEV_HOME`; no system daemon and no
+`sudo`. The iPad needs USB trust and Developer Mode. TUN-based tunneld and RSD
+paths are not part of the default; use them only with an explicit privileged
+setup.
 
 ## Agent skill
 
@@ -138,7 +176,7 @@ https://github.com/tekibo/idev/releases/latest/download/manifest.json
 
 `apply` verifies the release SHA-256. `apply --all` updates outdated components,
 reconciles the manager binary, and refreshes an installed agent skill. Restart
-`idev` afterwards.
+`idev` afterwards. Auth state is never touched.
 
 `update clean` removes update downloads and build caches after showing the total
 and asking for confirmation. `--dry-run` shows the plan; `--yes` skips the

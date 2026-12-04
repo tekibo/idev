@@ -1,7 +1,7 @@
 # `idev doctor`
 
-`idev doctor` inspects the host, the private toolchain, and the current project.
-It is read-only.
+`idev doctor` inspects the host, the private runtime, the auth state, the arms,
+and the current project. It is read-only.
 
 ## Output
 
@@ -14,25 +14,33 @@ Each check includes `id`, `class`, `status`, `fixable_by`, `detail`, `hint`,
 
 | Area | Examples |
 |---|---|
-| System | USB support, Tailscale, compiler and runtime packages |
-| Private toolchain | Swift, xtool, pymobiledevice3, CocoaPods, rcodesign, ipsw |
+| Host floor | glibc, `/bin/sh`, coreutils, USB access |
+| Private runtime | Swift, Python, Node, Ruby, git, OpenSSL, libimobiledevice, usbmuxd |
+| Auth state | xtool token, token hash, pairing records, `idev auth status` |
+| Shared toolchain | xtool, pymobiledevice3, CocoaPods, rcodesign, ipsw |
 | Apple tooling | Darwin SDK, `actool`, OAM |
-| Project flows | Flutter, KMP, React Native and Expo |
-| iPad viewer | Tailscale daemon, viewer script, device transport |
+| Arms | RN, xcode, xcode-tools, Flutter, KMP, dotnet, rust, shells |
+| iPad viewer (optional) | userspace Tailscale, viewer script, device transport |
 | Project | project kind, bundle ID, and build files |
 
-## System plan
+## Host floor
 
-`idev system plan` prints one package command for the detected manager:
+`idev system plan` reports the host floor:
 
-| Manager | Command |
-|---|---|
-| pacman | `sudo pacman -S --needed --noconfirm <packages>` |
-| apt | `sudo apt install -y <packages>` |
-| dnf | `sudo dnf install -y <packages>` |
+- Linux `x86_64` or `aarch64`
+- glibc
+- `/bin/sh` and coreutils
+- USB access for a connected device
 
-`idev system apply` runs the command through the sudo prompt and re-checks the
-host.
+It does not print a package command and it never runs `sudo`. A missing item is
+a host problem, not an idev install step.
+
+## Auth gate
+
+The doctor reads `idev auth status --json` and compares the account, team and
+expiry with the recorded state. It warns before setup, update, repair or a
+relocation would touch the token. A changed token hash or a missing state target
+is a `FAIL`.
 
 ## Exit codes
 

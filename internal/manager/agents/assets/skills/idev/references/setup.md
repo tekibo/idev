@@ -16,31 +16,26 @@ idev next
 idev next --json
 ```
 
-`idev next` checks source pins, system packages, the private toolchain, the
+`idev next` checks source pins, the host floor, the private runtime, the
 Darwin SDK, Darwin tools/OAM, flows, and the project. It never changes anything.
 
 `idev doctor --json` is the full report. Each check has `id`, `class`,
 `status`, `detail`, `hint`, `package`, and `critical`.
 
-## System packages
+## Host floor
 
 ```bash
 idev system plan
-idev system plan --all
 ```
 
-The plan detects `pacman`, `apt`, or `dnf` and prints one exact command. Show it
-to the user and ask before running it.
+`idev system plan` reports the host floor: Linux, glibc, `/bin/sh` with
+coreutils, and USB access. It does not print a package command and it never runs
+`sudo`. A missing item is a host problem, not an idev install step.
 
-```bash
-idev system apply
-```
+## Private runtime
 
-`apply` runs the exact previewed transaction through the masked sudo prompt. It
-never upgrades, never replaces, and never uses an AUR helper or repository.
-
-`--all` includes optional packages such as `cmake`, `ninja`, `patchelf`, and
-`fuse3` for SDK-free mode.
+`$IDEV_HOME` holds Python, Node, Ruby, git, OpenSSL, libimobiledevice, usbmuxd
+and the static helpers. Nothing comes from the system.
 
 ## Private toolchain
 
@@ -68,6 +63,15 @@ idev setup --swift-build
 
 Each step is independent. `--dry-run` prints the command without running it.
 
+## Auth state
+
+xtool owns the Apple ID token at `~/.config/xtool/data/XTLAuthToken`. The setup
+exposes it and the pymobiledevice3 pairing records through a symlink or bind
+mount into `$IDEV_HOME/state`. It copies, verifies `idev auth status --json`,
+swaps, verifies again, and rolls back on any difference. idev never logs in,
+logs out, rotates or rewrites the token during setup, update, repair or
+relocation. If the state target is missing, idev fails closed.
+
 ## Darwin SDK and Xcode.xip
 
 The user downloads `Xcode.xip` from Apple. idev never does.
@@ -91,6 +95,8 @@ idev setup --flow reactnative          # Expo + React Native
 idev setup --flow reactnative --no-expo # bare React Native
 idev setup --flow flutter
 idev setup --flow kmp
+idev setup --xcode                       # generic Xcode and CocoaPods
+idev setup --xcode-tools                 # Carthage, XcodeGen, Tuist
 ```
 
 `expo` and `reactnative` share the React Native/Expo arm. `--no-expo` keeps bare
@@ -150,9 +156,10 @@ idev uninstall --dry-run
 idev uninstall
 ```
 
-The report lists managed paths, system packages, and user configs. The CLI asks
-for the exact phrase `remove idev`. Run `idev agents uninstall` first to remove
-the agent instruction section.
+The report lists managed paths, the host-floor state, and user configs. The CLI
+asks for the exact phrase `remove idev`. Run `idev agents uninstall` first to
+remove the agent instruction section. Auth state is kept unless `--purge-auth`
+is used.
 
 `idev uninstall` is the kill switch; it removes only idev-managed paths and
 lists the user configs it will not remove. Preview it with

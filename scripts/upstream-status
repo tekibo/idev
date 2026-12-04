@@ -61,9 +61,10 @@ while IFS=$'\t' read -r status path; do
         install-toolchain.sh) group=pins ;;
         flutter/*) group=flutter ;;
         kmp/*) group=kmp ;;
-        tools/compat-suite.py|tools/push-demo.sh|tools/m5-install/test_*.py) group=excluded ;;
+        patches/OpenAppleMacros-*.patch) group=apple-tools ;;
+        tools/compat-suite.py|tools/push-demo.sh|tools/m5-install/test_*.py|tools/test_*.py|sdk-free/test_*.py) group=excluded ;;
         tools/*|ship.sh|device-run.sh|ship-mac.sh|sdk-free/*|simview/*|machoload/*) group=apple-tools ;;
-        tests/*|receipts/*|compat/*|patches/*|docs/*|.github/*|README.md|CHANGELOG.md|FINDINGS.md|AGENTS.md|CONTRIBUTING.md|CONTRIBUTORS.md|GETTING-STARTED.md|TRYOMARCHY-WINDOWS-USB.md) group=excluded ;;
+        tests/*|receipts/*|compat/*|patches/*|docs/*|.github/*|README.md|CHANGELOG.md|FINDINGS.md|AGENTS.md|CONTRIBUTING.md|CONTRIBUTORS.md|GETTING-STARTED.md|TRYOMARCHY-WINDOWS-USB.md|Payload/*|probe2/*|scratch/*|root/*|rel.json|bazel/*) group=excluded ;;
         *) group=review ;;
     esac
     printf '  %-10s %-8s %s\n' "$group" "$status" "$path"

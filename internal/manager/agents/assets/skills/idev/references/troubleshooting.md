@@ -14,24 +14,26 @@ back to the project state and the setup step first.
 | Symptom | First check | Fix |
 |---|---|---|
 | `idev setup` stops on a source pin | `idev config migrate --dry-run` | Confirm the required value, then `idev config migrate` |
-| System package missing | `idev system plan` | Show the exact command; ask before `idev system apply` |
+| Host-floor item missing | `idev system plan` | Tell the user; idev does not install system packages |
+| Auth state changed or missing | `idev auth status --json` | Restore the backup; never log in or rewrite the token |
 | `xtool` missing | `idev doctor --json` | `idev setup --xtool` |
 | Darwin SDK missing | `idev sdk status --json` | `idev sdk install /path/Xcode.xip` |
 | `actool` missing | `idev doctor` (`private.apple_tools`) | `idev setup --apple-tools` |
 | Device not listed | `idev devices --json` | USB trust and Developer Mode |
-| App installs but does not launch | `idev auth status --json` | Sign in through xtool; check the team |
+| App installs but does not launch | `idev auth status --json` | Sign in through xtool only when needed; check the team |
 | Expo/RN build fails after a native change | `idev expo run:ios` log | Rebuild; Fast Refresh only covers JS |
 | Flutter flow missing | `idev next` | `idev setup --flow flutter` |
 | KMP link fails on a missing host archive | `idev kmp` log | Let the pinned download finish; check `KMP_X64_SUMS` if pinning another version |
-| iPad viewer cannot publish | `idev doctor` (`private.tailscale`) | `sudo systemctl enable --now tailscaled`, `tailscale up`, and Serve operator permission |
+| iPad viewer cannot publish | `idev doctor` (`private.tailscale`) | Start userspace Tailscale and sign in; no system daemon, no `sudo` |
 | Update shows `unsupported` | `idev update check` | Follow the pin warning; `idev config migrate` |
 | Agent skill is stale | `idev agents status --json` (`stale`) | `idev agents install` |
 | Disk usage from updates and builds | `idev update clean --dry-run` | `idev update clean` |
 
-## System plan
+## Host floor
 
-`idev system plan` prints the detected manager and one exact command. The adapter
-refuses upgrades and replacements and never uses an AUR helper or repository.
+`idev system plan` reports the host floor. It does not print a package command
+and it never runs `sudo`. A missing item is a host problem, not an idev install
+step.
 
 ## Updates and pins
 
@@ -49,6 +51,13 @@ config state, xips, or installed payloads.
 
 Run `idev help`, then `idev help <command>`, then
 `idev <command> --help`. Do not invent flags; the help tree is the contract.
+
+## Auth
+
+`idev auth status --json` is the only auth check. The token and pairing records
+are read-only. Never log in, log out, rotate or rewrite the token to “fix” a
+build; restore the backup and report the difference. If `$IDEV_HOME` is absent,
+idev fails closed.
 
 ## Secrets
 

@@ -27,8 +27,10 @@ idev doctor        # the full diagnostic report
 ## Ground rules
 
 - **Run `idev next` before assuming anything about the host.** It is read-only.
-- **Ask before changing the host**: packages, groups, sysctl, or anything sudo.
-  Show the exact command from `idev system plan`.
+- **idev is self-contained.** Never install a system package and never run
+  `sudo`. `idev system plan` reports the host floor; it does not install.
+- **Auth state is read-only.** Use `idev auth status`; never log in, log out,
+  rotate or rewrite the token. The user signs in through xtool only when needed.
 - **Never ask for an Apple ID password, 2FA code, app-specific password, or API
   key in chat.** The user signs in through xtool or sets the ASC variables.
 - **Xcode.xip is user-supplied.** idev never downloads it.
@@ -37,8 +39,8 @@ idev doctor        # the full diagnostic report
   `ios.bundleIdentifier` is the App ID slot.
 - **Long builds and tests run in the background.** Report progress; do not sleep
   in a loop.
-- **No AUR.** Swift is the official swift.org tarball; system packages use the
-  detected manager through `idev system plan`.
+- **No AUR and no package manager.** Swift, Python, Node, Ruby and the helper
+  binaries come from `$IDEV_HOME`.
 - Secrets stay out of commands, logs, docs, tests, and chat.
 
 ## Command map
@@ -46,6 +48,8 @@ idev doctor        # the full diagnostic report
 | Task | Start with | Reference |
 |---|---|---|
 | Install or repair the toolchain | `idev next`, then `idev setup --base` | [setup](references/setup.md) |
+| Any project | `idev build [DIR]` | [setup](references/setup.md) |
+| Generic Xcode or CocoaPods | `idev xcodebuild`, `idev xcarchive`, `idev xcframework` | [setup](references/setup.md) |
 | SwiftUI project | `idev swift run`, `idev device-run`, `idev ship` | [swiftui](references/swiftui.md) |
 | Expo or bare React Native | `idev expo run:ios`, `idev rn run-ios` | [expo](references/expo.md) |
 | Flutter | `idev flutter build`, `idev flutter ship` | [flutter](references/flutter.md) |
@@ -63,13 +67,13 @@ the help tree documents every subcommand.
 
 ```bash
 idev next
-idev system plan          # one exact command; ask before running it
-idev system apply         # masked sudo prompt
-idev setup --base         # payloads and private components
+idev system plan          # host-floor report; no packages, no sudo
+idev setup --base         # private runtime and shared components
 # put Xcode.xip somewhere, then:
 idev sdk install /path/to/Xcode.xip
 idev setup --apple-tools
 idev setup --flow reactnative    # or flutter, kmp
+idev setup --xcode               # generic Xcode and CocoaPods
 idev doctor
 ```
 
@@ -99,9 +103,10 @@ project. `idev project info --json` prints the typed descriptor.
 
 ## When something fails
 
-Run `idev next` first, then `idev doctor`. If the report names a missing system
-package, show the exact `idev system plan` command and ask before installing.
-For source-pin conflicts, run `idev config migrate`. For a stale or unsupported
+Run `idev next` first, then `idev doctor`. If the report names a host-floor item,
+tell the user; idev does not install system packages. If the report names a
+missing private component, run its `idev setup --<component>` step. For
+source-pin conflicts, run `idev config migrate`. For a stale or unsupported
 component, run `idev update check`.
 
 Read [troubleshooting](references/troubleshooting.md) before retrying a command
