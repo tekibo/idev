@@ -109,6 +109,7 @@ verification matrix records that row separately.
 | `KMP` | Kotlin Multiplatform framework and app build, with dependency Compose resources |
 | `dotnet` | .NET for iOS |
 | `rust` | Rust iOS apps |
+| `NativeScript` | NativeScript 9: `ns` prepare, the Linux metadata generator, and project fixes on the xcode arm |
 | `games` | Godot editor and iOS export template (on demand) plus the Unity export driver; the Unity editor stays external |
 | `shells` | Capacitor, Ionic, Cordova |
 
@@ -140,6 +141,7 @@ Darwin SDK's `ld64.lld`.
 | `xtool-swiftui` | `xtool.yml` | `idev swift build` |
 | `expo` | `package.json` with `expo` | `idev expo run:ios` |
 | `react-native` | `package.json` with `react-native` | `idev rn build-ios` |
+| `nativescript` | `package.json` with `@nativescript/core` plus the CLI or `nativescript.config.*` | `idev nativescript build` |
 | `flutter` | `pubspec.yaml` | `idev flutter build <dir>` |
 | `kmp` | Gradle settings plus a Kotlin Multiplatform module, or an xtool app whose `xtool.env` sets `KMP_GRADLE_ROOT` | `idev kmp <dir>`, `idev kmp build-app` |
 | `xcode` | `.xcodeproj` or `.xcworkspace` | `idev xcodebuild build` |
@@ -223,6 +225,31 @@ resolves its matching stable manifest from NuGet and verifies NuGet's SHA-512.
 `build.sh`, which uses NativeAOT through the private SDK. The hook and the
 `xcrun` clang mapping use the private Swift clang, never a system compiler.
 `idev dotnet doctor` reports the SDK, workload, hook and stand-in.
+
+## NativeScript arm
+
+`idev setup --flow nativescript` installs the `payloads/shells/nativescript`
+scripts under `$IDEV_HOME/shells/nativescript`, the CocoaPods layer (its
+`xcodeproj` gem is what the CLI merges xcconfigs with) and the xcode arm.
+`idev nativescript prepare` runs the CLI through the `ns` wrapper with private
+Node, builds the platform metadata generator into
+`$IDEV_HOME/shells/nativescript/metadata-generator-<commit>/bin`, and applies
+`fix-project.py`. `idev nativescript build` prepares and compiles the generated
+project with the xcode arm.
+
+The metadata generator is built from the pinned `NativeScript/ios` source. It
+needs clang's C++ tooling headers, `libclang-cpp`, LLVM and libxml2 headers.
+The private Swift 6.4.2 toolchain has `libclang.so` and the clang builtin
+headers but not the C++ tooling development files. Set `NATIVESCRIPT_LLVM_ROOT`
+or install an LLVM tree at `$IDEV_HOME/shells/nativescript/llvm` to keep it
+private; otherwise an explicit host `clang++` with those development files is
+the documented external prerequisite. `provenance.txt` records the compiler
+used, and `idev nativescript doctor` reports whether the generator is ready.
+
+The app's runtime is the `NativeScript` binary product of the project's
+`NativeScript/ios-spm` Swift package version; SwiftPM resolves it during the
+build. `ns prepare` writes `platforms/ios`; no system Ruby, Node or Python is
+used.
 
 ## Game shells
 
@@ -316,6 +343,7 @@ a bind mount is the fallback for a tool with a hardcoded path. See
 - xcode arm: `$IDEV_HOME/xcode` (`arm/`, `bin/`, `sweetpad-<version>/`, `current`, `sdk-view/`, `sdk-view.json`)
 - xcode-tools: `$IDEV_HOME/xcode-tools` (`payload/`, `bin/`, `carthage/`, `xcodegen/`, `tuist/`)
 - Flutter, KMP, dotnet, shells: `$IDEV_HOME/<arm>`
+- NativeScript: `$IDEV_HOME/shells/nativescript` (`metadata-generator-<commit>/`, `derived-data/`)
 - Rust: `$IDEV_HOME/rust` (`rustup/`, `cargo/`), with `rustup`, `cargo` and `rustc` wrappers in `$IDEV_HOME/bin`
 - Game shells: `$IDEV_HOME/games` (`payload/godot`, `payload/unity`, `godot/<version>/`); the Unity editor stays outside the root
 - pymobiledevice3: `$IDEV_HOME/pymobile3-venv`

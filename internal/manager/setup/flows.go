@@ -24,13 +24,14 @@ var flows = map[string]struct {
 	components []string
 	payloads   []string
 }{
-	"flutter":     {components: []string{"cocoapods"}, payloads: []string{"flutter"}},
-	"kmp":         {payloads: []string{"kmp"}},
-	"reactnative": {components: []string{"cocoapods", "swift-build"}, payloads: []string{"react-native"}},
-	"dotnet":      {components: []string{"dotnet"}, payloads: []string{"dotnet"}},
-	"rust":        {components: []string{"rust"}, payloads: []string{"rust"}},
-	"games":       {components: []string{"godot"}, payloads: []string{"games"}},
-	"shells":      {components: []string{"xcode"}, payloads: []string{"shells"}},
+	"flutter":      {components: []string{"cocoapods"}, payloads: []string{"flutter"}},
+	"kmp":          {payloads: []string{"kmp"}},
+	"reactnative":  {components: []string{"cocoapods", "swift-build"}, payloads: []string{"react-native"}},
+	"dotnet":       {components: []string{"dotnet"}, payloads: []string{"dotnet"}},
+	"rust":         {components: []string{"rust"}, payloads: []string{"rust"}},
+	"nativescript": {components: []string{"cocoapods", "xcode"}, payloads: []string{"nativescript"}},
+	"games":        {components: []string{"godot"}, payloads: []string{"games"}},
+	"shells":       {components: []string{"xcode"}, payloads: []string{"shells"}},
 }
 
 // BasePlan returns the shared base without a flow.

@@ -51,6 +51,7 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 		flutterCheck(cfg, runner),
 		kmpCheck(cfg, runner),
 		privateOptionalFile("private.reactnative", cfg.Path("react-native", "tools", "node-darwin.js"), "run idev setup"),
+		nativescriptCheck(cfg, runner),
 		godotCheck(cfg),
 		unityCheck(cfg, projectDir),
 	}

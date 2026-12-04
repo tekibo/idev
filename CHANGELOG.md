@@ -84,6 +84,15 @@
   `$IDEV_HOME/rust`; `idev rust build` produces the `.app` layout with the
   private Python and Swift clang, and `idev build` routes a `Cargo.toml`
   project to it. No system rustup, cargo or rustc is used.
+- NativeScript arm: `idev setup --flow nativescript` installs the shell payload,
+  the CocoaPods layer (with the `xcodeproj` gem) and the xcode arm;
+  `idev nativescript prepare` writes `platforms/ios`, builds the Linux metadata
+  generator from the pinned `NativeScript/ios` source and applies the project
+  fixes, and `idev nativescript build` compiles it with the xcode arm. The
+  metadata generator needs a clang/LLVM development tree and libxml2 headers;
+  the private Swift toolchain is tried first, then `NATIVESCRIPT_LLVM_ROOT` or
+  `$IDEV_HOME/shells/nativescript/llvm`, then an explicit host `clang++`.
+  `idev build` routes a NativeScript `package.json` project to it.
 - CocoaPods layer: `idev setup --cocoapods` installs portable Ruby 3.4.6,
   CocoaPods 1.16.2 and the pinned gem set under `$IDEV_HOME/cocoapods`, with
   upstream's `linux.rb`, shims and one Node preload. The Expo autolinking patch

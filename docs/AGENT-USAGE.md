@@ -35,7 +35,7 @@ idev agents status
 
 The embedded skill is written to `$IDEV_HOME/skills/idev` and linked into
 `~/.claude/skills/idev` and `~/.agents/skills/idev`. It covers setup, updates,
-SwiftUI, Expo, React Native, Flutter, KMP, Rust, devices, shipping, the iPad
+SwiftUI, Expo, React Native, NativeScript, Flutter, KMP, Rust, devices, shipping, the iPad
 viewer, and troubleshooting.
 
 ## Rules

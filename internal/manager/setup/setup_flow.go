@@ -21,7 +21,7 @@ func (s *Service) LoadFlowSelection() (FlowSelection, error) {
 }
 
 func normalizeFlows(flows []string) []string {
-	allowed := map[string]bool{"flutter": true, "kmp": true, "reactnative": true, "dotnet": true, "rust": true, "games": true, "shells": true}
+	allowed := map[string]bool{"flutter": true, "kmp": true, "reactnative": true, "dotnet": true, "rust": true, "nativescript": true, "games": true, "shells": true}
 	result := make([]string, 0, len(flows))
 	for _, flow := range flows {
 		if allowed[flow] {
@@ -75,6 +75,8 @@ func (s *Service) ApplySetupFlow(ctx context.Context, plan SetupFlowPlan, force 
 			_, err = s.Components.InstallDotnet(ctx, force, stdout, stderr)
 		case "rust":
 			_, err = s.Components.InstallRust(ctx, force, stdout)
+		case "xcode":
+			_, err = s.Components.InstallXcode(ctx, force, stdout, stderr)
 		case "godot":
 			_, err = s.Components.InstallGodot(ctx, force, stdout)
 		default:

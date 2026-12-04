@@ -2,7 +2,7 @@ package cli
 
 import "fmt"
 
-const setupUsage = "Usage: idev setup [--flow <name>] [--no-expo] [--force] [--install-self] [--base] [--runtime] [--swift] [--node] [--xtool] [--multi-platform] [--source] [--apple-tools] [--python] [--pymobile] [--cocoapods] [--payloads] [--rcodesign] [--ipsw] [--swift-build] [--xcode] [--xcode-tools] [--dotnet] [--rust] [--games] [--shells] [--dry-run]"
+const setupUsage = "Usage: idev setup [--flow <name>] [--nativescript] [--no-expo] [--force] [--install-self] [--base] [--runtime] [--swift] [--node] [--xtool] [--multi-platform] [--source] [--apple-tools] [--python] [--pymobile] [--cocoapods] [--payloads] [--rcodesign] [--ipsw] [--swift-build] [--xcode] [--xcode-tools] [--dotnet] [--rust] [--games] [--shells] [--dry-run]"
 
 type setupOptions struct {
 	force          bool

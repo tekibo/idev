@@ -220,6 +220,7 @@ idev setup --flow flutter
 idev setup --flow kmp
 idev setup --flow dotnet
 idev setup --flow rust
+idev setup --flow nativescript     # NativeScript payload, CocoaPods layer, xcode arm
 idev setup --flow games           # Godot editor + iOS template, Unity export driver
 idev setup --flow shells          # Capacitor, Ionic, Cordova
 ```
@@ -315,6 +316,33 @@ the generic `xcodebuild`/`xcbuild`/sweetpad path.
 
 The selection is saved in `$IDEV_HOME/config/flows.json`. SwiftUI uses the base
 toolchain and needs no flow.
+
+## NativeScript
+
+```bash
+idev setup --flow nativescript
+idev nativescript setup --generator
+idev nativescript prepare
+idev nativescript build --simulator
+idev nativescript build --device -c Release
+idev nativescript doctor --json
+```
+
+`idev nativescript prepare` runs the pinned NativeScript CLI through private
+Node and the CocoaPods layer, writes `platforms/ios`, builds the Linux
+metadata generator from the `NativeScript/ios` source pin, and applies the
+project fixes. `idev nativescript build` prepares, then compiles with the
+xcode arm (Swift Build), resolving the runtime's `NativeScript` binary product
+from the project's `NativeScript/ios-spm` Swift package.
+
+The metadata generator build needs clang's C++ tooling headers,
+`libclang-cpp`, LLVM and libxml2 headers. The private Swift 6.4.2 toolchain
+ships `libclang.so` and the clang builtin headers but not the C++ tooling
+development files. Set `NATIVESCRIPT_LLVM_ROOT` or place an LLVM tree at
+`$IDEV_HOME/shells/nativescript/llvm` to keep the build private; otherwise an
+explicit host `clang++` with those files is required. The script names the
+missing pieces and never invokes a package manager. `idev nativescript doctor`
+reports the generator and its `provenance.txt` compiler.
 
 ## Kotlin Multiplatform
 

@@ -47,6 +47,8 @@ func armFor(info project.Info) (string, []string, bool) {
 		return "xtool", []string{"build"}, true
 	case project.ReactNative:
 		return "rn", []string{"build-ios"}, true
+	case project.NativeScript:
+		return "nativescript", []string{"build"}, true
 	case project.Expo:
 		return "expo", []string{"run:ios"}, true
 	case project.Flutter:
@@ -91,6 +93,6 @@ func reasonFor(info project.Info) string {
 		return "Swift package without xtool.yml; add xtool.yml to build an iOS app"
 	default:
 		return "no supported project in " + info.Dir +
-			"; expected xtool.yml, Cargo.toml, pubspec.yaml, package.json with expo/react-native/capacitor/cordova, a Kotlin Multiplatform Gradle build, project.godot, a Unity ProjectSettings/ProjectVersion.txt, or a net*-ios .csproj"
+			"; expected xtool.yml, Cargo.toml, pubspec.yaml, package.json with expo/react-native/nativescript/capacitor/cordova, a Kotlin Multiplatform Gradle build, project.godot, a Unity ProjectSettings/ProjectVersion.txt, or a net*-ios .csproj"
 	}
 }
