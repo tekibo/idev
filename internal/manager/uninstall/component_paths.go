@@ -56,7 +56,7 @@ func swiftBuildPaths(cfg config.Config) []string {
 
 // sdkPaths returns the one managed Darwin SDK bundle.
 func sdkPaths(cfg config.Config) []string {
-	return []string{cfg.Path(".config", "swiftpm", "swift-sdks", "darwin.artifactbundle")}
+	return []string{cfg.SDKRegistration()}
 }
 
 // appleToolsPaths returns the payload, the viewer link, and its user entries.

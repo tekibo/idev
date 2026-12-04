@@ -8,6 +8,6 @@ func (c Config) StateEnv() map[string]string {
 		"XDG_CONFIG_HOME": c.Path(".config"),
 		"XDG_DATA_HOME":   c.Path(".local", "share"),
 		"XDG_CACHE_HOME":  c.Path(".cache"),
-		"SDK_CACHE":       c.Path(".cache", "xtool"),
+		"SDK_CACHE":       c.SDKCacheRoot(),
 	}
 }

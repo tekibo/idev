@@ -21,5 +21,8 @@ func Run(args []string) int {
 	if handled, code := helptree.PreDispatch(args, JSON); handled {
 		return code
 	}
+	if code, stopped := rootGate(args); stopped {
+		return code
+	}
 	return dispatch(args)
 }

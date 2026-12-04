@@ -66,6 +66,13 @@
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
   arm adds sweetpad Swift Build, `xcodebuild`, `xcarchive`, `xcframework`,
   Carthage, XcodeGen and Tuist; .NET, Rust and the shells get their own arms.
+- Relocatable root: the xtool shim resolves `$IDEV_HOME` from its own path;
+  Swift, Python, pymobiledevice3 and runtime links are relative; the SwiftPM
+  SDK registration and pymobiledevice3 venv are repaired after a move.
+  `idev repair` is idempotent, prints the host-admin bind-mount fallback for a
+  stale old path without elevating, and fails closed with the expected path when
+  an explicit `$IDEV_HOME` is absent. `idev uninstall --purge-auth` is the only
+  path that removes auth state; the default preserves it.
 - Apple auth state is preserved across setup, update, repair and relocation.
   The token and pairing records move into `$IDEV_HOME/state` behind a
   symlink/bind mount; idev never logs in, logs out or rotates them.

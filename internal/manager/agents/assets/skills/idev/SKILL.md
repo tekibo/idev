@@ -53,7 +53,7 @@ idev doctor        # the full diagnostic report
 
 | Task | Start with | Reference |
 |---|---|---|
-| Install or repair the toolchain | `idev next`, then `idev setup --base` | [setup](references/setup.md) |
+| Install or repair the toolchain | `idev next`, then the suggested `idev setup --base` or `idev repair` | [setup](references/setup.md) |
 | Any project | `idev build`, `idev build --json` | [setup](references/setup.md) |
 | Generic Xcode or CocoaPods | `idev xcodebuild`, `idev xcarchive`, `idev xcframework` | [setup](references/setup.md) |
 | SwiftUI project | `idev swift run`, `idev device-run`, `idev ship` | [swiftui](references/swiftui.md) |

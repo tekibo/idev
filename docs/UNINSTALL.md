@@ -22,7 +22,28 @@ idev uninstall --keep pymobiledevice3
 ```
 
 The CLI asks for the exact confirmation phrase `remove idev`. The latest report
-is saved under `$IDEV_HOME/state`.
+is saved under `~/.local/state/idev`.
+
+## Purge auth
+
+Auth state is preserved by default. `--purge-auth` is the only path that
+removes it, and it requires its own explicit confirmation phrase:
+
+```bash
+idev uninstall --dry-run --purge-auth          # list every auth path first
+idev uninstall --purge-auth --confirm "remove idev and auth"
+```
+
+Without `--confirm`, the prompt asks for `remove idev and auth`. A bare
+`remove idev` phrase is rejected in purge mode. `--purge-auth` removes:
+
+- `$IDEV_HOME/state/xtool`, `$IDEV_HOME/state/pymobiledevice3`,
+  `$IDEV_HOME/state/auth.json`, and the `auth-backup` tree
+- the `~/.config/xtool` and `~/.pymobiledevice3` shims, plus
+  `$IDEV_HOME/.local/share/pymobiledevice3`
+
+A reinstall after a default uninstall does not require a new login; a reinstall
+after `--purge-auth` does.
 
 ## Keepable tools
 

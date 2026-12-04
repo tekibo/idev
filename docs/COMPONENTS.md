@@ -129,9 +129,12 @@ checksums. Refusals roll the package back unchanged.
 
 ## Paths
 
-The paths below are relative to `$IDEV_HOME`, which is relocatable. Wrappers and
-registrations resolve from the root. After a move, `idev repair` re-registers
-them; a bind mount is the fallback for a tool with a hardcoded path.
+The paths below are relative to `$IDEV_HOME`, which is relocatable. The xtool
+shim resolves the root from its own path; Swift, Python, pymobiledevice3 and
+native runtime links are relative; the CocoaPods wrapper is self-relative. The
+Darwin SDK registration and venv are repaired after a move. Run `idev repair`;
+a bind mount is the fallback for a tool with a hardcoded path. See
+[`RELOCATION.md`](RELOCATION.md).
 
 - Swift: `$IDEV_HOME/toolchains/swift-6.4.2`
 - native runtime: `$IDEV_HOME/runtime` (`rootfs/`, `bin/`, `git-core/`, `runtime.json`)
