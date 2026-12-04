@@ -10,6 +10,7 @@ import (
 // Config holds the manager paths for one run.
 type Config struct {
 	Home        string
+	HomeSet     bool
 	HomeErr     error
 	Project     string
 	Self        string
@@ -22,8 +23,10 @@ type Config struct {
 // Load resolves IDEV_HOME, the project directory, and the manager binary.
 func Load() Config {
 	home := ""
+	homeSet := false
 	var homeErr error
 	if value := os.Getenv("IDEV_HOME"); value != "" {
+		homeSet = true
 		if err := ValidateHome(value); err != nil {
 			homeErr = fmt.Errorf("IDEV_HOME: %w", err)
 		} else {
@@ -53,6 +56,7 @@ func Load() Config {
 	}
 	return Config{
 		Home:       home,
+		HomeSet:    homeSet,
 		HomeErr:    homeErr,
 		Project:    project,
 		Self:       self,

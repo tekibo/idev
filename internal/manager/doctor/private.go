@@ -6,10 +6,11 @@ import (
 	"strings"
 
 	"github.com/tekibo/idev/internal/platform/config"
+	"github.com/tekibo/idev/internal/platform/execx"
 	"github.com/tekibo/idev/internal/platform/system"
 )
 
-func privateChecks(cfg config.Config, projectDir string) []Check {
+func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []Check {
 	sdkInfo := ""
 	actool := ""
 	if cfg.DarwinSDKReady() {
@@ -34,9 +35,10 @@ func privateChecks(cfg config.Config, projectDir string) []Check {
 		sourcePinCheck(cfg),
 		flowCheck(cfg),
 		privateTool("private.swift", cfg, "swift", "install the private Swift toolchain"),
+		nodeCheck(cfg, runner),
 		privateTool("private.xtool", cfg, "xtool", "install the private xtool"),
-		privatePython(cfg),
-		privatePymobile(cfg),
+		privatePython(cfg, runner),
+		privatePymobile(cfg, runner),
 		privateTool("private.pod", cfg, "pod", "install the private CocoaPods"),
 		privateTool("private.rcodesign", cfg, "rcodesign", "install rcodesign"),
 		privateTool("private.ipsw", cfg, "ipsw", "install ipsw"),
@@ -51,6 +53,7 @@ func privateChecks(cfg config.Config, projectDir string) []Check {
 	if config.IsFile(cfg.Path("bin", "ipad-screen")) {
 		checks = append(checks, tailscaleCheck(cfg), ipadScreenCheck(cfg))
 	}
+	checks = append(checks, authChecks(cfg)...)
 	return append(checks, projectChecks(projectDir)...)
 }
 

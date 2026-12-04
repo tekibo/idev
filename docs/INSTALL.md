@@ -57,6 +57,7 @@ Repair one component at a time:
 
 ```bash
 idev setup --swift
+idev setup --node
 idev setup --xtool
 idev setup --apple-tools
 idev setup --python
@@ -76,18 +77,36 @@ private Python first when it is absent, then creates the venv with no system
 
 The first run moves the existing xtool token and pymobiledevice3 pairing records
 into `$IDEV_HOME/state` and keeps their hardcoded paths through a symlink or
-bind mount. It copies first, verifies `idev auth status --json`, swaps, verifies
-again, and rolls back on any difference. Keep the backup until you confirm.
+bind mount:
 
-idev never runs `xtool auth` login or logout during setup, update or repair. If
-`$IDEV_HOME` is not mounted, idev fails closed instead of showing a fresh login.
+```bash
+idev auth status --json   # before
+idev auth migrate         # copy -> verify -> swap -> verify, rollback on drift
+idev auth status --json   # same account, team and expiry
+idev auth confirm         # remove the backup when satisfied
+idev auth migrate --adopt # re-record the account after an intentional xtool login
+```
+
+The token stays at `~/.config/xtool/data/XTLAuthToken` for xtool and the
+pairing records stay at `~/.pymobiledevice3` for pymobiledevice3. The
+authoritative copies are `$IDEV_HOME/state/xtool` and
+`$IDEV_HOME/state/pymobiledevice3`; the backup stays under
+`$IDEV_HOME/state/auth-backup` until you confirm. idev never runs `xtool auth`
+login or logout during setup, update or repair. If `$IDEV_HOME` is not mounted,
+idev fails closed with the expected path instead of showing a fresh login.
+
+On a filesystem without symlinks, `idev auth migrate --bind` verifies the
+private copy and prints the host mount commands. The bind mount is a host-admin
+step; idev never runs `sudo`.
 
 ## Self-contained runtime
 
 The runtime installs under `$IDEV_HOME`. Nothing comes from the system:
 
 - Python for pymobiledevice3 and the helper scripts
-- Node for React Native, Expo and the JavaScript shells
+- Node for React Native, Expo and the JavaScript shells: the official
+  nodejs.org tarball for `x86_64` or `aarch64`, verified against the official
+  `SHASUMS256.txt` and installed at `$IDEV_HOME/node`
 - Ruby for the CocoaPods layer
 - git, OpenSSL, libimobiledevice, usbmuxd and the static helpers
 

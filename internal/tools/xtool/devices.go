@@ -1,8 +1,14 @@
 package xtool
 
 import (
+	"io"
 	"strings"
 )
+
+// Devices runs xtool devices.
+func (c *Client) Devices(stdin io.Reader, stdout, stderr io.Writer) error {
+	return c.run([]string{"devices", "--no-wait"}, stdin, stdout, stderr)
+}
 
 // Device is one connected device.
 type Device struct {

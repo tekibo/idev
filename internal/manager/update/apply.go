@@ -36,6 +36,9 @@ func (s *Service) UpdateApply(ctx context.Context, component string, stdout, std
 	case "python":
 		_, err := s.Components.InstallPython(ctx, true, stdout)
 		return err
+	case "node":
+		_, err := s.Components.InstallNode(ctx, true, stdout)
+		return err
 	case "rcodesign":
 		_, err := s.Components.InstallRcodesign(ctx, true)
 		return err

@@ -10,10 +10,17 @@
   packages and no `sudo`. The host floor is Linux, glibc, `/bin/sh` with
   coreutils, and USB access.
 - Portable runtime: Swift, Python, Node, Ruby, git, OpenSSL, libimobiledevice,
-  usbmuxd and the static helpers. Portable CPython 3.12.16 runs the
-  pymobiledevice3 11.58.0 venv and the shared helper scripts; `idev doctor`
-  reports both versions. CocoaPods runs on Homebrew portable Ruby 3.4.6 with a
-  pinned `gems.lock`.
+  usbmuxd and the static helpers. CocoaPods runs on Homebrew portable Ruby
+  3.4.6 with a pinned `gems.lock`.
+- Private Node: the official Node 26.14.0 tarball for `x86_64`/`aarch64`
+  installs at `$IDEV_HOME/node` and is verified against the pinned official
+  `SHASUMS256.txt`. `idev expo`, `idev rn`, Metro and npm scripts use
+  `$IDEV_HOME/node/bin/node`; `idev setup --node` and `idev doctor` expose the
+  component and its version.
+- Private Python: portable CPython 3.12.16 from python-build-standalone installs
+  at `$IDEV_HOME/python` and creates the pymobiledevice3 11.58.0 venv. Device
+  tools and shared helpers use that venv; `idev setup --python` and
+  `idev doctor` expose the component and both versions.
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
   arm adds sweetpad Swift Build, `xcodebuild`, `xcarchive`, `xcframework`,
   Carthage, XcodeGen and Tuist; .NET, Rust and the shells get their own arms.

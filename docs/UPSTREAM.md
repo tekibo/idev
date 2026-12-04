@@ -38,9 +38,11 @@ Every post-setup capability is a passthrough to the real script or CLI.
 
 Apple auth state is xtool-owned and path-stable. The token at
 `~/.config/xtool/data/XTLAuthToken` and the pymobiledevice3 pairing records
-are exposed through a symlink or bind mount. idev never runs `xtool auth`
-login or logout during setup, update, repair or relocation; it runs `status`
-only.
+are exposed through a symlink or bind mount from `$IDEV_HOME/state`; the
+original paths stay valid and `HOME` is not rewritten. idev never runs `xtool
+auth` login or logout during setup, update, repair or relocation; it runs
+`status` only. The migration copies, verifies, swaps, verifies again and rolls
+back on any difference; the backup stays until `idev auth confirm`.
 
 ## Source of truth
 
@@ -69,6 +71,7 @@ from `x86sim/x86sim` `tools/dev/pins.toml`; the exact values live in
 | SDK stamp multi-platform | `epoch=6,darwinTools=1.2.0-x86sim.1,oam=1.4.1` |
 | portable Python | `3.12.16` from python-build-standalone `20261201` |
 | pymobiledevice3 | `11.58.0` (idev pin; upstream installs latest) |
+| Node | `26.14.0` official linux-x64/arm64 tarball + `SHASUMS256.txt` |
 | portable Ruby | `3.4.6` (Homebrew portable Ruby) |
 | CocoaPods | `1.16.2` + `gems.lock`; `1.17.0` is a later bump |
 | sweetpad | `0.1.29` |
@@ -79,7 +82,9 @@ from `x86sim/x86sim` `tools/dev/pins.toml`; the exact values live in
 | Godot | `4.7.2` |
 
 Swift is idev-owned and pinned in `internal/platform/config/sources.json`.
-Upstream does not pin Swift. idev uses the official 6.4.2 tarball.
+Upstream does not pin Swift. idev uses the official 6.4.2 tarball. Node is
+idev-owned and pinned in `internal/platform/config/sources.lock`; idev uses the
+official nodejs.org tarball and verifies it against the pinned `SHASUMS256.txt`.
 
 ## Classification
 
@@ -259,7 +264,7 @@ product surface needs them.
 |---|---|
 | Manager | `go build ./...`, `scripts/check-layout`, `scripts/check-imports`, `scripts/check-architecture` |
 | Self-contained | install on a host with no extra packages; no `sudo`; no writes outside `$IDEV_HOME`; host-floor report |
-| Auth | before/after every phase: `idev auth status --json` same account/team/expiry; token hash unchanged; pairing records unchanged; no login prompt |
+| Auth | before/after every phase: `idev auth status --json` same account/team/expiry; token hash unchanged; pairing records unchanged; no login prompt. Fixture gate: `/tmp/opencode/idev-auth-gate.sh`. Real-token manual gate recorded before and after the release. |
 | apple-tools | Darwin tools build, OAM build, SDK patch |
 | SwiftUI | build, run, ship, device-run |
 | RN | pod install, build, run, Metro, install, launch; xcarchive and simulator flags |

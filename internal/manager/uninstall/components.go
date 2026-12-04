@@ -26,6 +26,7 @@ type spec struct {
 func specs() []spec {
 	return []spec{
 		{ID: "swift", Label: "Swift toolchain and SourceKit-LSP", Keepable: true, Paths: swiftPaths},
+		{ID: "node", Label: "Private Node runtime", Keepable: true, Paths: homePaths("node")},
 		{ID: "xtool", Label: "xtool signer", Keepable: true, Paths: xtoolPaths},
 		{ID: "python", Label: "Portable Python runtime", Keepable: true, Paths: pythonPaths},
 		{ID: "pymobiledevice3", Label: "pymobiledevice3 device tool", Keepable: true, Paths: pymobilePaths},
@@ -39,7 +40,7 @@ func specs() []spec {
 		{ID: "apple-tools", Label: "Darwin tools, OAM payload, and iPad viewer", Paths: appleToolsPaths},
 		{ID: "agents", Label: "Agent skill", Paths: agentPaths},
 		{ID: "sdk", Label: "Darwin SDK", Paths: sdkPaths},
-		{ID: "state", Label: "idev state and logs", Paths: homePaths("state")},
+		{ID: "state", Label: "idev state and logs", Paths: statePaths},
 		{ID: "xcode", Label: "Xcode.xip", Paths: homePaths("xcode")},
 		{ID: "config", Label: "idev config and flow plan", Paths: homePaths("config")},
 		{ID: "cache", Label: "idev caches", Paths: homePaths("cache")},

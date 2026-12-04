@@ -95,3 +95,22 @@ func homePaths(name string) func(config.Config) []string {
 		return []string{cfg.Path(name)}
 	}
 }
+
+// statePaths returns the state entries except the preserved auth state.
+func statePaths(cfg config.Config) []string {
+	entries, err := os.ReadDir(cfg.Path("state"))
+	if err != nil {
+		return nil
+	}
+	protected := map[string]bool{
+		"xtool": true, "pymobiledevice3": true, "auth.json": true, "auth-backup": true,
+	}
+	paths := []string{}
+	for _, entry := range entries {
+		if protected[entry.Name()] {
+			continue
+		}
+		paths = append(paths, cfg.Path("state", entry.Name()))
+	}
+	return paths
+}

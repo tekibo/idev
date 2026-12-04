@@ -5,8 +5,8 @@ import (
 	"os"
 )
 
-// setupBody installs the selected setup groups and components.
-func setupBody(args []string) int {
+// setupCommand installs the selected setup groups and components.
+func setupCommand(args []string) int {
 	selection, args, expoSet, err := takeFlowSelection(args)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "idev setup: %v\n", err)
@@ -41,14 +41,14 @@ func setupBody(args []string) int {
 			payloadsOnly = true
 		case "--base":
 			baseOnly = true
-		case "--rcodesign", "--ipsw", "--swift-build":
+		case "--rcodesign", "--ipsw", "--swift-build", "--node":
 			b8 = append(b8, arg)
 		case "--dry-run":
 			dryRun = true
 		case "--json":
 			asJSON = true
 		case "-h", "--help":
-			fmt.Println("Usage: idev setup [--flow <name>] [--no-expo] [--force] [--install-self] [--base] [--swift] [--xtool] [--apple-tools] [--python] [--pymobile] [--cocoapods] [--payloads] [--rcodesign] [--ipsw] [--swift-build] [--dry-run]")
+			fmt.Println("Usage: idev setup [--flow <name>] [--no-expo] [--force] [--install-self] [--base] [--swift] [--node] [--xtool] [--apple-tools] [--python] [--pymobile] [--cocoapods] [--payloads] [--rcodesign] [--ipsw] [--swift-build] [--dry-run]")
 			return 0
 		default:
 			fmt.Fprintf(os.Stderr, "idev setup: unknown option %q\n", arg)
@@ -59,8 +59,8 @@ func setupBody(args []string) int {
 		fmt.Fprintln(os.Stderr, "idev setup: --json requires --base --dry-run")
 		return 2
 	}
-	if !dryRun && !requireHostFloor() {
-		return 1
+	if code := setupAuthPreflight(dryRun); code != 0 {
+		return code
 	}
 	if !setupMigrate(dryRun) {
 		return 1

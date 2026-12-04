@@ -77,6 +77,7 @@ func (s *Service) UpdateCheck() ([]Update, error) {
 		return nil, err
 	}
 	add("swift", s.Config.Sources.Swift.Version)
+	add("node", s.Config.Lock.Idev.Node.Version)
 	add("python", s.Config.Lock.Idev.Python.Version)
 	add("pymobiledevice3", s.Config.Lock.Idev.Pymobiledevice3)
 	add("cocoapods", s.Config.Lock.Idev.Cocoapods)
