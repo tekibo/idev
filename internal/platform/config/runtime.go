@@ -68,17 +68,3 @@ func (c Config) RuntimeLoader() string {
 func (c Config) RuntimeInstalled() bool {
 	return IsExec(c.RuntimeLoader()) && IsFile(c.RuntimeStatePath())
 }
-
-// RuntimeComponentBin returns one wrapper path when the component owns it.
-func (c Config) RuntimeComponentBin(name string) string {
-	component, ok := c.Lock.Runtime.Components[name]
-	if !ok {
-		return ""
-	}
-	for _, bin := range component.Bins {
-		if bin == name {
-			return filepath.Join(c.RuntimeBin(), name)
-		}
-	}
-	return ""
-}
