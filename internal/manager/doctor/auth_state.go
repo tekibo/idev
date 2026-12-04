@@ -56,7 +56,7 @@ func authLink(id, link, state string, expected bool) Check {
 	if err != nil || !ok {
 		check.Status = system.StatusMissing
 		check.Detail = link + " does not resolve to " + state
-		check.Hint = "run idev auth migrate"
+		check.Hint = "run idev repair"
 		return check
 	}
 	check.Status = system.StatusOK

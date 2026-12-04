@@ -31,6 +31,11 @@
   at `$IDEV_HOME/python` and creates the pymobiledevice3 11.58.0 venv. Device
   tools and shared helpers use that venv; `idev setup --python` and
   `idev doctor` expose the component and both versions.
+- Rust arm: `idev rust setup` installs the pinned rustup 1.29.3 bootstrap and
+  Rust 1.100.0 with `aarch64-apple-ios` and `aarch64-apple-ios-sim` under
+  `$IDEV_HOME/rust`; `idev rust build` produces the `.app` layout with the
+  private Python and Swift clang, and `idev build` routes a `Cargo.toml`
+  project to it. No system rustup, cargo or rustc is used.
 - CocoaPods layer: `idev setup --cocoapods` installs portable Ruby 3.4.6,
   CocoaPods 1.16.2 and the pinned gem set under `$IDEV_HOME/cocoapods`, with
   upstream's `linux.rb`, shims and one Node preload. The Expo autolinking patch
@@ -44,17 +49,40 @@
   the per-platform `ibtool` are materialized per view. `idev build` routes
   `.xcodeproj` and `.xcworkspace` projects to the arm; RN and Expo are refused.
   `idev doctor` reports the arm, its sweetpad pin and the view source.
+- Device debugging: `idev device-run --lldb` builds a cached LLDB shadow with
+  the SDK's Swift resource dir and sets `target.sdk-path`, so Swift `p`, `po`
+  and `expression` work; `LLDB_PLAIN=1` keeps the plain toolchain. Console
+  streaming and `--symbolicate` run over RSD, `idev ips-symbolicate` exposes
+  crash reports as a command, and `idev tailnet-tunnel` exposes the
+  RemotePairing helper. The USB default and userspace LLDB need no root;
+  `--sudo` and the TUN tunnel are explicit privileged exceptions. RSD and
+  tailnet limits are in `docs/DEVICE-RUN.md` and `docs/OVER-TAILNET.md`.
 - App Store Connect: `idev asc identity` enables the push, Sign in with Apple
   and Associated Domains capabilities the app requests and recreates the
   profile; the TEST identity grants the same set, so offline validation passes.
   `idev asc stamp-sdk` writes the SDK version into device Mach-O files.
 - SwiftPM host manifests: a transitive host-gated package is copied and
   declared by path override, so the package builds as on a Mac.
+- Shipping: `idev ship` supports `--upload`, `--device [TEAMID]`,
+  `--simulator`, `--xcarchive [PATH]` and `TRIPLE`. `idev xcarchive` writes a
+  standard archive with Products, dSYMs and Info.plist. The device path stamps
+  the real SDK with `asc.py stamp-sdk`; a simulator build installs only into a
+  booted simulator and is otherwise recorded as build-only with the reason.
+  `idev ship-mac`, `idev simctl-remote` and the optional `idev tomacco` are
+  exposed, and RN/Expo ship through their own engines, never the xtool path.
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
-  arm adds sweetpad Swift Build, `xcodebuild`, `xcbuild`, `build-project` and
-  its own SDK view; `idev build` routes Xcode projects there; Carthage,
-  XcodeGen and Tuist land in the xcode-tools arm; .NET, Rust and the shells get
-  their own arms.
+- Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
+  arm adds sweetpad Swift Build, `xcodebuild`, `xcbuild`, `build-project`,
+  `xcarchive`, `xcframework` and its own SDK view; `idev build` routes Xcode
+  projects there; Carthage, XcodeGen and Tuist land in the xcode-tools arm;
+  .NET, Rust and the shells get their own arms.
+- Relocatable root: the xtool shim resolves `$IDEV_HOME` from its own path;
+  Swift, Python, pymobiledevice3 and runtime links are relative; the SwiftPM
+  SDK registration and pymobiledevice3 venv are repaired after a move.
+  `idev repair` is idempotent, prints the host-admin bind-mount fallback for a
+  stale old path without elevating, and fails closed with the expected path when
+  an explicit `$IDEV_HOME` is absent. `idev uninstall --purge-auth` is the only
+  path that removes auth state; the default preserves it.
 - Apple auth state is preserved across setup, update, repair and relocation.
   The token and pairing records move into `$IDEV_HOME/state` behind a
   symlink/bind mount; idev never logs in, logs out or rotates them.

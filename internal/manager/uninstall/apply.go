@@ -20,6 +20,8 @@ func ApplyProgress(ctx context.Context, report Report, progress func(int, int)) 
 	receipt := Receipt{
 		Time:           now.Format(time.RFC3339),
 		Home:           report.Home,
+		PurgeAuth:      report.PurgeAuth,
+		Auth:           report.Auth,
 		Kept:           report.Keep,
 		KeptComponents: keptComponents(report.Components),
 		Configs:        report.Configs,

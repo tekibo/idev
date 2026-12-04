@@ -38,6 +38,7 @@ func specs() []spec {
 		{ID: "react-native", Label: "React Native & Expo build engine", Paths: homePaths("react-native")},
 		{ID: "flutter", Label: "Flutter scripts", Paths: homePaths("flutter")},
 		{ID: "kmp", Label: "Kotlin Multiplatform scripts", Paths: homePaths("kmp")},
+		{ID: "rust", Label: "Rust toolchain and iOS targets", Keepable: true, Paths: rustPaths},
 		{ID: "apple-tools", Label: "Darwin tools, OAM payload, and iPad viewer", Paths: appleToolsPaths},
 		{ID: "agents", Label: "Agent skill", Paths: agentPaths},
 		{ID: "sdk", Label: "Darwin SDK", Paths: sdkPaths},

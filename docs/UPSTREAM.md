@@ -75,6 +75,7 @@ from `x86sim/x86sim` `tools/dev/pins.toml`; the exact values live in
 | portable Ruby | `3.4.6` (Homebrew portable Ruby) |
 | native runtime base | Alpine `3.22` packages, `edge/community` usbmuxd, per-arch URLs and SHA-256 in `sources.lock` |
 | CocoaPods | `1.16.2` + `gems.lock`; `1.17.0` is a later bump |
+| Rust | `1.100.0` toolchain; rustup `1.29.3` bootstrap per host arch |
 | sweetpad | `0.1.29` |
 | XcodeGen | `2.49.0` |
 | Tuist | `4.218.5` |
@@ -90,6 +91,11 @@ official nodejs.org tarball and verifies it against the pinned `SHASUMS256.txt`.
 Portable Ruby's per-architecture URL and SHA-256 live in
 `internal/platform/config/sources.lock`; the complete gem set is
 `internal/tools/installers/cocoapods/gems.lock`.
+
+The Rust arm pins the rustup bootstrap by URL and SHA-256 for both host arches
+and the `1.100.0` toolchain in `sources.lock`. Rustup verifies the component
+archives against that toolchain's signed manifest. The `aarch64-apple-ios` and
+`aarch64-apple-ios-sim` standard libraries are part of the pin.
 
 ## Classification
 
@@ -188,9 +194,13 @@ port.
 
 | File | Adaptation |
 |---|---|
-| `payloads/apple-tools/ship.sh` | Resolve the SDK from `DARWIN_SDK_BUNDLE`; fail loudly when it is absent. Keep `--simulator`, `--xcarchive` and `TRIPLE`. |
+| `payloads/apple-tools/ship.sh` | Resolve the SDK from `DARWIN_SDK_BUNDLE`; fail loudly when it is absent. Keep `--simulator`, `--xcarchive`, `TRIPLE` and the device `asc.py stamp-sdk` call. `--simulator` installs only into a booted simulator (local `xcrun` or `SIM_MAC`) and otherwise fails with the build-only reason. |
+| `payloads/apple-tools/ship-mac.sh` | Resolve the SDK from `DARWIN_SDK_BUNDLE`; run the stdlib helpers on `$IDEV_HOME/bin/python3`; use `$IDEV_HOME/bin` for `rcodesign`. |
+| `payloads/apple-tools/tools/xcarchive` | Keep upstream unchanged; run it through the private Python from `idev xcarchive` and `ship.sh --xcarchive`. |
+| `payloads/apple-tools/tools/simctl-remote.sh` | Default `SIM_SDK_BUNDLE` from `DARWIN_SDK_BUNDLE`; allow `ARCHROOT`; keep the remote-Mac prerequisite explicit. |
 | `payloads/apple-tools/tools/compile-app-icon.sh` | Resolve the SDK from `DARWIN_SDK_BUNDLE`; take the platform from the app; handle `.brandassets`. |
-| `payloads/apple-tools/device-run.sh` | Keep the upstream build, icon, install order. Use the apple-tools root for `tools/compile-app-icon.sh` and `tools/lldb-ios-shadow.sh`. |
+| `payloads/apple-tools/device-run.sh` | Keep the upstream build, icon, install order. Use the apple-tools root for `tools/compile-app-icon.sh` and `tools/lldb-ios-shadow.sh`; cache the DDI, DeviceSupport and shadow under `$IDEV_HOME/cache/lldb-ios`. Userspace LLDB is the default; the kernel tunnel is the explicit privileged exception. |
+| `payloads/apple-tools/tools/lldb-ios-shadow.sh` | Read the SDK from `DARWIN_SDK_BUNDLE` (fall back to the SwiftPM location under `IDEV_HOME/.config`), cache under `$IDEV_HOME/cache/lldb-ios`, and use the private Swift on `PATH`. |
 | `payloads/apple-tools/tools/host-manifests.py` | Keep the transitive build-host rewrite. |
 | `payloads/apple-tools/tools/asc.py` | Prefer `DARWIN_SDK` for sdk-free, else `DARWIN_SDK_BUNDLE`; run through the private pymobiledevice3 venv. Keep the capability grants and `stamp-sdk`. |
 | `payloads/apple-tools/tools/provision-dev.py` | Run through the private pymobiledevice3 venv. |
@@ -211,6 +221,7 @@ port.
 | `payloads/kmp/build-framework.sh` | Require `IDEV_HOME` and `DARWIN_SDK_BUNDLE`; cache under `$IDEV_HOME/cache/kmp`; keep `KONAN_DATA_DIR`. |
 | `payloads/kmp/build-app.sh` | Build the app through the RN/xcode routing table; never the generic path for an RN app. |
 | `payloads/xcode/` | sweetpad, `linux-bin`, `xcbuild`, `xcarchive`, `xcframework`; own SDK view; no mutation of the RN SDK. |
+| `payloads/rust/` | Private rustup and targets; SDK and clang from `$IDEV_HOME`; standalone xcrun; `build.py` on private Python. |
 | `internal/tools/installers/cocoapods/` | Portable Ruby + `gems.lock`; no system Ruby, `gem`, Bundler or `python3`; `linux.rb`, `node-linux.js`, shims; one Node preload; RN wrapper and private-Python Expo patch. |
 | `internal/manager/auth/` | `xtool auth status` only; never login/logout; fail closed when the state target is absent. |
 | `internal/platform/config/state_env.go` | Auth and pairing paths are exposed through the symlink/bind mount; do not change `HOME` for xtool. |
@@ -254,6 +265,7 @@ port.
 | Expo | `idev expo ...` | exists |
 | React Native | `idev rn ...` | exists |
 | KMP | `idev kmp ...` | exists |
+| Rust | `idev rust setup|build ...` | exists |
 | host-manifests | `idev host-manifests ...` | exists |
 | simview | `idev simview ...` | exists |
 | machoload | `idev machoload ...` | exists |
@@ -266,13 +278,13 @@ port.
 | any project | `idev build ...` | exists |
 | generic xcodebuild | `idev xcodebuild ...` | exists |
 | xcode ninja engine | `idev xcbuild ...` | exists |
-| xcarchive | `idev xcarchive ...` | new |
+| xcarchive | `idev xcarchive ...` | exists |
 | xcframework | `idev xcframework ...` | new |
-| macOS shipping | `idev ship-mac ...` | new |
-| crash symbolication | `idev ips-symbolicate ...` | new |
-| remote simulator | `idev simctl-remote ...` | new |
-| tailnet tunnel | `idev tailnet-tunnel ...` | new |
-| Tomacco registration | `idev tomacco ...` | optional passthrough |
+| macOS shipping | `idev ship-mac ...` | exists |
+| crash symbolication | `idev ips-symbolicate ...` | exists |
+| remote simulator | `idev simctl-remote ...` | exists |
+| tailnet tunnel | `idev tailnet-tunnel ...` | exists |
+| Tomacco registration | `idev tomacco ...` | optional passthrough; exists |
 
 `compat-suite.py`, `push-demo.sh`, `m5-install`, `car_check`, `macho-lint`,
 `mkapp`, `appintentsmeta` and `provision-mac` are not commands unless a
