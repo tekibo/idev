@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Carthage on Linux: the Carthage that carthage/install.sh built here, with
+# Linux stand-ins for the Xcode tools it runs (this directory's xcrun, the
+# xcode arm's xcodebuild) first on PATH.
+set -eu
+here=$(dirname "$(readlink -f "$0")")
+payload=$(dirname "$(dirname "$here")")
+. "$payload/bin/_env" "$0"
+bin=$IDEV_XCODE_TOOLS_ROOT/carthage/current/carthage
+[ -x "$bin" ] || { echo "carthage: not installed (idev setup --xcode-tools)" >&2; exit 1; }
+export PATH="$here:$PATH"
+exec "$bin" "$@"

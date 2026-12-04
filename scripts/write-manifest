@@ -70,6 +70,12 @@ cat > "$OUT/manifest.json" <<EOF
       "sha256": "$(sha "xcode-$VERSION.tar.gz")",
       "pin_source": "idev"
     },
+    "xcode-tools": {
+      "version": "$VERSION",
+      "url": "xcode-tools-$VERSION.tar.gz",
+      "sha256": "$(sha "xcode-tools-$VERSION.tar.gz")",
+      "pin_source": "idev"
+    },
     "dotnet": {
       "version": "$APPLE_DEV",
       "url": "dotnet-$VERSION.tar.gz",
@@ -80,6 +86,12 @@ cat > "$OUT/manifest.json" <<EOF
       "version": "$VERSION",
       "url": "rust-$VERSION.tar.gz",
       "sha256": "$(sha "rust-$VERSION.tar.gz")",
+      "pin_source": "idev"
+    },
+    "shells": {
+      "version": "$VERSION",
+      "url": "shells-$VERSION.tar.gz",
+      "sha256": "$(sha "shells-$VERSION.tar.gz")",
       "pin_source": "idev"
     },
     "xtool-source": {

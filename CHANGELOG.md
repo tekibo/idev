@@ -16,6 +16,12 @@
   toolset's chained-fixup `ld64.lld`. The base xtool pin and the RN arm are
   unchanged. tvOS install/launch stays device-gated; watchOS and visionOS stay
   build and sign only.
+- Shell arm: `idev setup --flow shells` installs the locked Capacitor 8.6.3
+  and Cordova 13.0.0 CLIs into the private npm prefix at `$IDEV_HOME/shells`.
+  `idev capacitor`, `idev ionic` and `idev cordova` run the shell CLI on the
+  private Node runtime, write `ios/App` or `platforms/ios`, and build the
+  generated project with the xcode arm. `idev build` routes Capacitor, Ionic
+  and Cordova projects; `idev doctor` reports the CLIs.
 - React Native delivery: `idev rn build-ios --xcarchive [PATH]` packages the
   built `.app` and `*.dSYM` through the apple-tools helper, and `--simulator`
   drives the RN engine's `iphonesimulator` destination. An RN project's
@@ -74,6 +80,28 @@
   the per-platform `ibtool` are materialized per view. `idev build` routes
   `.xcodeproj` and `.xcworkspace` projects to the arm; RN and Expo are refused.
   `idev doctor` reports the arm, its sweetpad pin and the view source.
+- Flutter arm: `idev setup --flow flutter` installs the ported payload and the
+  shared CocoaPods layer. `idev flutter setup|build|ship` run on the private
+  runtime, Python and CocoaPods; the SDK itself is external and the arm refuses
+  with its path when it is absent. Pod-only plugins build through
+  `$IDEV_HOME/bin/pod` and the xcode arm, the Runner's Copy Bundle Resources
+  phase and app extensions are packaged, and the post-link weak rewrite
+  downgrades both load commands and chained-fixups symbol imports. Device-only;
+  simulator builds are refused.
+- Xcode tools: `idev setup --xcode-tools` builds Carthage 0.40.0 (with its
+  Linux patches), XcodeGen 2.49.0 and Tuist's ProjectDescription 4.218.5 from
+  the pinned source commits with the private Swift toolchain and git. `idev
+  carthage`, `idev xcodegen` and `idev tuist` generate projects that build with
+  the xcode arm; `idev doctor` reports each version and `idev next` offers the
+  install when a project has a Cartfile, `project.yml`, `Project.swift` or
+  `Tuist/`.
+- Xcode arm packaging: `idev xcodebuild ... archive` and
+  `idev xcodebuild -exportArchive` run through sweetpad's Swift Build archive
+  path, `idev xcarchive` builds a project or workspace through the arm while
+  keeping the #12 `.app`/dSYM packager, and `idev xcframework` wraps prebuilt
+  slices with Xcode's `Info.plist`, per-platform identifiers and dSYMs/headers.
+  A CocoaPods workspace built after `idev pod install` uses the shared layer and
+  builds its `Pods` targets; a signed export remains credential-gated.
 - Device debugging: `idev device-run --lldb` builds a cached LLDB shadow with
   the SDK's Swift resource dir and sets `target.sdk-path`, so Swift `p`, `po`
   and `expression` work; `LLDB_PLAIN=1` keeps the plain toolchain. Console
@@ -95,6 +123,13 @@
   booted simulator and is otherwise recorded as build-only with the reason.
   `idev ship-mac`, `idev simctl-remote` and the optional `idev tomacco` are
   exposed, and RN/Expo ship through their own engines, never the xtool path.
+- Kotlin Multiplatform arm: `<target>AggregateResources` bundles the Compose
+  resources of dependency modules, `idev kmp build-app` links the framework,
+  ships the xtool app and copies the resources into the `.app`, and `idev build`
+  routes a KMP xtool app to it instead of the generic xtool build. Caches and
+  `KONAN_DATA_DIR` stay under `$IDEV_HOME/cache/kmp`; downloads use the private
+  Python. A JDK on `PATH` and the project's Gradle wrapper are the only external
+  prerequisites, reported by `idev doctor`.
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
   arm adds sweetpad Swift Build, `xcodebuild`, `xcbuild`, `build-project`,

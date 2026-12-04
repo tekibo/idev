@@ -41,11 +41,18 @@ func action(info project.Info) string {
 	case project.Flutter:
 		return "idev flutter build"
 	case project.KMP:
+		if info.KMPApp {
+			return "idev kmp build-app --device"
+		}
 		return "idev kmp"
 	case project.Dotnet:
 		return "idev dotnet build"
 	case project.Rust:
 		return "idev rust build"
+	case project.Capacitor:
+		return "idev capacitor build"
+	case project.Cordova:
+		return "idev cordova build"
 	case project.Xcode:
 		return "idev setup --xcode"
 	case project.SwiftPackage:

@@ -80,6 +80,7 @@ from `x86sim/x86sim` `tools/dev/pins.toml`; the exact values live in
 | CocoaPods | `1.16.2` + `gems.lock`; `1.17.0` is a later bump |
 | Rust | `1.100.0` toolchain; rustup `1.29.3` bootstrap per host arch |
 | sweetpad | `0.1.29` |
+| Kotlin/Native | `2.3`/`2.4` x86_64 LLVM and libffi digests and the `2.4.21` aarch64 distribution, pinned in `payloads/kmp/build-framework.sh` from the x86sim pin set; the JDK and Gradle wrapper are external |
 | XcodeGen | `2.49.0` |
 | Tuist | `4.218.5` |
 | Carthage | `0.40.0` |
@@ -142,13 +143,19 @@ to run it, so it ships.
 | Arm | Upstream path | idev source | Install root |
 |---|---|---|---|
 | xcode | `swiftbuild/`, `linux-bin/`, `tools/xcbuild.py`, `tools/xcframework.py`, `tools/build-project`, `tools/buildproject/` | `payloads/xcode/` | `$IDEV_HOME/xcode` |
-| xcode-tools | `carthage/`, `xcodegen/`, `tuist/`, `fastlane/` | `payloads/xcode-tools/` | `$IDEV_HOME/xcode-tools` |
+| xcode-tools | `carthage/`, `xcodegen/`, `tuist/` (fastlane not ported) | `payloads/xcode-tools/` | `$IDEV_HOME/xcode-tools` |
 | Flutter | `flutter/` | `payloads/flutter/` | `$IDEV_HOME/flutter` |
 | KMP | `kmp/` | `payloads/kmp/` | `$IDEV_HOME/kmp` |
 | React Native and Expo | idev-owned `payloads/react-native/` | never sync from upstream | `$IDEV_HOME/react-native` |
 | .NET | `dotnet/` | `payloads/dotnet/` | `$IDEV_HOME/dotnet` |
 | Rust | `rust/` | `payloads/rust/` | `$IDEV_HOME/rust` |
 | Shells | `shells/` | `payloads/shells/` | `$IDEV_HOME/shells` |
+
+The shell recipes are idev-owned Go on top of the xcode arm payload:
+`tools/buildproject/shells.py` and `detect.py` remain the reference for what
+`cap add/sync` and `cordova prepare` do. The Capacitor and Cordova CLIs come
+from `payloads/shells/package-lock.json` (version, registry URL, integrity);
+upstream's samples are not copied.
 
 React Native and Expo never sync from upstream. The RN arm is protected:
 it uses its own PIF engine, Swift Build, `xcodebuild` shim and environment.
@@ -230,17 +237,19 @@ port.
 | `payloads/apple-tools/sdk-free/setup.sh` | `SDKFREE_HOME` comes from the `idev sdk-free` environment. |
 | `payloads/apple-tools/oam/Sources/SwiftUIMacros/StateMacro.swift` | Apply upstream's backticked `@State` patch to the vendored source. |
 | `internal/tools/installers/darwin/` | Install tools into every platform's `Developer/usr/bin`, including the simulators; write binary `SDKSettings.plist`. |
-| `payloads/flutter/build.sh` | Require `DARWIN_SDK_BUNDLE`; use `$here/../apple-tools/tools`; package the Runner resources phase; pass pod-plugin args. |
+| `payloads/flutter/build.sh` | Require `DARWIN_SDK_BUNDLE`; use `$here/../apple-tools/tools`; package the Runner resources phase (flatten the project group path, keep `X.lproj`); pass pod-plugin args. |
 | `payloads/flutter/shims/xcodebuild` | Answer `-version` from the SDK; delegate other calls to the xcode arm's `tools/xcbuild.py`. |
 | `payloads/flutter/shims/xcrun` | Support tvOS, watchOS, visionOS and simulators; add the SDK target/sysroot for clang. |
 | `payloads/flutter/tools/weaklink.py` | Downgrade chained-fixup symbol imports with the load command. |
 | `payloads/flutter/tools/xcode_settings.py` | Support `--resources`; keep `../../apple-tools/tools` on `sys.path`. |
-| `payloads/flutter/tools/pod-plugins.py` | Use the shared CocoaPods layer; never the RN arm. |
-| `payloads/kmp/build-framework.sh` | Require `IDEV_HOME` and `DARWIN_SDK_BUNDLE`; cache under `$IDEV_HOME/cache/kmp`; keep `KONAN_DATA_DIR`. |
-| `payloads/kmp/build-app.sh` | Build the app through the RN/xcode routing table; never the generic path for an RN app. |
+| `payloads/flutter/tools/pod-plugins.py` | Use the shared CocoaPods layer; never the RN arm. Resolve `$IDEV_HOME/bin/pod` and the xcode arm's `tools/xcbuild.py`, falling back to its `xcodebuild` when no ninja/samu is on `PATH`; refuse with those paths. |
+| `payloads/flutter/shims/{strip,lipo,otool,install_name_tool}` | Use `llvm-*` when the host has it, else the private Swift `llvm-objcopy`/`llvm-ar` and the portable-Python Mach-O helpers; no system `llvm` package. |
+| `payloads/flutter/setup.sh` | Build `gen_snapshot` with the private Python and git; never `install` or another system package. Refuse with the Flutter SDK path when `FLUTTER` is absent. |
+| `payloads/kmp/build-framework.sh` | Require `IDEV_HOME` and `DARWIN_SDK_BUNDLE`; cache and `KONAN_DATA_DIR` under `$IDEV_HOME/cache/kmp`; download with the private Python and keep the pinned LLVM/libffi digests; the JDK is external. |
+| `payloads/kmp/build-app.sh` | Ship through `apple-tools/ship.sh` under the Swift Build environment (no `DEVELOPER_DIR`); copy the dependency Compose resources into the `.app`; a KMP xtool app routes here, never through the generic xtool build or an RN path. |
 | `payloads/xcode/` | sweetpad, `linux-bin`, `xcbuild`, `xcframework`, `build-project`; own SDK view; no mutation of the RN SDK. |
 | `payloads/rust/` | Private rustup and targets; SDK and clang from `$IDEV_HOME`; standalone xcrun; `build.py` on private Python. |
-| `internal/tools/installers/cocoapods/` | Portable Ruby + `gems.lock`; no system Ruby, `gem`, Bundler or `python3`; `linux.rb`, `node-linux.js`, shims; one Node preload; RN wrapper and private-Python Expo patch. |
+| `internal/tools/installers/cocoapods/` | Portable Ruby + `gems.lock`; no system Ruby, `gem`, Bundler or `python3`; `linux.rb`, `node-linux.js`, shims; one Node preload; the private Node bin on the wrapper PATH; RN wrapper and private-Python Expo patch. |
 | `internal/manager/auth/` | `xtool auth status` only; never login/logout; fail closed when the state target is absent. |
 | `internal/platform/config/state_env.go` | Auth and pairing paths are exposed through the symlink/bind mount; do not change `HOME` for xtool. |
 | `payloads/react-native/` | Never sync from upstream. Never change its install root. |
@@ -282,7 +291,7 @@ port.
 | LSP | `idev lsp ...` | exists |
 | Expo | `idev expo ...` | exists |
 | React Native | `idev rn ...` | exists |
-| KMP | `idev kmp ...` | exists |
+| KMP | `idev kmp`, `idev kmp build-app` | exists |
 | Rust | `idev rust setup|build ...` | exists |
 | host-manifests | `idev host-manifests ...` | exists |
 | simview | `idev simview ...` | exists |
@@ -322,10 +331,10 @@ product surface needs them.
 | RN | pod install, build, run, Metro, install, launch; xcarchive and simulator flags |
 | Expo | run:ios, Metro URL and QR |
 | CocoaPods | portable Ruby + pinned `gems.lock`; local `pod install` with Linux hooks, shims and one Node preload; `idev doctor` versions |
-| xcode arm | Xcode project, workspace, CocoaPods, extensions, Swift packages, archive |
+| xcode arm | Xcode project, CocoaPods workspace, extensions, Swift packages, archive/exportArchive, xcframework |
 | xcode-tools | Carthage, XcodeGen, Tuist generate and build |
-| Flutter | setup, build, ship |
-| KMP | link one framework with a JDK and a real project; build-app |
+| Flutter | setup, build, ship; Runner resources phase and no-extension plan; pod-only plugins through the shared CocoaPods layer and xcode arm; weak load/import rewrite; app extensions; device-only |
+| KMP | link one framework with a JDK and a real project; dependency Compose resources from `<target>AggregateResources` reach the framework and the `.app`; `idev kmp build-app --device` and `idev build`; simulator `.app` builds, install is build-only without a booted simulator |
 | External arms | .NET, Rust, shells: setup, build, run where upstream verified |
 | Multi-platform | tvOS device if available; watchOS/visionOS build + sign; simulators |
 | simview | `simview/build.sh` when its source changes |

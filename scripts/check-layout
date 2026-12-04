@@ -43,13 +43,13 @@ require_files() {
 }
 
 check_dirs internal cli manager platform tools
-check_dirs internal/manager agents auth build components core devices doctor next project repair setup uninstall update xcode
+check_dirs internal/manager agents auth build components core devices doctor next project repair setup shells uninstall update xcode
 check_dirs internal/cli help
 check_dirs internal/platform config download execx manifest project redact release system terminal authstate
 check_dirs internal/tools device flutter installers reactnative xtool
-check_dirs internal/tools/installers cocoapods darwin dotnet installutil node official pymobile python runtime rust swift swiftbuild xcode xtool
+check_dirs internal/tools/installers cocoapods darwin dotnet installutil node official pymobile python runtime rust shells swift swiftbuild xcode xcodetools xtool
 check_dirs internal/tools/installers/cocoapods shims
-check_dirs payloads react-native apple-tools flutter kmp dotnet rust xcode
+check_dirs payloads react-native apple-tools flutter kmp dotnet rust xcode xcode-tools shells
 require_dirs internal/cli/help payloads/react-native
 require_dirs docs/adr docs/agents
 require_files README.md CHANGELOG.md CODING_STANDARDS.md GLOSSARY.md \

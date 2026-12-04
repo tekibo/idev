@@ -21,7 +21,7 @@ func (s *Service) LoadFlowSelection() (FlowSelection, error) {
 }
 
 func normalizeFlows(flows []string) []string {
-	allowed := map[string]bool{"flutter": true, "kmp": true, "reactnative": true, "dotnet": true, "rust": true}
+	allowed := map[string]bool{"flutter": true, "kmp": true, "reactnative": true, "dotnet": true, "rust": true, "shells": true}
 	result := make([]string, 0, len(flows))
 	for _, flow := range flows {
 		if allowed[flow] {
@@ -79,6 +79,11 @@ func (s *Service) ApplySetupFlow(ctx context.Context, plan SetupFlowPlan, force 
 			return fmt.Errorf("setup: unknown component %q", component)
 		}
 		if err != nil {
+			return err
+		}
+	}
+	if contains(plan.Payloads, "shells") {
+		if _, err := s.Components.InstallShells(ctx, false, stdout); err != nil {
 			return err
 		}
 	}

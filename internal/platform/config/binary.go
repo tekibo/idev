@@ -18,6 +18,12 @@ func IsExec(path string) bool {
 	return err == nil && !info.IsDir() && info.Mode()&0111 != 0
 }
 
+// IsDir reports a directory.
+func IsDir(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
+}
+
 // FindBinary looks on PATH, then in the private bin roots.
 func (c Config) FindBinary(name string) (string, bool) {
 	if path, err := exec.LookPath(name); err == nil {

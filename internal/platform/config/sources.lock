@@ -113,6 +113,23 @@
         "sha256": "6dcd20f8d021fc52c490b8f5a6da804cf1e696219eed1206d511b0704135ff86"
       }
     },
+    "xcode_tools": {
+      "carthage": {
+        "repo": "https://github.com/Carthage/Carthage",
+        "version": "0.40.0",
+        "commit": "e33e133a5427129b38bfb1ae18d8f56b29a93204"
+      },
+      "xcodegen": {
+        "repo": "https://github.com/yonaskolb/XcodeGen",
+        "version": "2.49.0",
+        "commit": "45ad520d50c26f42b0f4e823e8dd5e18e3ae27c9"
+      },
+      "tuist": {
+        "repo": "https://github.com/tuist/tuist",
+        "version": "4.218.5",
+        "commit": "d6ea260c244b3221900880ccfbd4a5c081c85a31"
+      }
+    },
     "node": {
       "version": "26.14.0",
       "shasums": {
@@ -161,6 +178,11 @@
         "url": "https://static.rust-lang.org/rustup/archive/1.29.3/aarch64-unknown-linux-gnu/rustup-init",
         "sha256": "9f608c142e0e38a78957d0661ba1dfaf0b6fb37184cfaa4b9a0aa57af6184282"
       }
+    },
+    "shells": {
+      "registry": "https://registry.npmjs.org",
+      "capacitor_cli": "8.6.3",
+      "cordova_cli": "13.0.0"
     }
   },
   "runtime": {

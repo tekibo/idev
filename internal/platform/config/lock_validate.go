@@ -39,5 +39,8 @@ func validateLock(lock Lock) error {
 	if err := validateRust(lock.Idev.Rust); err != nil {
 		return err
 	}
+	if lock.Idev.Shells.CapacitorCLI == "" || lock.Idev.Shells.CordovaCLI == "" {
+		return errors.New("lock: shell CLI pins are empty")
+	}
 	return validateRuntime(lock.Runtime)
 }

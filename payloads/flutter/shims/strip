@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # strip via llvm-strip, then repair the layout dyld insists on (see
-# tools/macho-align.py). If an image cannot be repaired it is left unstripped:
-# larger, but loadable.
+# tools/macho-align.py). The private Swift toolchain does not ship llvm-strip,
+# so fall back to llvm-objcopy -x (drop local symbols). If an image cannot be
+# repaired it is left unstripped: larger, but loadable.
 set -euo pipefail
 here=$(dirname "$(readlink -f "$0")")
 input=${*: -1}
@@ -23,7 +24,11 @@ fi
 keep=$(mktemp)
 trap 'rm -f "$keep"' EXIT
 cp -p "$input" "$keep"
-llvm-strip "$@"
+if command -v llvm-strip >/dev/null; then
+  llvm-strip "$@"
+else
+  llvm-objcopy -x "$input" "$output"
+fi
 if ! python3 "$here/../tools/macho-align.py" "$output" 2>/dev/null; then
   cp -p "$keep" "$output"
   [ -z "${XCRUN_SHIM_LOG:-}" ] || echo "strip: left $output unstripped (layout could not be repaired)" >>"$XCRUN_SHIM_LOG"

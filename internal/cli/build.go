@@ -66,6 +66,10 @@ func Build(args []string) int {
 		return Dotnet(armArgs)
 	case "rust":
 		return Rust(armArgs)
+	case "capacitor":
+		return Capacitor(armArgs)
+	case "cordova":
+		return Cordova(armArgs)
 	case "xcodebuild":
 		return XcodeBuild(armArgs)
 	default:

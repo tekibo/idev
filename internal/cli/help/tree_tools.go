@@ -7,7 +7,7 @@ func toolCommands() []*Command {
 		dsCommand(),
 		sdkCommand(),
 		helpCommand(),
-	}, append(upstreamCommands(), upstreamExtraCommands()...)...)
+	}, append(upstreamCommands(), append(upstreamExtraCommands(), xcodeToolsCommands()...)...)...)
 }
 
 func xtoolCommand() *Command {

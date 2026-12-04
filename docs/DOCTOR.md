@@ -49,6 +49,18 @@ SDK version plus the recorded iOS workload. A missing SDK, workload record,
 startup hook, or Xcode.app stand-in is a WARN with the `idev setup --flow dotnet`
 hint; the arm is optional and does not fail the whole doctor.
 
+`private.shells` runs the installed Capacitor and Cordova CLIs on the private
+Node and reports their versions from `$IDEV_HOME/shells`. A missing payload or
+CLI is a WARN with the `idev setup --flow shells` hint. A shell project also
+gets `project.capacitor_cli`/`project.cordova_cli` and `project.ios_project`
+checks; the latter is optional until `add`/`prepare` writes the iOS project.
+
+`private.flutter` reports the payload and the external Flutter SDK found on
+`PATH` or in `FLUTTER`. A missing SDK is a WARN with the install hint (idev does
+not bundle it). A missing shared CocoaPods layer or xcode arm is reported in the
+detail: pod-only plugins need them, but an app without such plugins still
+builds.
+
 `private.rust` reports the private rustc version and the installed
 `aarch64-apple-ios` / `aarch64-apple-ios-sim` targets. It is optional on hosts
 without a Rust project; `idev rust setup` installs the toolchain.
@@ -64,12 +76,25 @@ out of the nine a full SDK ships, and checks `actool` in every platform's
 a WARN with the `idev sdk build <Xcode.xip> <outdir> --install` command; the
 phase is optional and never fails the host floor.
 
+`private.kmp` checks `$IDEV_HOME/kmp/build-framework.sh` and `build-app.sh`,
+then runs `java -version` and reports the JDK. A missing JDK is a `WARN`
+fixable by the user: the JDK on `PATH` and the project's Gradle wrapper are the
+only external Kotlin Multiplatform prerequisites, and idev never installs
+either. The check is optional until `idev setup --flow kmp` installs the arm.
+
 `private.xcode_arm` runs `sweetpad --version` and checks the arm commands at
 `$IDEV_HOME/xcode/bin`; its version is the sweetpad pin. `private.xcode_sdk_view`
 reports `$IDEV_HOME/xcode/sdk-view`, the shared SDK it was built from, and
 whether `version.plist` and `Developer/usr/bin/xcodebuild` are present. A host
 with the arm but no Darwin SDK shows the view as missing with the expected path;
-`idev doctor` is read-only and never creates it.
+`idev doctor` is read-only and never creates it. `private.xcode_packaging`
+reports the `xcodebuild` path used for `archive`/`-exportArchive` and the
+`tools/xcframework.py` path; a missing packager is a WARN on an otherwise
+installed arm.
+
+`private.carthage`, `private.xcodegen` and `private.tuist` run each wrapper from
+`$IDEV_HOME/xcode-tools/bin` and report its version next to the source pin. The
+hint is `idev setup --xcode-tools`.
 
 ## Host floor
 
