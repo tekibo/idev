@@ -30,28 +30,6 @@ func xcarchiveCommand() *Command {
 	}
 }
 
-func shipMacCommand() *Command {
-	return &Command{
-		Name:    "ship-mac",
-		Group:   "Build & Run",
-		Summary: "Build, sign, and optionally notarize a macOS .app from a SwiftPM package.",
-		Usage:   "idev ship-mac [--notarize]",
-		Options: []Option{
-			opt("--notarize", "Notarize and staple; needs a Developer ID identity and App Store Connect API values."),
-		},
-		Env: []Env{
-			{Name: "PRODUCT", Description: "Executable product. Default: the package's only executable."},
-			{Name: "BUNDLE_ID", Description: "Bundle identifier. Default: xtool.yml bundleID."},
-			{Name: "VERSION", Description: "CFBundleShortVersionString. Default: 1.0."},
-			{Name: "BUILD_NUMBER", Description: "CFBundleVersion. Default: UTC yyyymmddHHMM."},
-			{Name: "DEVELOPER_ID_DIR", Description: "Directory with key.pem and cert.pem for Developer ID signing."},
-			{Name: "ASC_KEY_PATH", Description: "App Store Connect API key for --notarize."},
-			{Name: "ASC_ISSUER_ID", Description: "App Store Connect issuer ID for --notarize."},
-			{Name: "ASC_KEY_ID", Description: "App Store Connect key ID for --notarize."},
-		},
-	}
-}
-
 func shipCommand() *Command {
 	return &Command{
 		Name:    "ship",
@@ -64,13 +42,12 @@ func shipCommand() *Command {
 			opt("--upload", "Sign with the App Store identity and upload; needs ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH."),
 			opt("--xcarchive [PATH]", "Also write a standard .xcarchive with Products, dSYMs, and Info.plist."),
 			opt("--device [TEAMID]", "Build for a device install, optionally filling the team prefix."),
-			opt("--simulator", "Build the device app layout for the simulator and install into a booted one."),
+			opt("--simulator", "Build the iOS simulator app layout. Installing/running needs macOS and is out of scope; the row is build-only."),
 			opt("--xcode-version V", "Xcode version for DTXcode when the SDK came from a .xip."),
 			opt("--xcode-build B", "Xcode build number for DTXcode."),
 		},
 		Env: []Env{
 			{Name: "TRIPLE", Description: "Build another target, e.g. arm64-apple-tvos; simulator builds default to arm64-apple-ios-simulator."},
-			{Name: "SIM_MAC", Description: "ssh target of a Mac with Xcode for --simulator; otherwise a local booted simulator is required."},
 			{Name: "BUILD_NUMBER", Description: "CFBundleVersion. Default: UTC yyyymmddHHMM."},
 			{Name: "CONFIGURATION", Description: "Build configuration. Default: release."},
 			{Name: "ASC_KEY_ID", Description: "App Store Connect key ID for --upload."},

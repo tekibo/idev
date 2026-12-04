@@ -100,10 +100,10 @@ verifies the release SHA-256 and writes `~/.local/bin/idev`; set
 | Unity (external editor) | `idev unity doctor`, `idev unity build` |
 | Capacitor, Ionic, Cordova | `idev capacitor build`, `idev ionic build`, `idev cordova build` |
 | Xcode tools | `idev setup --xcode`, `idev setup --xcode-tools`, `idev carthage`, `idev xcodegen`, `idev tuist` |
-| Devices | `idev devices`, `idev install-app`, `idev launch-app`, `idev tvos`, `idev simctl-remote` |
+| Devices | `idev devices`, `idev install-app`, `idev launch-app`, `idev tvos` |
 | Apple account (read-only) | `idev auth status`, `idev auth migrate`, `idev auth confirm` |
 | iPad viewer | `idev ipad-screen start`, `idev ipad-screen status` |
-| Ship | `idev ship`, `idev ship-mac`, `idev asc`, `idev ips-symbolicate` |
+| Ship | `idev ship`, `idev asc`, `idev ips-symbolicate` |
 | Updates | `idev update check`, `idev update apply --all`, `idev update clean` |
 | Agents | `idev agents install`, `idev agents status` |
 

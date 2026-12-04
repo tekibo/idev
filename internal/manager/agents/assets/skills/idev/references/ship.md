@@ -12,10 +12,8 @@ TRIPLE=arm64-apple-tvos idev ship --device
 ```
 
 `idev ship --device` builds a device build and stamps the real SDK into the
-Mach-O. `--simulator` builds the device layout for the simulator and installs
-it only into a booted simulator (local `xcrun`, or the `SIM_MAC` ssh target);
-on plain Linux with no simulator it keeps the build and fails with the exact
-reason, so record the row as build-only. `--xcarchive` writes `Products/Applications`, `dSYMs`
+Mach-O. `--simulator` builds the iOS simulator layout and stops build-only;
+installing or running it needs macOS and is out of scope. `--xcarchive` writes `Products/Applications`, `dSYMs`
 and the root `Info.plist`. `--upload` uploads after signing; the App Store
 record must exist for the bundle ID before the first upload. `--device` and
 `--simulator` cannot be combined with `--upload` or `--xcarchive`.
@@ -42,17 +40,6 @@ idev xcarchive build/App.app --dsym build/dSYMs -o dist/App.xcarchive
 
 Runs offline on the private Python. `--creation-date` or `SOURCE_DATE_EPOCH`
 makes it reproducible.
-
-## macOS
-
-`idev ship-mac [--notarize]` builds and signs a macOS `.app` from the current
-SwiftPM package; notarization needs the same API key variables as `--upload`.
-
-## Remote simulator
-
-`idev simctl-remote [app dir]` builds a simulator app and installs, launches
-and screenshots it on a Mac over `SIM_MAC`; set `ARCHRUN` to the chroot
-runner. It is separate from `idev ship --simulator`.
 
 ## Flutter
 

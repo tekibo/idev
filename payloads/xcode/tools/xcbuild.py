@@ -361,6 +361,8 @@ class Build:
     def __init__(self, a):
         self.a = a
         self.sdk = a.sdk
+        if self.sdk == "macosx":
+            die("macOS targets are out of scope; idev builds iOS-family targets only", 2)
         if self.sdk not in SDKS:
             die(f"unknown sdk {self.sdk} ({', '.join(SDKS)})")
         self.platform, self.os, self.env, self.dt_key = SDKS[self.sdk]

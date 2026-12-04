@@ -31,18 +31,6 @@ func (a *App) XCArchiveCommand(args []string) (UpstreamCommand, error) {
 	return a.pythonTool("xcarchive", args)
 }
 
-// ShipMacCommand returns the macOS bundle and notarization script.
-func (a *App) ShipMacCommand(args []string) (UpstreamCommand, error) {
-	return a.scriptCommand(a.Config.Path("apple-tools", "ship-mac.sh"), args,
-		"run idev setup --apple-tools")
-}
-
-// SimctlRemoteCommand returns the remote-simulator script.
-func (a *App) SimctlRemoteCommand(args []string) (UpstreamCommand, error) {
-	return a.scriptCommand(a.Config.Path("apple-tools", "tools", "simctl-remote.sh"), args,
-		"run idev setup --apple-tools")
-}
-
 // TomaccoCommand returns the optional Tomacco frontend registration.
 func (a *App) TomaccoCommand(args []string) (UpstreamCommand, error) {
 	return a.pythonTool("tomacco-frontend.py", args)

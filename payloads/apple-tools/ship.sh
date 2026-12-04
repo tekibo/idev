@@ -21,14 +21,12 @@
 #                      placeholders are filled first (tools/fill-team-prefix.py).
 #   ship.sh --simulator
 #                      the same app layout as --device, built for the iOS Simulator
-#                      (arm64-apple-ios-simulator); installs it into a booted
-#                      simulator. With no booted simulator and no SIM_MAC remote,
-#                      the build is kept and the command fails with the reason.
+#                      (arm64-apple-ios-simulator). The build is kept and the
+#                      command reports build-only: installing into a simulator
+#                      needs macOS and is out of scope.
 #
 # TRIPLE builds for another target, e.g. arm64-apple-tvos, arm64_32-apple-watchos or
 # arm64-apple-xros (default: xtool's, arm64-apple-ios); see docs/OTHER-PLATFORMS.md.
-# SIM_MAC is an ssh target of a Mac with Xcode; with it, --simulator installs into
-# the booted simulator there instead of a local xcrun.
 # BUILD_NUMBER sets CFBundleVersion (default: UTC yyyymmddHHMM, always increasing).
 # XCODE_VERSION/XCODE_BUILD stamp DTXcode when the SDK came from a .xip.
 set -euo pipefail
@@ -49,32 +47,6 @@ ACTOOL="${ACTOOL:-$darwin_sdk/Developer/Platforms/iPhoneOS.platform/Developer/us
 [ -f xtool.env ] && . ./xtool.env
 PATH="$(dirname "$(readlink -f "$(command -v swift)")"):${IDEV_HOME:-$HOME}/bin:$PATH"
 export PATH
-
-# Install APP into a booted simulator, locally or on SIM_MAC. Never boots one and
-# never reports a launch; no booted simulator is a build-only failure.
-sim_install() {
-  local app=$1
-  if command -v xcrun >/dev/null 2>&1; then
-    if xcrun simctl list devices booted 2>/dev/null | grep -q 'Booted'; then
-      xcrun simctl install booted "$app"
-      echo "installed into the booted simulator: $app"
-      return 0
-    fi
-  fi
-  if [ -n "${SIM_MAC:-}" ] && command -v ssh >/dev/null 2>&1; then
-    if ssh "$SIM_MAC" 'xcrun simctl list devices booted' 2>/dev/null | grep -q 'Booted'; then
-      remote_dir=/tmp/idev-sim-$$
-      ssh "$SIM_MAC" "mkdir -p '$remote_dir'"
-      tar czf - -C "$(dirname "$app")" "$(basename "$app")" |
-        ssh "$SIM_MAC" "tar xzf - -C '$remote_dir'"
-      ssh "$SIM_MAC" "xcrun simctl install booted '$remote_dir/$(basename "$app")'"
-      ssh "$SIM_MAC" "rm -rf '$remote_dir'"
-      echo "installed into the booted simulator on $SIM_MAC: $app"
-      return 0
-    fi
-  fi
-  return 1
-}
 
 upload=0; device=0; dev_flag=0; simulator=0; xcarchive=0; xcarchive_out=; team=
 usage() {
@@ -212,10 +184,7 @@ print(f"no unresolved $(...) placeholders in {app}")
 PYEOF
   if [ "$simulator" = 1 ]; then
     echo "simulator app ready: $app"
-    if sim_install "$app"; then
-      exit 0
-    fi
-    echo "ship.sh: no booted simulator: xcrun simctl is unavailable or has none, and SIM_MAC is unset or has none; simulator row is build-only" >&2
+    echo "ship.sh: installing/running an iOS simulator app needs macOS and is out of scope; simulator row is build-only" >&2
     exit 3
   fi
   echo "== 7. SDK stamp =="

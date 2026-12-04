@@ -129,7 +129,6 @@ when it is absent.
 |---|---|
 | `ship.sh` | `payloads/apple-tools/ship.sh` |
 | `device-run.sh` | `payloads/apple-tools/device-run.sh` |
-| `ship-mac.sh` | `payloads/apple-tools/ship-mac.sh` |
 | `tools/*` payload files | `payloads/apple-tools/tools/` |
 | `tools/build-project`, `tools/buildproject/` | `payloads/xcode/tools/` |
 | `tools/xcbuild.py`, `tools/xcframework.py`, `tools/xcodeproj2xtool.py` | `payloads/xcode/tools/` |
@@ -232,10 +231,8 @@ port.
 
 | File | Adaptation |
 |---|---|
-| `payloads/apple-tools/ship.sh` | Resolve the SDK from `DARWIN_SDK_BUNDLE`; fail loudly when it is absent. Keep `--simulator`, `--xcarchive`, `TRIPLE` and the device `asc.py stamp-sdk` call. `--simulator` installs only into a booted simulator (local `xcrun` or `SIM_MAC`) and otherwise fails with the build-only reason. |
-| `payloads/apple-tools/ship-mac.sh` | Resolve the SDK from `DARWIN_SDK_BUNDLE`; run the stdlib helpers on `$IDEV_HOME/bin/python3`; use `$IDEV_HOME/bin` for `rcodesign`. |
+| `payloads/apple-tools/ship.sh` | Resolve the SDK from `DARWIN_SDK_BUNDLE`; fail loudly when it is absent. Keep `--simulator`, `--xcarchive`, `TRIPLE` and the device `asc.py stamp-sdk` call. `--simulator` builds the simulator app and reports build-only; running it needs macOS and is out of scope. |
 | `payloads/apple-tools/tools/xcarchive` | Keep upstream unchanged; run it through the private Python from `idev xcarchive` and `ship.sh --xcarchive`. |
-| `payloads/apple-tools/tools/simctl-remote.sh` | Default `SIM_SDK_BUNDLE` from `DARWIN_SDK_BUNDLE`; allow `ARCHROOT`; keep the remote-Mac prerequisite explicit. |
 | `payloads/apple-tools/tools/compile-app-icon.sh` | Resolve the SDK from `DARWIN_SDK_BUNDLE`; take the platform from the app; handle `.brandassets`. |
 | `payloads/apple-tools/device-run.sh` | Keep the upstream build, icon, install order. Use the apple-tools root for `tools/compile-app-icon.sh` and `tools/lldb-ios-shadow.sh`; cache the DDI, DeviceSupport and shadow under `$IDEV_HOME/cache/lldb-ios`. Userspace LLDB is the default; the kernel tunnel is the explicit privileged exception. |
 | `payloads/apple-tools/tools/systemd/pymobiledevice3-tunneld.service.in` | Keep upstream placeholders, but it is a manual template only; idev never installs or starts it, and `idev tvos` uses the userspace transport by default. |
@@ -326,15 +323,13 @@ port.
 | xcode ninja engine | `idev xcbuild ...` | exists |
 | xcarchive | `idev xcarchive ...` | exists |
 | xcframework | `idev xcframework ...` | new |
-| macOS shipping | `idev ship-mac ...` | exists |
 | crash symbolication | `idev ips-symbolicate ...` | exists |
-| remote simulator | `idev simctl-remote ...` | exists |
 | tailnet tunnel | `idev tailnet-tunnel ...` | exists |
 | Apple TV tunnel | `idev tvos <pair|install|launch|status> ...` | exists; userspace default, no root |
 | Tomacco registration | `idev tomacco ...` | optional passthrough; exists |
 
 `compat-suite.py`, `push-demo.sh`, `m5-install`, `car_check`, `macho-lint`,
-`mkapp`, `appintentsmeta` and `provision-mac` are not commands unless a
+`mkapp` and `appintentsmeta` are not commands unless a
 product surface needs them.
 
 ## Verification matrix

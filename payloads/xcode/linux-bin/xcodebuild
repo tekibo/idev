@@ -49,14 +49,12 @@ VALUE_OPTS = ("-workspace", "-project", "-scheme", "-target", "-configuration", 
 GENERIC = {"iphonesimulator": "generic/platform=iOS Simulator", "iphoneos": "generic/platform=iOS",
            "appletvsimulator": "generic/platform=tvOS Simulator", "appletvos": "generic/platform=tvOS",
            "watchsimulator": "generic/platform=watchOS Simulator", "watchos": "generic/platform=watchOS",
-           "xrsimulator": "generic/platform=visionOS Simulator", "xros": "generic/platform=visionOS",
-           "macosx": "generic/platform=macOS"}
+           "xrsimulator": "generic/platform=visionOS Simulator", "xros": "generic/platform=visionOS"}
 PLATFORM_SDK = {"iOS Simulator": "iphonesimulator", "iOS": "iphoneos", "tvOS Simulator": "appletvsimulator",
                 "tvOS": "appletvos", "watchOS Simulator": "watchsimulator", "watchOS": "watchos",
-                "visionOS Simulator": "xrsimulator", "visionOS": "xros", "xrOS Simulator": "xrsimulator",
-                "macOS": "macosx"}
+                "visionOS Simulator": "xrsimulator", "visionOS": "xros", "xrOS Simulator": "xrsimulator"}
 DT_KEYS = {"iOS": "IPHONEOS_DEPLOYMENT_TARGET", "tvOS": "TVOS_DEPLOYMENT_TARGET", "watchOS": "WATCHOS_DEPLOYMENT_TARGET",
-           "visionOS": "XROS_DEPLOYMENT_TARGET", "macOS": "MACOSX_DEPLOYMENT_TARGET"}
+           "visionOS": "XROS_DEPLOYMENT_TARGET"}
 
 
 def say(msg):
@@ -377,8 +375,7 @@ def show_sdks(as_json=False):
     names = {"iPhoneOS": ("iOS", "iphoneos"), "iPhoneSimulator": ("Simulator - iOS", "iphonesimulator"),
              "AppleTVOS": ("tvOS", "appletvos"), "AppleTVSimulator": ("Simulator - tvOS", "appletvsimulator"),
              "WatchOS": ("watchOS", "watchos"), "WatchSimulator": ("Simulator - watchOS", "watchsimulator"),
-             "XROS": ("visionOS", "xros"), "XRSimulator": ("Simulator - visionOS", "xrsimulator"),
-             "MacOSX": ("macOS", "macosx")}
+             "XROS": ("visionOS", "xros"), "XRSimulator": ("Simulator - visionOS", "xrsimulator")}
     found = []
     for plat, (title, sdk) in names.items():
         for s in sorted(glob.glob(os.path.join(b, f"Developer/Platforms/{plat}.platform/Developer/SDKs/{plat}[0-9]*.sdk"))):
@@ -587,6 +584,8 @@ def xcbuild_engine(argv):
 
 
 def main(argv):
+    if any("macos" in arg.lower() for arg in argv):
+        die("macOS targets are out of scope; idev builds iOS-family targets only", 2)
     if not argv or "-help" in argv or "-h" in argv or "--help" in argv:
         print(__doc__)
         return 0

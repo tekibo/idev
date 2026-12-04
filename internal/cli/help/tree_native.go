@@ -16,7 +16,7 @@ func nativeCommands() []*Command {
 		cordovaCommand(),
 		shipCommand(),
 		xcarchiveCommand(),
-		shipMacCommand(),
+
 		deviceRunCommand(),
 	}
 }

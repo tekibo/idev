@@ -8,7 +8,6 @@ func projectCommands() []*Command {
 		launchAppCommand(),
 		uninstallAppCommand(),
 		tvosCommand(),
-		simctlRemoteCommand(),
 		ipadScreenCommand(),
 	}
 }

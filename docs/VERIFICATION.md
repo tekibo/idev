@@ -169,7 +169,7 @@ Summary: 86 `device-verified`, 5 `build-only`, 25 `blocked`, 7 `refused`.
 | watchOS and visionOS signing | blocked | `idev xtool-mp sign <watchOS.app>`, `<visionOS.app>` | `idev-verify-27/sign-arm64_32-apple-watchos.log`, `sign-arm64-apple-xros.log`: not signed in; idev never logs in |
 | watch companion keys | build-only | `idev xtool dev build ...` with a companion `Info.plist` | `idev-verify-27/build-watch-companion.log`: companion keys kept, but the signed bundle is blocked by auth |
 | visionOS device install | refused | `idev install-app <visionOS.app>` | out of scope: visionOS is build and sign only (spec, upstream) |
-| Real simulators on this host | blocked | boot an iOS/tvOS/watchOS/visionOS simulator | no Apple simulator on Linux; `idev ship --simulator` is `build-only` here. Remote `simctl-remote` is the documented path when configured |
+| Real simulators on this host | refused | boot an iOS/tvOS/watchOS/visionOS simulator | Apple's simulator runtime is macOS-only. `idev ship --simulator` builds the app and stops build-only; idev does not ship remote-Mac simulator control. |
 
 ## Apple TV, packaging, debugging and services
 
@@ -190,7 +190,7 @@ Summary: 86 `device-verified`, 5 `build-only`, 25 `blocked`, 7 `refused`.
 | `host-manifests.py --self-test` direct + transitive | device-verified | `idev host-manifests --self-test` | `/tmp/opencode/idev-14-checks/hm-self.out` covers direct, transitive and refusal cases |
 | Real push/Sign in with Apple/Associated Domains validation | blocked | portal validation with a paid team | needs an Apple Developer account; the offline TEST identity is the automation proof |
 | App Store Connect upload / App Review | blocked | `idev ship --upload` | needs a paid identity and App Store Connect API key; App Review submission is out of scope |
-| `idev simctl-remote` / `idev tailnet-tunnel` with a real remote simulator or Tailscale | blocked | remote simulator/tailnet run | no remote simulator and no Tailscale peer in automation; command construction is exposed and help is shipped |
+| `idev tailnet-tunnel` with a real Tailscale peer | not run | tailnet tunnel run | no Tailscale peer in automation; command construction is exposed and help is shipped. Remote-Mac simulator control is refused and removed. |
 
 ## Reproduce
 
