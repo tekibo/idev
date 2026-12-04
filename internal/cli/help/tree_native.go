@@ -7,6 +7,8 @@ func nativeCommands() []*Command {
 		lspCommand(),
 		flutterCommand(),
 		shipCommand(),
+		xcarchiveCommand(),
+		shipMacCommand(),
 		deviceRunCommand(),
 	}
 }
@@ -70,21 +72,6 @@ func flutterCommand() *Command {
 			{Name: "ship", Summary: "Build and ship the Flutter app.", Usage: "idev flutter ship [args...] [--dry-run]", Options: []Option{
 				opt("--dry-run", "Print the exact command without running it."),
 			}},
-		},
-	}
-}
-
-func shipCommand() *Command {
-	return &Command{
-		Name:    "ship",
-		Group:   "Build & Run",
-		Summary: "Build and ship an xtool SwiftUI app.",
-		Usage:   "idev ship [--upload] [--device [TEAMID]] [--xcode-version V] [--xcode-build B]",
-		Options: []Option{
-			opt("--upload", "Upload the build."),
-			opt("--device [TEAMID]", "Build for a device, optionally with a team ID."),
-			opt("--xcode-version V", "Xcode version for the build."),
-			opt("--xcode-build B", "Xcode build number for the build."),
 		},
 	}
 }
