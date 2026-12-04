@@ -26,6 +26,7 @@ func setupCommand() *Command {
 			opt("--install-self", "Install the manager itself."),
 			opt("--base", "Install the self-contained base."),
 			opt("--swift", "Install private Swift."),
+			opt("--node", "Install private Node."),
 			opt("--xtool", "Install xtool."),
 			opt("--apple-tools", "Install the Darwin tools and OAM."),
 			opt("--pymobile", "Create the pymobiledevice3 venv."),

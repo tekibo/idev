@@ -20,7 +20,8 @@ idev next --json
 Darwin SDK, Darwin tools/OAM, flows, and the project. It never changes anything.
 
 `idev doctor --json` is the full report. Each check has `id`, `class`,
-`status`, `detail`, `hint`, `fixable_by`, and `critical`.
+`status`, `detail`, `hint`, `fixable_by`, `critical`, and `version` when the
+tool reports one. The private Node check shows `node --version`.
 
 ## Host floor
 
@@ -35,7 +36,8 @@ coreutils, and USB access. It does not print a package command and it never runs
 ## Private runtime
 
 `$IDEV_HOME` holds Python, Node, Ruby, git, OpenSSL, libimobiledevice, usbmuxd
-and the static helpers. Nothing comes from the system.
+and the static helpers. Nothing comes from the system. Node is the official
+nodejs.org tarball, verified against `SHASUMS256.txt`, at `$IDEV_HOME/node`.
 
 ## Private toolchain
 
@@ -45,12 +47,13 @@ and the static helpers. Nothing comes from the system.
 idev setup --base
 ```
 
-Installs the shared payloads and components: apple-tools, Swift, xtool,
+Installs the shared payloads and components: apple-tools, Swift, Node, xtool,
 pymobiledevice3, rcodesign, and ipsw. Use the narrower steps when repairing:
 
 ```bash
 idev setup --swift --dry-run
 idev setup --swift
+idev setup --node
 idev setup --xtool
 idev setup --apple-tools
 idev setup --pymobile

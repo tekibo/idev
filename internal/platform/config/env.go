@@ -33,6 +33,7 @@ func (c Config) ReactNativeEnv(hook string) []string {
 	overrides := map[string]string{
 		"IDEV_HOME":        c.Home,
 		"IDEV_BIN":         c.Self,
+		"IDEV_NODE":        c.NodeBin(),
 		"EXPO_PROJECT_DIR": c.Project,
 	}
 	for key, value := range c.StateEnv() {
@@ -52,12 +53,16 @@ func (c Config) ReactNativeEnv(hook string) []string {
 		overrides["NODE_OPTIONS"] = nodeOptions
 	}
 
-	pathParts := []string{
+	pathParts := []string{}
+	if node := c.NodePathEntry(); node != "" {
+		pathParts = append(pathParts, node)
+	}
+	pathParts = append(pathParts,
 		c.Path("react-native", "expo", "bin"),
 		c.Path("react-native", "bin"),
 		c.Path("apple-tools", "tools"),
 		c.Path("bin"),
-	}
+	)
 	if sdk := c.SDKPath(); sdk != "" {
 		pathParts = append(pathParts, filepath.Join(sdk, "usr", "bin"))
 	}

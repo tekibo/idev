@@ -6,10 +6,11 @@ import (
 	"strings"
 
 	"github.com/tekibo/idev/internal/platform/config"
+	"github.com/tekibo/idev/internal/platform/execx"
 	"github.com/tekibo/idev/internal/platform/system"
 )
 
-func privateChecks(cfg config.Config, projectDir string) []Check {
+func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []Check {
 	sdkInfo := ""
 	actool := ""
 	if cfg.DarwinSDKReady() {
@@ -34,6 +35,7 @@ func privateChecks(cfg config.Config, projectDir string) []Check {
 		sourcePinCheck(cfg),
 		flowCheck(cfg),
 		privateTool("private.swift", cfg, "swift", "install the private Swift toolchain"),
+		nodeCheck(cfg, runner),
 		privateTool("private.xtool", cfg, "xtool", "install the private xtool"),
 		privateTool("private.pymobiledevice3", cfg, "pymobiledevice3", "install the private pymobiledevice3"),
 		privateTool("private.pod", cfg, "pod", "install the private CocoaPods"),
