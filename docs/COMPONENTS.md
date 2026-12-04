@@ -49,6 +49,10 @@ directly from Alpine: git `GPL-2.0-only`, OpenSSL `Apache-2.0`, libimobiledevice
 `LGPL-2.1-or-later`, usbmuxd `GPL-2.0-or-later`, zip Info-ZIP, rsync
 `GPL-3.0-or-later`, make `GPL-3.0-or-later`, file `BSD-2-Clause`, jq `MIT`.
 
+SwiftPM HTTPS fetches use the private git and OpenSSL. SSH remotes still use the
+host `ssh` client; SSH is not part of the host floor and is not installed by
+idev.
+
 ## Arms
 
 Each arm has its own root, engine and environment. They share apple-tools,
