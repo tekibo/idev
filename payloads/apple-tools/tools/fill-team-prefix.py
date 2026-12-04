@@ -30,11 +30,11 @@ PREFIXES = ("$(AppIdentifierPrefix)", "$(TeamIdentifierPrefix)")
 
 def team_from_xtool_auth():
     """The team of the key xtool signs device installs with."""
-    raw = subprocess.run(["xtool", "auth"], capture_output=True, text=True,
+    raw = subprocess.run(["xtool", "auth", "status"], capture_output=True, text=True,
                          check=True).stdout
     found = re.search(r"Team ID: (\w+)", raw)
     if not found:
-        sys.exit("error: `xtool auth` shows no Team ID; log in once or pass --team")
+        sys.exit("error: `xtool auth status` shows no Team ID; sign in once or pass --team")
     return found.group(1)
 
 

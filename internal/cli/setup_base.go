@@ -37,6 +37,8 @@ func setupBase(force, dryRun, asJSON bool) int {
 		switch id {
 		case "swift":
 			_, err = manager.InstallSwift(ctx, force, os.Stdout)
+		case "node":
+			_, err = manager.InstallNode(ctx, force, os.Stdout)
 		case "xtool":
 			result, xtoolErr := manager.InstallXtool(ctx, force, os.Stdout, os.Stderr)
 			err = xtoolErr

@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 // CocoaPodsRoot returns the private CocoaPods layer root.
@@ -50,15 +51,29 @@ func (c Config) GemCache() string {
 	return c.Path("cache", "cocoapods")
 }
 
-// GemEnv returns the private gem environment.
+// GemEnv returns the private gem environment. Node is first when installed,
+// followed by the gem binstubs, portable Ruby, the private Swift compiler and
+// the private bin directory (the bundled make and helpers).
 func (c Config) GemEnv() []string {
+	pathParts := []string{}
+	if node := c.NodePathEntry(); node != "" {
+		pathParts = append(pathParts, node)
+	}
+	pathParts = append(pathParts,
+		filepath.Join(c.GemRoot(), "bin"),
+		c.RubyBinDir(),
+		c.SwiftBin(),
+		c.Path("bin"),
+		os.Getenv("PATH"),
+	)
 	overrides := map[string]string{
 		"GEM_HOME":       c.GemRoot(),
 		"GEM_PATH":       c.GemRoot(),
 		"GEM_SPEC_CACHE": filepath.Join(c.GemCache(), "specs"),
+		"IDEV_NODE":      c.NodeBin(),
 		"LANG":           "C.UTF-8",
 		"LC_ALL":         "C.UTF-8",
-		"PATH":           c.RubyBinDir() + string(os.PathListSeparator) + filepath.Join(c.GemRoot(), "bin") + string(os.PathListSeparator) + c.SwiftBin() + string(os.PathListSeparator) + c.Path("bin") + string(os.PathListSeparator) + os.Getenv("PATH"),
+		"PATH":           strings.Join(pathParts, string(os.PathListSeparator)),
 	}
 	for key, value := range c.StateEnv() {
 		overrides[key] = value

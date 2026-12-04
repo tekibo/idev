@@ -88,7 +88,7 @@ verifies the release SHA-256 and writes `~/.local/bin/idev`; set
 | KMP | `idev kmp` |
 | Xcode tools | `idev setup --xcode`, `idev setup --xcode-tools` |
 | Devices | `idev devices`, `idev install-app`, `idev launch-app` |
-| Apple account (read-only) | `idev auth status` |
+| Apple account (read-only) | `idev auth status`, `idev auth migrate`, `idev auth confirm` |
 | iPad viewer | `idev ipad-screen start`, `idev ipad-screen status` |
 | Ship | `idev ship`, `idev ship-mac`, `idev asc`, `idev ips-symbolicate` |
 | Updates | `idev update check`, `idev update apply --all`, `idev update clean` |

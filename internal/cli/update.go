@@ -44,6 +44,9 @@ func updateCheck(args []string) int {
 			return 2
 		}
 	}
+	if code := authPostVerify("idev update"); code != 0 {
+		return code
+	}
 	if code := autoMigrateSources(); code != 0 {
 		return code
 	}

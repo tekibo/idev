@@ -48,6 +48,10 @@ func runXtool(args []string) int {
 		fmt.Fprintln(os.Stderr, "Usage: idev xtool <args...>")
 		return 2
 	}
+	if len(args) > 0 && args[0] == "auth" && (len(args) < 2 || args[1] != "status") {
+		fmt.Fprintln(os.Stderr, "idev xtool: auth is read-only; run xtool auth directly, then idev auth status")
+		return 2
+	}
 	manager := manager.New()
 	if !manager.Xtool.Available() {
 		fmt.Fprintln(os.Stderr, "idev: xtool not found; run idev setup")

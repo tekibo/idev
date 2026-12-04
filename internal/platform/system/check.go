@@ -9,6 +9,7 @@ type Check struct {
 	FixableBy string `json:"fixable_by"`
 	Detail    string `json:"detail"`
 	Hint      string `json:"hint"`
+	Version   string `json:"version,omitempty"`
 	Critical  bool   `json:"critical"`
 }
 

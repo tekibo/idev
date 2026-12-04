@@ -12,6 +12,11 @@
 - Portable runtime: Swift, Python, Node, Ruby, git, OpenSSL, libimobiledevice,
   usbmuxd and the static helpers. CocoaPods runs on Homebrew portable Ruby
   3.4.6 with a pinned `gems.lock`.
+- Private Node: the official Node 26.14.0 tarball for `x86_64`/`aarch64`
+  installs at `$IDEV_HOME/node` and is verified against the pinned official
+  `SHASUMS256.txt`. `idev expo`, `idev rn`, Metro and npm scripts use
+  `$IDEV_HOME/node/bin/node`; `idev setup --node` and `idev doctor` expose the
+  component and its version.
 - CocoaPods layer: `idev setup --cocoapods` installs portable Ruby 3.4.6,
   CocoaPods 1.16.2 and the pinned gem set under `$IDEV_HOME/cocoapods`, with
   upstream's `linux.rb`, shims and one Node preload. No system Ruby, `gem` or

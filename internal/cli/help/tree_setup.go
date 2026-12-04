@@ -26,6 +26,7 @@ func setupCommand() *Command {
 			opt("--install-self", "Install the manager itself."),
 			opt("--base", "Install the self-contained base."),
 			opt("--swift", "Install private Swift."),
+			opt("--node", "Install private Node."),
 			opt("--xtool", "Install xtool."),
 			opt("--apple-tools", "Install the Darwin tools and OAM."),
 			opt("--pymobile", "Create the pymobiledevice3 venv."),
@@ -89,13 +90,20 @@ func authCommand() *Command {
 	return &Command{
 		Name:        "auth",
 		Group:       "Setup",
-		Summary:     "Run xtool auth and read the account status.",
-		Usage:       "idev auth <args...>",
-		Passthrough: true,
-		Description: "Other auth arguments are passed to xtool. Use 'idev auth status --json' for the parsed account status.",
+		Summary:     "Read the account status and migrate auth state.",
+		Usage:       "idev auth <status|migrate|confirm> [--json]",
+		Description: "Auth is read-only: idev runs xtool auth status only and never logs in, logs out, rotates or rewrites the token. Migrate keeps a backup until idev auth confirm.",
 		Children: []*Command{
-			{Name: "status", Summary: "Show the account status as JSON.", Usage: "idev auth status --json", Options: []Option{
+			{Name: "status", Summary: "Show the account status as JSON.", Usage: "idev auth status [--json]", Options: []Option{
 				opt("--json", "Emit the parsed account status."),
+			}},
+			{Name: "migrate", Summary: "Move auth state under the private root.", Usage: "idev auth migrate [--bind] [--adopt] [--json]", Options: []Option{
+				opt("--bind", "Print the privileged bind-mount shim instead of a symlink."),
+				opt("--adopt", "Re-record the current account after an intentional login."),
+				opt("--json", "Emit the migration result as JSON."),
+			}},
+			{Name: "confirm", Summary: "Remove the migration backup.", Usage: "idev auth confirm [--json]", Options: []Option{
+				opt("--json", "Emit the removed path as JSON."),
 			}},
 		},
 	}

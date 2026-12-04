@@ -31,10 +31,16 @@ func (c Config) BaseEnv() []string {
 }
 
 func (c Config) baseOverrides() map[string]string {
+	pathParts := []string{}
+	if node := c.NodePathEntry(); node != "" {
+		pathParts = append(pathParts, node)
+	}
+	pathParts = append(pathParts, c.SwiftBin(), c.Path("bin"), os.Getenv("PATH"))
 	overrides := map[string]string{
 		"IDEV_HOME":      c.Home,
 		"IDEV_SWIFT_BIN": c.SwiftBin(),
-		"PATH":           c.SwiftBin() + string(os.PathListSeparator) + c.Path("bin") + string(os.PathListSeparator) + os.Getenv("PATH"),
+		"IDEV_NODE":      c.NodeBin(),
+		"PATH":           strings.Join(pathParts, string(os.PathListSeparator)),
 	}
 	for key, value := range c.StateEnv() {
 		overrides[key] = value
