@@ -60,6 +60,13 @@
   the per-platform `ibtool` are materialized per view. `idev build` routes
   `.xcodeproj` and `.xcworkspace` projects to the arm; RN and Expo are refused.
   `idev doctor` reports the arm, its sweetpad pin and the view source.
+- Xcode tools: `idev setup --xcode-tools` builds Carthage 0.40.0 (with its
+  Linux patches), XcodeGen 2.49.0 and Tuist's ProjectDescription 4.218.5 from
+  the pinned source commits with the private Swift toolchain and git. `idev
+  carthage`, `idev xcodegen` and `idev tuist` generate projects that build with
+  the xcode arm; `idev doctor` reports each version and `idev next` offers the
+  install when a project has a Cartfile, `project.yml`, `Project.swift` or
+  `Tuist/`.
 - Xcode arm packaging: `idev xcodebuild ... archive` and
   `idev xcodebuild -exportArchive` run through sweetpad's Swift Build archive
   path, `idev xcarchive` builds a project or workspace through the arm while

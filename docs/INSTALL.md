@@ -186,8 +186,24 @@ The xcode arm installs on demand:
 
 ```bash
 idev setup --xcode          # sweetpad, xcodebuild, xcbuild, build-project
-idev setup --xcode-tools
+idev setup --xcode-tools    # Carthage, XcodeGen and Tuist
 ```
+
+`idev setup --xcode-tools` extracts the payload under
+`$IDEV_HOME/xcode-tools` and builds the pinned source commits with the private
+Swift toolchain: Carthage 0.40.0 and its Linux patches, XcodeGen 2.49.0, and
+Tuist's ProjectDescription 4.218.5. Private git resolves and checks out the
+pinned commits. The commands are `idev carthage`, `idev xcodegen` and
+`idev tuist`; each generated project then builds with `idev xcodebuild`.
+
+```bash
+idev carthage bootstrap --use-xcframeworks --platform iOS
+idev xcodegen generate
+idev tuist generate
+```
+
+`idev next` offers `idev setup --xcode-tools` when the project has a Cartfile,
+`project.yml`, `Project.swift` or `Tuist/`.
 
 `idev setup --xcode` installs sweetpad 0.1.29 (pinned by URL and SHA-256) and
 the arm payload under `$IDEV_HOME/xcode`, then builds `$IDEV_HOME/xcode/sdk-view`

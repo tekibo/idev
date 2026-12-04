@@ -89,7 +89,7 @@ verifies the release SHA-256 and writes `~/.local/bin/idev`; set
 | KMP | `idev kmp`, `idev kmp build-app` |
 | .NET for iOS | `idev dotnet build`, `idev dotnet doctor` |
 | Rust | `idev rust setup`, `idev rust build` |
-| Xcode tools | `idev setup --xcode`, `idev setup --xcode-tools` |
+| Xcode tools | `idev setup --xcode`, `idev setup --xcode-tools`, `idev carthage`, `idev xcodegen`, `idev tuist` |
 | Devices | `idev devices`, `idev install-app`, `idev launch-app`, `idev simctl-remote` |
 | Apple account (read-only) | `idev auth status`, `idev auth migrate`, `idev auth confirm` |
 | iPad viewer | `idev ipad-screen start`, `idev ipad-screen status` |

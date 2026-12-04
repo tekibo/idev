@@ -72,6 +72,10 @@ reports the `xcodebuild` path used for `archive`/`-exportArchive` and the
 `tools/xcframework.py` path; a missing packager is a WARN on an otherwise
 installed arm.
 
+`private.carthage`, `private.xcodegen` and `private.tuist` run each wrapper from
+`$IDEV_HOME/xcode-tools/bin` and report its version next to the source pin. The
+hint is `idev setup --xcode-tools`.
+
 ## Host floor
 
 `idev system plan` reports the host floor:

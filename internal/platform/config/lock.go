@@ -44,6 +44,20 @@ type RustPin struct {
 	ARM64         ArchivePin `json:"arm64"`
 }
 
+// SourcePin is one pinned source build: the repository, release tag and commit.
+type SourcePin struct {
+	Repo    string `json:"repo"`
+	Version string `json:"version"`
+	Commit  string `json:"commit"`
+}
+
+// XcodeToolsPin is the Carthage, XcodeGen and Tuist source pins.
+type XcodeToolsPin struct {
+	Carthage SourcePin `json:"carthage"`
+	Xcodegen SourcePin `json:"xcodegen"`
+	Tuist    SourcePin `json:"tuist"`
+}
+
 // AppleDevLock is the maintainer provenance lock.
 type AppleDevLock struct {
 	Repo      string    `json:"repo"`
@@ -68,6 +82,7 @@ type IdevLock struct {
 	Sweetpad        BinaryPin     `json:"sweetpad"`
 	Dotnet          DotnetPin     `json:"dotnet"`
 	Rust            RustPin       `json:"rust"`
+	XcodeTools      XcodeToolsPin `json:"xcode_tools"`
 }
 
 // Lock is the pinned upstream provenance and idev stack.

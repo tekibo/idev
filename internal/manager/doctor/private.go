@@ -54,6 +54,7 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 		checks = append(checks, tailscaleCheck(cfg), ipadScreenCheck(cfg))
 	}
 	checks = append(checks, xcodeArmChecks(cfg, runner)...)
+	checks = append(checks, xcodeToolsChecks(cfg, runner)...)
 	checks = append(checks, runtimeChecks(cfg)...)
 	checks = append(checks, authChecks(cfg)...)
 	return append(checks, projectChecks(projectDir)...)
