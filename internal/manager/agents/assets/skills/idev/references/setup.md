@@ -145,6 +145,19 @@ idev setup --xcode-tools                 # Carthage, XcodeGen, Tuist
 The xcode arm owns its own SDK view under `$IDEV_HOME/xcode/sdk-view`; the
 shared Darwin SDK is never mutated. Drive it with `idev xcodebuild` and
 `idev xcbuild`; `idev build` routes an `.xcodeproj`/`.xcworkspace` there.
+`idev xcarchive` builds an archive when given a project or workspace, and
+`idev xcframework` wraps prebuilt slices. A CocoaPods workspace builds after
+`idev pod install`:
+
+```bash
+idev xcodebuild -project App.xcodeproj -scheme App -archivePath dist/App.xcarchive archive
+idev xcodebuild -exportArchive -archivePath dist/App.xcarchive -exportPath dist/export
+idev xcarchive -workspace App.xcworkspace -scheme App -o dist/App.xcarchive
+idev xcframework -framework ios/App.framework -framework ios-sim/App.framework -output dist/App.xcframework
+idev pod install
+idev xcodebuild -workspace App.xcworkspace -scheme App build
+```
+
 RN and Expo projects are refused by the arm.
 
 `expo` and `reactnative` share the React Native/Expo arm. `--no-expo` keeps bare

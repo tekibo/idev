@@ -68,12 +68,16 @@ and materializes only the files the arm must own: `version.plist`, the binary
 bridging headers, and `Developer/usr/bin/{xcodebuild,xcode-select}`. The shared
 SDK is never written. `idev setup --xcode` installs the arm; `idev xcodebuild`
 and `idev xcbuild` run it. `idev build` routes `.xcodeproj`/`.xcworkspace`
-projects to it.
+projects to it. The same payload ships the packaging tools: `archive`,
+`-exportArchive` and `-create-xcframework` go through sweetpad, and
+`idev xcframework` uses `tools/xcframework.py`; `idev xcarchive` builds an
+archive through the arm when its arguments name a project or workspace. A
+CocoaPods workspace built by the shared layer's `pod install` uses this arm.
 
 | Arm | Purpose |
 |---|---|
 | `RN` | idev-owned React Native and Expo engine: PIF, `expo-build-bin`, Expo CLI adapter |
-| `xcode` | Generic Xcode and CocoaPods builds: sweetpad on Swift Build, `idev xcodebuild`, `idev xcbuild`, `build-project`, and its own SDK view |
+| `xcode` | Generic Xcode and CocoaPods builds: sweetpad on Swift Build, `idev xcodebuild`, `idev xcbuild`, `build-project`, archive/exportArchive and `idev xcframework`, and its own SDK view |
 | `xcode-tools` | Carthage, XcodeGen and Tuist |
 | `Flutter` | Flutter setup, build, and ship |
 | `KMP` | Kotlin Multiplatform framework and app build, with dependency Compose resources |
@@ -106,6 +110,14 @@ An Xcode project builds with the generic xcode arm. Unknown projects fail with
 a one-line reason. `idev build --json` reports the kind, arm, and command
 without building. React Native and Expo projects never route to the xcode arm;
 `idev xcodebuild` refuses them.
+
+## Xcode arm packaging
+
+| Command | Output |
+|---|---|
+| `idev xcodebuild -project App.xcodeproj -scheme App -archivePath dist/App.xcarchive archive` / `idev xcarchive -workspace App.xcworkspace -scheme App -o dist/App.xcarchive` | Xcode-layout archive: `Products/Applications`, `dSYMs`, root `Info.plist` |
+| `idev xcodebuild -exportArchive -archivePath A -exportPath D` | sweetpad export; signed output needs an Apple identity/profile |
+| `idev xcframework -framework F -output OUT.xcframework` | Xcode-layout `Info.plist`, per-platform slices, headers and dSYMs |
 
 ## Kotlin Multiplatform
 

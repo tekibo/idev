@@ -312,7 +312,7 @@ product surface needs them.
 | RN | pod install, build, run, Metro, install, launch; xcarchive and simulator flags |
 | Expo | run:ios, Metro URL and QR |
 | CocoaPods | portable Ruby + pinned `gems.lock`; local `pod install` with Linux hooks, shims and one Node preload; `idev doctor` versions |
-| xcode arm | Xcode project, workspace, CocoaPods, extensions, Swift packages, archive |
+| xcode arm | Xcode project, CocoaPods workspace, extensions, Swift packages, archive/exportArchive, xcframework |
 | xcode-tools | Carthage, XcodeGen, Tuist generate and build |
 | Flutter | setup, build, ship |
 | KMP | link one framework with a JDK and a real project; dependency Compose resources from `<target>AggregateResources` reach the framework and the `.app`; `idev kmp build-app --device` and `idev build`; simulator `.app` builds, install is build-only without a booted simulator |
