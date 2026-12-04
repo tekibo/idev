@@ -294,8 +294,8 @@ product surface needs them.
 | simview | `simview/build.sh` when its source changes |
 | machoload | `machoload/build.sh` when its source changes |
 | iPad viewer | `idev ipad-screen install` under a temporary `IDEV_HOME`; start/status needs Tailscale and an iPad |
-| Native runtime | install from pinned packages into a temp root; `git`, `openssl`, `libimobiledevice`, `usbmuxd` and helper probes; SwiftPM fetch of a local git fixture through private git; `idev devices` with no device and a private socket |
-| xtool | prebuilt install and `xtool --version` pin match for amd64 and arm64; source build remains the maintainer path |
+| Native runtime | install from pinned packages into a temp root; `git`, `openssl`, `libimobiledevice`, `usbmuxd` and helper probes; SwiftPM fetch of a local git fixture through private git; `idev devices` with no device and a private socket; `aarch64` pins are SHA-verified, execution is build-only on an amd64 host |
+| xtool | prebuilt install and `xtool --version` pin match for amd64 and arm64; source build remains the maintainer path; the release artifact is currently blocked |
 | Updates | `idev update check` lists every component; apply from a local manifest |
 
 The RN and auth checks are mandatory. A port that breaks either is wrong.
