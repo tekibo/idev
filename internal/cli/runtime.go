@@ -36,6 +36,9 @@ func runtimeStatus(args []string) int {
 			return 2
 		}
 		fmt.Println(string(data))
+		if !status.Installed {
+			return 1
+		}
 		return 0
 	}
 	if !status.Installed {

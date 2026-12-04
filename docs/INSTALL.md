@@ -143,7 +143,8 @@ idev runtime status --json
 ```
 
 `idev runtime status` reports each component with its installed version.
-`idev devices` uses the private `idev*` clients and the host `usbmuxd` socket.
+`idev devices` uses xtool when it is installed, otherwise the private `idev*`
+clients, and the host `usbmuxd` socket.
 When no daemon is running, it fails closed with the socket path rather than
 starting a second daemon. To run the private daemon in the foreground:
 
