@@ -54,8 +54,9 @@ idev pod update
 ```
 
 The project's CocoaPods runs on portable Ruby with the private pinned gem tree,
-the Linux hooks and shims, one Node preload, and the Expo autolinking patch. No
-system Ruby, gem or Bundler is used.
+the Linux hooks and shims, one Node preload, and the Expo autolinking patch. The
+patch uses the private `$IDEV_HOME/python/bin/python3`; a missing interpreter
+stops `pod` with that path. No system Ruby, gem, Bundler or `python3` is used.
 
 ## Rules
 
