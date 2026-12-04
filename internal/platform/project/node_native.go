@@ -46,6 +46,7 @@ func infoPlistBundleID(iosDir string) string {
 	for _, pattern := range []string{
 		filepath.Join(iosDir, "*", "Info.plist"),
 		filepath.Join(iosDir, "*", "*", "Info.plist"),
+		filepath.Join(iosDir, "*", "*", "*", "Info.plist"),
 	} {
 		matches, _ := filepath.Glob(pattern)
 		candidates = append(candidates, matches...)

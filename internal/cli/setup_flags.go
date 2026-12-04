@@ -2,7 +2,7 @@ package cli
 
 import "fmt"
 
-const setupUsage = "Usage: idev setup [--flow <name>] [--no-expo] [--force] [--install-self] [--base] [--runtime] [--swift] [--node] [--xtool] [--source] [--apple-tools] [--python] [--pymobile] [--cocoapods] [--payloads] [--rcodesign] [--ipsw] [--swift-build] [--xcode] [--xcode-tools] [--dotnet] [--rust] [--dry-run]"
+const setupUsage = "Usage: idev setup [--flow <name>] [--no-expo] [--force] [--install-self] [--base] [--runtime] [--swift] [--node] [--xtool] [--source] [--apple-tools] [--python] [--pymobile] [--cocoapods] [--payloads] [--rcodesign] [--ipsw] [--swift-build] [--xcode] [--xcode-tools] [--dotnet] [--rust] [--shells] [--dry-run]"
 
 type setupOptions struct {
 	force          bool
@@ -50,7 +50,7 @@ func parseSetupOptions(args []string) (setupOptions, bool, error) {
 			options.payloadsOnly = true
 		case "--base":
 			options.baseOnly = true
-		case "--rcodesign", "--ipsw", "--swift-build", "--node", "--xcode", "--xcode-tools", "--dotnet", "--rust":
+		case "--rcodesign", "--ipsw", "--swift-build", "--node", "--xcode", "--xcode-tools", "--dotnet", "--rust", "--shells":
 			options.b8 = append(options.b8, arg)
 		case "--dry-run":
 			options.dryRun = true

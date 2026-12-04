@@ -43,6 +43,9 @@ for tool in carthage xcodegen tuist; do
     commit=$(jq -r --arg tool "$tool" '.idev.xcode_tools[$tool].commit // empty' "$LOCK")
     [ "${#commit}" -eq 40 ] || fail "xcode-tools $tool source pin is not a commit"
 done
+jq -e '.components.shells | length > 0' "$MANIFEST" >/dev/null || fail "shells payload is missing"
+shells_version=$(jq -r '.components.shells.version // empty' "$MANIFEST")
+[ "$shells_version" = "$(jq -r '.version' "$MANIFEST")" ] || fail "shells payload version $shells_version does not match the release"
 for arch in amd64 arm64; do
     url=$(jq -r --arg arch "$arch" '.idev.rust[$arch].url' "$LOCK")
     sha=$(jq -r --arg arch "$arch" '.idev.rust[$arch].sha256' "$LOCK")

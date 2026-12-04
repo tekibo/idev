@@ -49,6 +49,12 @@ SDK version plus the recorded iOS workload. A missing SDK, workload record,
 startup hook, or Xcode.app stand-in is a WARN with the `idev setup --flow dotnet`
 hint; the arm is optional and does not fail the whole doctor.
 
+`private.shells` runs the installed Capacitor and Cordova CLIs on the private
+Node and reports their versions from `$IDEV_HOME/shells`. A missing payload or
+CLI is a WARN with the `idev setup --flow shells` hint. A shell project also
+gets `project.capacitor_cli`/`project.cordova_cli` and `project.ios_project`
+checks; the latter is optional until `add`/`prepare` writes the iOS project.
+
 `private.rust` reports the private rustc version and the installed
 `aarch64-apple-ios` / `aarch64-apple-ios-sim` targets. It is optional on hosts
 without a Rust project; `idev rust setup` installs the toolchain.

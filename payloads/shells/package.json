@@ -1,0 +1,9 @@
+{
+  "name": "idev-shells",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@capacitor/cli": "8.6.3",
+    "cordova": "13.0.0"
+  }
+}

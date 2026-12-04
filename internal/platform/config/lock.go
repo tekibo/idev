@@ -58,6 +58,13 @@ type XcodeToolsPin struct {
 	Tuist    SourcePin `json:"tuist"`
 }
 
+// ShellsPin is the npm CLI version pin for the JavaScript shells.
+type ShellsPin struct {
+	Registry     string `json:"registry"`
+	CapacitorCLI string `json:"capacitor_cli"`
+	CordovaCLI   string `json:"cordova_cli"`
+}
+
 // AppleDevLock is the maintainer provenance lock.
 type AppleDevLock struct {
 	Repo      string    `json:"repo"`
@@ -83,6 +90,7 @@ type IdevLock struct {
 	Dotnet          DotnetPin     `json:"dotnet"`
 	Rust            RustPin       `json:"rust"`
 	XcodeTools      XcodeToolsPin `json:"xcode_tools"`
+	Shells          ShellsPin     `json:"shells"`
 }
 
 // Lock is the pinned upstream provenance and idev stack.

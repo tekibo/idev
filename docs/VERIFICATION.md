@@ -1,9 +1,9 @@
 # Verification matrix
 
 One row per user-facing feature. Each row records the state (`device-verified`,
-`build-only`, `credential-gated` or `refused`), the command that was run, the
-date, and the evidence. Upstream receipts and tests are not evidence. The full
-release matrix grows here as the arms land.
+`verified`, `build-only`, `credential-gated`, `blocked` or `refused`), the
+command that was run, the date, and the evidence. Upstream receipts and tests
+are not evidence. The full release matrix grows here as the arms land.
 
 `credential-gated` means the code path is implemented and the failure is the
 documented missing Apple identity/provisioning profile, not the arm; the row
@@ -43,6 +43,21 @@ records the exact gate and the unsigned command that ran before it.
 | A payload script outside the lock pin is refused before a build | verified | change `VERSION` in the extracted `carthage/install.sh`, drop its stamp, rerun setup | `/tmp/opencode/verify-19/setup-pin-refusal.out` (exit 1: does not pin `VERSION=0.40.0`); restored and reran in `setup-restore.out` |
 | Release archive, manifest and `check-manifest` include xcode-tools | verified | `scripts/build-release /tmp/opencode/verify-19/release` | `/tmp/opencode/verify-19/build-release.log` (exit 0), `release/xcode-tools-0.1.0.tar.gz`, `release/manifest.json` component `xcode-tools` |
 | xcode-tools use no system Swift/Python/git | verified | the setup and fixture commands above; `idev carthage version` etc. with `PATH=/usr/bin:/bin` | `/tmp/opencode/verify-19/versions.out`; `setup.out` shows private Swift; the source clones run through `$IDEV_HOME/runtime/bin/git` |
+| Shell CLIs install into the private npm prefix | verified | `idev setup --shells` with a local manifest | `/tmp/opencode/verify-24/setup-shells.out`; `$IDEV_HOME/shells/package-lock.json`, `npm ci` 283 packages |
+| Capacitor `add ios` writes `ios/App` on the private Node | verified | `idev capacitor add` | `.../add-cap.out`, `fixtures/cap/ios/App/App.xcodeproj` |
+| Capacitor on-demand private CLI fallback | verified | `idev capacitor add` on a project without `node_modules` or a CLI | `.../add-cap2.out`; project `npm install`, then the private prefix `cap add ios` |
+| A project-local CLI wins over the private prefix | verified | hide `$IDEV_HOME/shells`, then `idev capacitor sync` | `.../sync-cap-local.out`; no private payload needed |
+| Capacitor build through the xcode arm (reduced fixture: stock storyboard bits the current ibtool rejects removed) | verified | `idev capacitor build` | `.../build-cap4.out`, `.../fixtures/cap/ios/App/build/x86sim/Build/Products/Debug-iphonesimulator/App.app` |
+| Capacitor 8.6.3 stock template storyboards | blocked | `idev capacitor build` on the unmodified stock template | `.../build-cap.out`: `ibtool: viewController has no keyed view`; `.../build-cap3.out`: `<imageView>` launch storyboard unsupported; the fixture removes those bits, so this is not a successful stock build; the payload ibtool is the #15 port target, not this ticket |
+| Ionic `add ios` and web build | verified | `idev ionic add` | `.../add-ionic2.out`; `npm run build` then `cap add ios`, `ios/App` written |
+| Ionic build through the xcode arm (same storyboard limit) | verified | `idev ionic build` | `.../build-ionic.out`, `.../fixtures/ionic/ios/App/build/x86sim/Build/Products/Debug-iphonesimulator/App.app` |
+| Cordova `platform add ios` writes `platforms/ios` | verified | `idev cordova add` | `.../add-cordova.out`, `fixtures/cordova/platforms/ios/App.xcworkspace` |
+| Cordova build through the xcode arm (reduced fixture: launch storyboard image view removed) | verified | `idev cordova build` | `.../build-cordova2.out`, `.../fixtures/cordova/platforms/ios/build/x86sim/Build/Products/Debug-iphonesimulator/CordovaFixture.app` |
+| Cordova 13 stock template launch storyboard | blocked | `idev cordova build` on the unmodified stock template | `.../build-cordova.out`: `<imageView> contentMode='scaleAspectFill' not supported (CDVLaunchScreen.storyboard)`; the fixture removes the image view, so this is not a successful stock build |
+| Shell CLIs use no system Node, npm or npx | verified | `PATH=<fake node/npm/npx>:$PATH idev ionic sync` | `.../sync-ionic-fakepath.out`; `.../fake-usage.log` is empty |
+| `idev build` routes Capacitor, Ionic and Cordova | verified | `idev build --json`; `idev build` on the Capacitor and Cordova fixtures | `.../build-route-cap.out`, `.../build-route-cordova.out`; routes `capacitor build` / `cordova build` |
+| Doctor and next report the shells | verified | `idev doctor --private --json`, `idev next --json`, `idev setup --flow shells --dry-run` | `.../doctor.json` (`private.shells ok`), next flow row, setup plan lists `shells` |
+| Shell add/sync/build on a stock device | build-only | needs a signed app and an iPhone; the fixtures are simulator builds | no device on this host |
 | Xcode arm `archive` and `idev xcarchive` project mode | verified | `idev xcodebuild ... archive`, `idev xcarchive -project Template.xcodeproj -scheme Template -o ...` | `/tmp/opencode/verify-18/xcode-archive.log`, `.../archive/xcarchive.log`, `.../archive-layout.txt`; `Products/Applications/Template.app`, `dSYMs/Template.app.dSYM`, root `Info.plist` (`ArchiveVersion`, `CreationDate`, `Name`, `SchemeName`, `ApplicationProperties`) |
 | Xcode arm `-exportArchive` | credential-gated | `idev xcodebuild -exportArchive -archivePath ... -exportPath ...`; ad-hoc archive built, self-signed identity reaches the profile lookup | `/tmp/opencode/verify-18/export-refused.log`: unsigned archive needs `SWEETPAD_CODE_SIGN_P12`/`SWEETPAD_PROVISIONING_PROFILES`; signed IPA/package needs an Apple identity and profile |
 | `idev xcarchive` keeps the #12 `.app`/dSYM packager | verified | `idev xcarchive build/App.app --dsym dsym -o ...` | `/tmp/opencode/verify-18/legacy-pack.log`, `.../legacy-pack/App2.xcarchive`; xtool/RN packager path unchanged |

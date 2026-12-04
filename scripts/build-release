@@ -56,6 +56,7 @@ tar -czf "$OUT/xcode-$VERSION.tar.gz" -C "$ROOT/payloads" xcode
 tar -czf "$OUT/xcode-tools-$VERSION.tar.gz" -C "$ROOT/payloads" xcode-tools
 tar -czf "$OUT/dotnet-$VERSION.tar.gz" -C "$ROOT/payloads" dotnet
 tar -czf "$OUT/rust-$VERSION.tar.gz" -C "$ROOT/payloads" rust
+tar -czf "$OUT/shells-$VERSION.tar.gz" -C "$ROOT/payloads" shells
 
 "$ROOT/scripts/build-sources" "$OUT" "$CACHE"
 "$ROOT/scripts/write-manifest" "$OUT" "$VERSION"

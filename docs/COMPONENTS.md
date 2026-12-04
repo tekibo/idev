@@ -95,7 +95,20 @@ verification matrix records that row separately.
 | `KMP` | Kotlin Multiplatform framework and app build, with dependency Compose resources |
 | `dotnet` | .NET for iOS |
 | `rust` | Rust iOS apps |
-| `shells` | Capacitor, Ionic, Cordova, NativeScript, Godot, Unity |
+| `shells` | Capacitor, Ionic, Cordova |
+
+The shell arm runs the pinned Capacitor and Cordova CLIs on the private Node
+runtime. `idev setup --flow shells` installs `payloads/shells` under
+`$IDEV_HOME/shells` and runs `npm ci` into the private npm prefix; the payload
+lock pins every CLI package by version, registry URL and integrity hash.
+`idev capacitor add|sync|build`, `idev ionic add|sync|build` and
+`idev cordova add|prepare|build` resolve the project's own CLI under
+`node_modules` first, otherwise the private prefix. A missing project CLI
+triggers the private `npm ci`; no system Node, npm or npx is used. The shell's
+CLI writes `ios/App` (Capacitor) or `platforms/ios` (Cordova), then
+`idev build` runs the xcode arm on the generated project. Ionic is a Capacitor
+app and uses the same engine; `idev ionic` only adds the Ionic marker check.
+Capacitor apps on CocoaPods need the shared CocoaPods layer.
 
 The Rust arm installs the private rustup bootstrap pinned by URL and SHA-256 for
 `x86_64` and `aarch64` in `sources.lock`. `idev rust setup` adds
@@ -117,6 +130,8 @@ Darwin SDK's `ld64.lld`.
 | `xcode` | `.xcodeproj` or `.xcworkspace` | `idev xcodebuild build` |
 | `dotnet` | `.csproj` with a `net*-ios` target framework | `idev dotnet build` |
 | `rust` | `Cargo.toml` (or `src-tauri/Cargo.toml`) with a package name | `idev rust build <dir>` |
+| `capacitor` | `package.json` with `@capacitor/ios`, or `@capacitor/core` plus a Capacitor config | `idev capacitor build` |
+| `cordova` | `package.json` with `cordova-ios` and `config.xml` | `idev cordova build` |
 
 An Xcode project builds with the generic xcode arm. Unknown projects fail with
 a one-line reason. `idev build --json` reports the kind, arm, and command
