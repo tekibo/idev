@@ -27,7 +27,7 @@ func Build(cfg config.Config, project string) Report {
 	if managerErr != nil {
 		checks = append(checks, system.ManagerCheck(managerErr))
 	}
-	checks = append(checks, privateChecks(cfg, project)...)
+	checks = append(checks, privateChecks(cfg, project, runner)...)
 	managerName := "unsupported"
 	distro := system.DistroName()
 	if manager != nil {
@@ -51,7 +51,7 @@ func Build(cfg config.Config, project string) Report {
 
 // BuildPrivate creates a report without the system package probes.
 func BuildPrivate(cfg config.Config, project string) Report {
-	checks := privateChecks(cfg, project)
+	checks := privateChecks(cfg, project, execx.Exec{})
 	report := Report{
 		Version: manifest.Version,
 		Home:    cfg.Home,

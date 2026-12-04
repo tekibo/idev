@@ -10,6 +10,7 @@ type Check struct {
 	Detail    string `json:"detail"`
 	Hint      string `json:"hint"`
 	Package   string `json:"package,omitempty"`
+	Version   string `json:"version,omitempty"`
 	Critical  bool   `json:"critical"`
 }
 

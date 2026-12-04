@@ -29,8 +29,6 @@ func coreSpecs() []spec {
 		{ID: "system.libffi", Packages: pkgs("libffi", "libffi-dev", "libffi-devel"), Library: "libffi.so.8", Critical: true},
 		{ID: "system.gdbm", Packages: pkgs("gdbm", "libgdbm-dev", "gdbm-devel"), Library: "libgdbm.so.6", Critical: true},
 		{ID: "system.readline", Packages: pkgs("readline", "libreadline-dev", "readline-devel"), Library: "libreadline.so.8", Critical: true},
-		{ID: "system.node", Packages: pkgs("nodejs", "nodejs", "nodejs"), Command: "node", Critical: true},
-		{ID: "system.npm", Packages: pkgs("npm", "npm", "npm"), Command: "npm", Critical: true},
 		{ID: "system.pkgconf", Packages: pkgs("pkgconf", "pkg-config", "pkgconf-pkg-config"), Command: "pkg-config", Critical: true},
 		{ID: "system.curl", Packages: pkgs("curl", "curl", "curl"), Command: "curl", Critical: true},
 		{ID: "system.wget", Packages: pkgs("wget", "wget", "wget"), Command: "wget", Critical: true},

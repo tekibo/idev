@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 // GemRoot returns the private CocoaPods gem tree.
@@ -27,11 +28,17 @@ func (c Config) GemCache() string {
 
 // GemEnv returns the private gem environment.
 func (c Config) GemEnv() []string {
+	pathParts := []string{}
+	if node := c.NodePathEntry(); node != "" {
+		pathParts = append(pathParts, node)
+	}
+	pathParts = append(pathParts, filepath.Join(c.GemRoot(), "bin"), os.Getenv("PATH"))
 	overrides := map[string]string{
 		"GEM_HOME":       c.GemRoot(),
 		"GEM_PATH":       c.GemRoot(),
 		"GEM_SPEC_CACHE": filepath.Join(c.GemCache(), "specs"),
-		"PATH":           filepath.Join(c.GemRoot(), "bin") + string(os.PathListSeparator) + os.Getenv("PATH"),
+		"IDEV_NODE":      c.NodeBin(),
+		"PATH":           strings.Join(pathParts, string(os.PathListSeparator)),
 	}
 	for key, value := range c.StateEnv() {
 		overrides[key] = value

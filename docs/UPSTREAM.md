@@ -68,6 +68,7 @@ from `x86sim/x86sim` `tools/dev/pins.toml`; the exact values live in
 | SDK stamp base | `epoch=4,darwinTools=1.1.0,oam=1.4.1` |
 | SDK stamp multi-platform | `epoch=6,darwinTools=1.2.0-x86sim.1,oam=1.4.1` |
 | pymobiledevice3 | `11.58.0` (idev pin; upstream installs latest) |
+| Node | `26.14.0` official linux-x64/arm64 tarball + `SHASUMS256.txt` |
 | portable Ruby | `3.4.6` (Homebrew portable Ruby) |
 | CocoaPods | `1.16.2` + `gems.lock`; `1.17.0` is a later bump |
 | sweetpad | `0.1.29` |
@@ -78,7 +79,9 @@ from `x86sim/x86sim` `tools/dev/pins.toml`; the exact values live in
 | Godot | `4.7.2` |
 
 Swift is idev-owned and pinned in `internal/platform/config/sources.json`.
-Upstream does not pin Swift. idev uses the official 6.4.2 tarball.
+Upstream does not pin Swift. idev uses the official 6.4.2 tarball. Node is
+idev-owned and pinned in `internal/platform/config/sources.lock`; idev uses the
+official nodejs.org tarball and verifies it against the pinned `SHASUMS256.txt`.
 
 ## Classification
 

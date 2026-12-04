@@ -15,6 +15,10 @@ func setupB8(flags []string, force, dryRun bool) int {
 			if code := setupSwiftBuild(force, dryRun); code != 0 {
 				return code
 			}
+		case "--node":
+			if code := setupNode(force, dryRun); code != 0 {
+				return code
+			}
 		}
 	}
 	return 0

@@ -46,8 +46,9 @@ The manager sets every path. No script defaults to a container path. In the self
 | `EXPO_BUILD_BIN` | `$IDEV_HOME/bin/expo-build-bin` |
 | `SWBBUILDSERVICE_PATH` | `$IDEV_HOME/bin/SWBBuildService` |
 | `SWIFT_BUILD_PATH` | private Swift Build checkout |
+| `IDEV_NODE` | `$IDEV_HOME/node/bin/node`; the Expo wrapper and RN command run the project CLI with it |
 | `NODE_OPTIONS` | `--require $IDEV_HOME/react-native/tools/node-darwin.js` |
-| `PATH` | private Swift bin, Expo bin, RN bin, Apple tools, private bin, Darwin SDK bin, bundled Node/Python, system PATH |
+| `PATH` | private Node bin, private Swift bin, Expo bin, RN bin, Apple tools, private bin, Darwin SDK bin, bundled Python, system PATH |
 | `LD_LIBRARY_PATH` | private Swift runtime, private compat libraries, system libraries |
 
 The private `pod` wrapper sets `GEM_HOME`, `GEM_PATH`, `LANG`, `LC_ALL`, `COCOAPODS_DISABLE_STATS`, and `CP_HOME_DIR=$IDEV_HOME/cache/cocoapods`. It runs `patch-expo-autolinking.py` before `pod install` so Expo precompiled-module extraction uses the bundled `bsdtar` or the `--wildcards` fix. It runs the portable Ruby from the shared CocoaPods layer. The Expo CLI resolver uses the project's `node_modules/.bin/expo`.
@@ -90,7 +91,7 @@ The Expo flow does not own Apple auth. It uses the xtool token and pairing recor
 
 ## Self-contained runtime
 
-Node, Python, Ruby and the helper binaries come from `$IDEV_HOME`. The Expo arm must not call a host `node`, `npm`, `python3` or `pod`. A missing runtime fails closed with the expected `$IDEV_HOME` path. The root is relocatable: after a move, `idev repair` rewrites the wrappers and `idev doctor` verifies the Expo environment.
+Node, Python, Ruby and the helper binaries come from `$IDEV_HOME`. The Expo arm must not call a host `node`, `npm`, `python3` or `pod`. The private Node comes from the official nodejs.org distribution, pinned per architecture and checked against the official `SHASUMS256.txt`. `idev expo` and `idev rn` select `$IDEV_HOME/node/bin/node` explicitly, and the private bin is first on `PATH` so Metro and npm scripts cannot silently pick up a host Node. A missing runtime fails closed with the expected `$IDEV_HOME` path. The root is relocatable: after a move, `idev repair` rewrites the wrappers and `idev doctor` verifies the Expo environment.
 
 ## Upgrade and downgrade checklist
 

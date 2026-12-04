@@ -15,13 +15,17 @@ Each check includes `id`, `class`, `status`, `fixable_by`, `detail`, `hint`,
 | Area | Examples |
 |---|---|
 | Host floor | glibc, `/bin/sh`, coreutils, USB access |
-| Private runtime | Swift, Python, Node, Ruby, git, OpenSSL, libimobiledevice, usbmuxd |
+| Private runtime | Swift, Node (with its version), Python, Ruby, git, OpenSSL, libimobiledevice, usbmuxd |
 | Auth state | xtool token, token hash, pairing records, `idev auth status` |
 | Shared toolchain | xtool, pymobiledevice3, CocoaPods, rcodesign, ipsw |
 | Apple tooling | Darwin SDK, `actool`, OAM |
 | Arms | RN, xcode, xcode-tools, Flutter, KMP, dotnet, rust, shells |
 | iPad viewer (optional) | userspace Tailscale, viewer script, device transport |
 | Project | project kind, bundle ID, and build files |
+
+The private Node check runs `$IDEV_HOME/node/bin/node --version` and reports that
+version in text and JSON. A missing executable, or one that differs from the
+lock pin, fails the check with the expected path.
 
 ## Host floor
 

@@ -56,6 +56,7 @@ Repair one component at a time:
 
 ```bash
 idev setup --swift
+idev setup --node
 idev setup --xtool
 idev setup --apple-tools
 idev setup --pymobile
@@ -83,7 +84,9 @@ idev never runs `xtool auth` login or logout during setup, update or repair. If
 The runtime installs under `$IDEV_HOME`. Nothing comes from the system:
 
 - Python for pymobiledevice3 and the helper scripts
-- Node for React Native, Expo and the JavaScript shells
+- Node for React Native, Expo and the JavaScript shells: the official
+  nodejs.org tarball for `x86_64` or `aarch64`, verified against the official
+  `SHASUMS256.txt` and installed at `$IDEV_HOME/node`
 - Ruby for the CocoaPods layer
 - git, OpenSSL, libimobiledevice, usbmuxd and the static helpers
 
