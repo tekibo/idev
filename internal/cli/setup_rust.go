@@ -17,6 +17,11 @@ func setupRust(force, dryRun bool) int {
 		return 1
 	}
 	if dryRun {
+		if provider := app.Provider("rust"); provider.Source == "host" {
+			fmt.Printf("Rust:    host %s (%s)\n", provider.Path, provider.Version)
+			fmt.Printf("Root:    %s\n", plan.Root)
+			return 0
+		}
 		fmt.Printf("Rust:    %s\n", plan.Version)
 		fmt.Printf("rustup:  %s (%s)\n", plan.RustupVersion, plan.Arch)
 		fmt.Printf("URL:     %s\n", plan.URL)

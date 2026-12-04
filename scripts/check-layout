@@ -45,7 +45,7 @@ require_files() {
 check_dirs internal cli manager platform tools
 check_dirs internal/manager agents auth build components core devices doctor next project repair setup shells uninstall update xcode
 check_dirs internal/cli help
-check_dirs internal/platform config download execx manifest project redact release system terminal authstate
+check_dirs internal/platform config download execx host manifest project redact release system terminal authstate
 check_dirs internal/tools device flutter installers nativescript reactnative xtool
 check_dirs internal/tools/installers cocoapods darwin dotnet godot installutil node official pymobile python runtime rust shells swift swiftbuild unity xcode xcodetools xtool
 check_dirs internal/tools/installers/cocoapods shims
@@ -65,6 +65,7 @@ require_files README.md CHANGELOG.md CODING_STANDARDS.md GLOSSARY.md \
     docs/adr/0006-multi-platform-pins.md \
     docs/adr/0007-phased-releases-and-verification.md \
     docs/adr/0008-public-engineering-docs.md \
+    docs/adr/0009-host-first-runtime.md \
     docs/agents/domain.md docs/agents/issue-tracker.md docs/agents/triage-labels.md
 
 [ -e gui ] && report "obsolete gui directory"

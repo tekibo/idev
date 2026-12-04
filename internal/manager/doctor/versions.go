@@ -6,10 +6,22 @@ import (
 
 	"github.com/tekibo/idev/internal/platform/config"
 	"github.com/tekibo/idev/internal/platform/execx"
+	"github.com/tekibo/idev/internal/platform/host"
 	"github.com/tekibo/idev/internal/platform/system"
 )
 
 func privatePython(cfg config.Config, runner execx.Runner) Check {
+	if provider := cfg.Provider("python"); provider.Source == host.SourceHost {
+		return Check{
+			ID:        "private.python",
+			Class:     "private",
+			Status:    system.StatusOK,
+			FixableBy: system.FixIdev,
+			Hint:      "host Python in use",
+			Detail:    "project toolchain (host) " + provider.Path,
+			Version:   provider.Version,
+		}
+	}
 	return privateVersion(runner, "private.python", "Python", cfg.PythonBin(),
 		"run idev setup --python", "--version")
 }

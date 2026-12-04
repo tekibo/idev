@@ -16,6 +16,11 @@ func setupNode(force, dryRun bool) int {
 		return 1
 	}
 	if dryRun {
+		if provider := manager.Provider("node"); provider.Source == "host" {
+			fmt.Printf("Node:     host %s (%s)\n", provider.Path, provider.Version)
+			fmt.Printf("Root:     %s\n", spec.Root)
+			return 0
+		}
 		fmt.Printf("Node:     %s\n", spec.Version)
 		fmt.Printf("URL:      %s\n", spec.URL)
 		fmt.Printf("SHA:      %s\n", spec.SHA256)

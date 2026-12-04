@@ -6,11 +6,23 @@ import (
 
 	"github.com/tekibo/idev/internal/platform/config"
 	"github.com/tekibo/idev/internal/platform/execx"
+	"github.com/tekibo/idev/internal/platform/host"
 	"github.com/tekibo/idev/internal/platform/system"
 	"github.com/tekibo/idev/internal/tools/installers/rust"
 )
 
 func rustCheck(cfg config.Config, runner execx.Runner) Check {
+	if provider := cfg.Provider("rust"); provider.Source == host.SourceHost {
+		return Check{
+			ID:        "private.rust",
+			Class:     "private",
+			Status:    system.StatusOK,
+			FixableBy: system.FixIdev,
+			Hint:      "host Rust in use",
+			Detail:    "project toolchain (host) " + provider.Path,
+			Version:   provider.Version,
+		}
+	}
 	status := rust.Inspect(cfg, runner)
 	check := Check{
 		ID:        "private.rust",

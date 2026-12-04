@@ -34,7 +34,11 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 		source,
 		sourcePinCheck(cfg),
 		flowCheck(cfg),
+	}
+	checks = append(checks, providerChecks(cfg, runner)...)
+	checks = append(checks,
 		privateTool("private.swift", cfg, "swift", "install the private Swift toolchain"),
+		privateTool("private.lsp", cfg, "sourcekit-lsp", "install the private Swift toolchain"),
 		privateOptionalFile("private.glibc", filepath.Join(cfg.GlibcRoot(), "usr", "include", "stdio.h"), "run idev setup --swift"),
 		nodeCheck(cfg, runner),
 		dotnetCheck(cfg, runner),
@@ -55,7 +59,7 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 		nativescriptCheck(cfg, runner),
 		godotCheck(cfg),
 		unityCheck(cfg, projectDir),
-	}
+	)
 	checks = append(checks, tvosChecks(cfg, runner)...)
 	if config.IsFile(cfg.Path("bin", "ipad-screen")) {
 		checks = append(checks, tailscaleCheck(cfg), ipadScreenCheck(cfg))

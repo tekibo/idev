@@ -24,10 +24,14 @@ func (s *Service) SwiftPlan() (SwiftSpec, error) {
 	return swift.ForArch(s.Config, runtime.GOARCH)
 }
 
-// InstallSwift installs the official Swift toolchain.
+// InstallSwift installs the official Swift toolchain and records the LSP
+// provider if a compatible host Swift is present.
 func (s *Service) InstallSwift(ctx context.Context, force bool, stdout io.Writer) (SwiftResult, error) {
 	if s.Config.SourcesErr != nil {
 		return SwiftResult{}, s.Config.SourcesErr
+	}
+	if _, err := s.EnsureProviders(); err != nil {
+		return SwiftResult{}, err
 	}
 	if err := config.EnsureSources(s.Config.Home); err != nil {
 		return SwiftResult{}, err

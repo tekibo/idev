@@ -9,10 +9,12 @@ import (
 
 func baseStep(cfg config.Config, checks map[string]doctor.Check) Step {
 	ids := []string{
-		"private.runtime", "private.git", "private.openssl",
-		"private.libimobiledevice", "private.usbmuxd", "private.helpers",
-		"private.swift", "private.node", "private.xtool", "private.python",
+		"private.runtime", "private.swift", "private.node", "private.xtool", "private.python",
 		"private.pymobiledevice3", "private.rcodesign", "private.ipsw",
+	}
+	if !cfg.HostProvider("runtime") {
+		ids = append(ids, "private.git", "private.openssl",
+			"private.libimobiledevice", "private.usbmuxd", "private.helpers")
 	}
 	missing := []string{}
 	for _, id := range ids {
@@ -24,7 +26,7 @@ func baseStep(cfg config.Config, checks map[string]doctor.Check) Step {
 		missing = append(missing, "apple-tools")
 	}
 	if len(missing) == 0 {
-		return Step{ID: "base", Label: "Private toolchain", Done: true}
+		return Step{ID: "base", Label: "Toolchain", Done: true}
 	}
 	command := "idev setup --base"
 	if check, ok := checks["private.runtime"]; !ok || !check.OK() {
@@ -42,7 +44,7 @@ func baseStep(cfg config.Config, checks map[string]doctor.Check) Step {
 	}
 	return Step{
 		ID:      "base",
-		Label:   "Private toolchain",
+		Label:   "Toolchain",
 		Detail:  "missing: " + strings.Join(missing, ", "),
 		Command: command,
 	}

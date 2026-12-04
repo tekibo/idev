@@ -15,14 +15,17 @@ engines — lives there. It does not install system packages and never runs
 `sudo`. Setup, diagnostics, devices, shipping, updates, and coding-agent support
 come from one command.
 
-> `1.0.0` is the self-contained base release. The whole runtime installs under
+> `1.0.0` is the self-contained base release. It is host-first when the host
+> already has an adequate tool, and falls back to the private runtime under
 > `IDEV_HOME`; no system package, compiler or `sudo` is used.
 
 ## What it does
 
-- **Self-contained.** The whole runtime lives under `IDEV_HOME`; the host floor
-  is Linux, glibc, `/bin/sh` with coreutils, and USB access. Move `IDEV_HOME`
-  and repair; use a bind mount only as the fallback.
+- **Host-first, self-contained fallback.** idev probes the host and uses an
+  adequate git, Python, Node, Ruby, Rust, .NET, clang, OpenSSL, helper or device
+  tool without downloading a duplicate; the pinned private tree is the fallback.
+  The host floor is Linux, glibc, `/bin/sh` with coreutils, and USB access.
+  Move `IDEV_HOME` and repair; use a bind mount only as the fallback.
 - **Auth that lasts.** The xtool Apple ID token and the pairing records are
   preserved across setup, update, repair and relocation. idev never logs you out.
 - **One toolchain, separate arms.** The RN arm keeps idev's PIF and Swift Build

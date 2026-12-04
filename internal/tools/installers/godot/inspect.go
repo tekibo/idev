@@ -36,6 +36,12 @@ func Inspect(cfg config.Config) Status {
 
 // Verify reports the missing editor and template.
 func Verify(cfg config.Config) error {
+	if provider := cfg.Provider("godot"); provider.Source == "host" {
+		if !config.IsExec(provider.Path) {
+			return ErrInstall
+		}
+		return nil
+	}
 	status := Inspect(cfg)
 	if !status.Installed || !status.IOSTemplate || status.PinMismatch {
 		return ErrInstall

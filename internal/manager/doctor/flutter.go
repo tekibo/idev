@@ -46,7 +46,7 @@ func flutterCheck(cfg config.Config, runner execx.Runner) Check {
 		problems = append(problems, "no Flutter SDK found on PATH or in FLUTTER")
 	} else {
 		check.Version = flutterVersion(flutter)
-		check.Detail += "; SDK " + flutter
+		check.Detail = "project toolchain (host) " + flutter + "; payload " + setup
 	}
 	if len(problems) > 0 {
 		if check.Status == system.StatusOK {

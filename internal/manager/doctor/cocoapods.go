@@ -6,6 +6,7 @@ import (
 
 	"github.com/tekibo/idev/internal/platform/config"
 	"github.com/tekibo/idev/internal/platform/execx"
+	"github.com/tekibo/idev/internal/platform/host"
 	"github.com/tekibo/idev/internal/platform/system"
 )
 
@@ -38,7 +39,8 @@ func cocoapodsCheck(cfg config.Config, runner execx.Runner) Check {
 	check.Status = system.StatusOK
 	check.Version = fmt.Sprintf("Ruby %s, pod %s", rubyVersion, podVersion)
 	check.Detail = fmt.Sprintf("%s, %s", ruby, pod)
-	if rubyVersion != cfg.Lock.Idev.Ruby.Version || podVersion != cfg.Lock.Idev.Cocoapods {
+	if cfg.Provider("ruby").Source != host.SourceHost &&
+		(rubyVersion != cfg.Lock.Idev.Ruby.Version || podVersion != cfg.Lock.Idev.Cocoapods) {
 		check.Status = system.StatusWarn
 		check.Detail += fmt.Sprintf(" (pinned Ruby %s, CocoaPods %s)", cfg.Lock.Idev.Ruby.Version, cfg.Lock.Idev.Cocoapods)
 	}

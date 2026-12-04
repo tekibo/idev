@@ -12,7 +12,6 @@ import (
 	"sync/atomic"
 	"syscall"
 
-	"github.com/tekibo/idev/internal/platform/config"
 	"github.com/tekibo/idev/internal/platform/execx"
 )
 
@@ -35,18 +34,20 @@ func (r *eofReader) Read(p []byte) (int, error) {
 	return n, err
 }
 
-// RunLSP runs the private SourceKit-LSP over stdio.
+// RunLSP runs SourceKit-LSP over stdio. The host provider uses the selected
+// host swift/sourcekit-lsp; the private provider uses $IDEV_HOME. The
+// initialize/root replay below is unchanged.
 func (s *Service) RunLSP(args []string, stdin io.Reader, stdout, stderr io.Writer) (int, error) {
-	path := s.Config.Path("bin", "sourcekit-lsp")
-	if !config.IsExec(path) {
-		return 127, fmt.Errorf("private sourcekit-lsp not installed; run idev setup --swift")
+	path, env, err := lspTarget(s.Config)
+	if err != nil {
+		return 127, err
 	}
 	stream, dir := lspRoot(stdin)
 	input := newEOFReader(stream)
 	cmd := execx.NewCommand(execx.Command{
 		Name:   path,
 		Args:   args,
-		Env:    s.Config.SwiftBuildEnv(),
+		Env:    env,
 		Dir:    dir,
 		Stdin:  input,
 		Stdout: stdout,
@@ -72,7 +73,7 @@ func (s *Service) RunLSP(args []string, stdin io.Reader, stdout, stderr io.Write
 		killChildren(cmd.Process.Pid)
 		_ = cmd.Process.Signal(syscall.SIGTERM)
 	}()
-	err := cmd.Wait()
+	err = cmd.Wait()
 	close(finished)
 	if cmd.Process != nil {
 		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM)

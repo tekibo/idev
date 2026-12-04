@@ -8,6 +8,11 @@ import (
 )
 
 func godotCheck(cfg config.Config) Check {
+	if provider := cfg.Provider("godot"); provider.Source == "host" {
+		return Check{ID: "private.godot", Class: "private", Status: system.StatusOK,
+			FixableBy: system.FixHost, Version: provider.Version,
+			Detail: "project toolchain (host) " + provider.Path, Hint: "use the host editor or idev --private setup --games"}
+	}
 	status := godot.Inspect(cfg)
 	check := Check{
 		ID:        "private.godot",
@@ -42,7 +47,7 @@ func unityCheck(cfg config.Config, projectDir string) Check {
 		Status:    system.StatusOK,
 		FixableBy: system.FixUser,
 		Version:   status.ProjectVersion,
-		Detail:    status.Editor,
+		Detail:    "project toolchain (host) " + status.Editor,
 		Hint:      "install Unity externally and set UNITY_EDITOR",
 	}
 	if !status.Installed {

@@ -46,12 +46,6 @@ func (c Config) GodotEditorRoot() string {
 	return filepath.Join(c.GodotRoot(), c.GodotVersion())
 }
 
-// GodotEditor returns the pinned Linux editor binary.
-func (c Config) GodotEditor(arch string) string {
-	name := "Godot_v" + c.GodotVersion() + "-stable_linux." + godotArch(arch)
-	return filepath.Join(c.GodotEditorRoot(), name)
-}
-
 // GodotHostEditor returns the editor for the running host.
 func (c Config) GodotHostEditor() string {
 	arch := "amd64"

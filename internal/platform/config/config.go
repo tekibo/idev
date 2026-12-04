@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"github.com/tekibo/idev/internal/platform/host"
 )
 
 // Config holds the manager paths for one run.
@@ -18,6 +20,7 @@ type Config struct {
 	Sources     Sources
 	Lock        Lock
 	SourcesErr  error
+	Providers   host.State
 }
 
 // Load resolves IDEV_HOME, the project directory, and the manager binary.
@@ -63,6 +66,7 @@ func Load() Config {
 		Sources:    sources,
 		Lock:       lock,
 		SourcesErr: sourcesErr,
+		Providers:  host.Load(filepath.Join(home, "config", "providers.json")),
 	}
 }
 

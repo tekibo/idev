@@ -8,6 +8,7 @@ import (
 
 	"github.com/tekibo/idev/internal/platform/config"
 	"github.com/tekibo/idev/internal/platform/execx"
+	"github.com/tekibo/idev/internal/platform/host"
 	"github.com/tekibo/idev/internal/platform/system"
 )
 
@@ -17,6 +18,17 @@ func Dotnet(cfg config.Config, runner execx.Runner) Check {
 }
 
 func dotnetCheck(cfg config.Config, runner execx.Runner) Check {
+	if provider := cfg.Provider("dotnet"); provider.Source == host.SourceHost {
+		return Check{
+			ID:        "private.dotnet",
+			Class:     "private",
+			Status:    system.StatusOK,
+			FixableBy: system.FixIdev,
+			Hint:      "host .NET SDK in use",
+			Detail:    "project toolchain (host) " + provider.Path,
+			Version:   provider.Version,
+		}
+	}
 	check := Check{
 		ID:        "private.dotnet",
 		Class:     "private",

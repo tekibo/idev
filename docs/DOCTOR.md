@@ -21,16 +21,18 @@ The top-level fields are:
 
 Each check includes `id`, `class`, `status`, `fixable_by`, `detail`, `hint`,
 `critical`, and `version` when the tool reports one. The legacy `manager` and
-`system_plan` fields are gone: there is no package plan to report. The Node,
-Python and pymobiledevice3 checks print the version reported by the private
-runtime.
+`system_plan` fields are gone: there is no package plan to report. The Node and Python checks print the version reported by the selected
+provider; host links use the host path. The pymobiledevice3 venv is always
+private.
 
 ## What it checks
 
 | Area | Examples |
 |---|---|
 | Host floor | Linux, architecture, glibc, `/bin/sh`, coreutils, USB access |
-| Private runtime | Swift, Node (with its version), Python, Ruby, git, OpenSSL, libimobiledevice, usbmuxd, prebuilt helpers |
+| Host tools | `host.git`, `host.python3`, `host.node`, `host.ruby`, `host.rustc`, `host.cargo`, `host.dotnet`, `host.java`, `host.clang`, `host.openssl`, `host.make`, `host.zip`, `host.rsync`, `host.jq`, `host.file`, `host.ideviceinfo`, `host.usbmuxd`, `host.flutter`, `host.godot`, `host.unity` with path and version |
+| Provider | `provider.node`, `provider.python`, `provider.ruby`, `provider.runtime`, `provider.rust`, `provider.dotnet`, `provider.lsp`, `provider.swift`: selected `host` or `private` |
+| Private runtime | Swift, Node (with its version), Python, Ruby, git, OpenSSL, libimobiledevice, usbmuxd, prebuilt helpers (fallback; skipped when the host provider is selected) |
 | Auth state | xtool token, token hash, pairing records, `idev auth status` |
 | Shared toolchain | xtool, pymobiledevice3, CocoaPods, rcodesign, ipsw |
 | Native runtime | `private.runtime`, `private.git`, `private.openssl`, `private.libimobiledevice`, `private.usbmuxd`, `private.helpers` |

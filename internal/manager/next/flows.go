@@ -1,6 +1,7 @@
 package next
 
 import (
+	"path/filepath"
 	"strings"
 
 	"github.com/tekibo/idev/internal/platform/config"
@@ -75,6 +76,9 @@ func flowInstalled(cfg config.Config, flow string) bool {
 	case "reactnative":
 		return config.IsFile(cfg.Path("react-native", "tools", "node-darwin.js"))
 	case "dotnet":
+		if cfg.HostProvider("dotnet") {
+			return config.IsExec(cfg.DotnetBin()) && config.IsFile(filepath.Join(cfg.DotnetRoot(), "linuxhost", "LinuxHostHook.dll"))
+		}
 		return config.IsExec(cfg.DotnetBin()) && config.IsFile(cfg.DotnetWorkloadFile())
 	case "rust":
 		return config.IsFile(cfg.Path("rust", "payload", "build.py")) && config.IsExec(cfg.RustcBin()) &&

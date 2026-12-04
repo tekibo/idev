@@ -2,11 +2,13 @@ package components
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"runtime"
 
 	"github.com/tekibo/idev/internal/manager/core"
 	"github.com/tekibo/idev/internal/platform/config"
+	"github.com/tekibo/idev/internal/platform/host"
 	"github.com/tekibo/idev/internal/tools/installers/dotnet"
 )
 
@@ -26,8 +28,22 @@ func (s *Service) DotnetSDKVersion() (string, error) {
 	return dotnet.SDKVersion(s.Config, s.Runner)
 }
 
-// InstallDotnet installs the private .NET SDK and iOS workload.
+// InstallDotnet installs the private .NET SDK and iOS workload, or links an
+// adequate host SDK with its iOS workload.
 func (s *Service) InstallDotnet(ctx context.Context, force bool, stdout, stderr io.Writer) (DotnetResult, error) {
+	if provider := s.Provider("dotnet"); provider.Source == host.SourceHost {
+		result, err := dotnet.InstallHost(s.Config, s.Runner, provider.Path, stdout, stderr)
+		if err != nil {
+			return result, err
+		}
+		if err := core.RecordComponents(s.Config.Home, map[string]string{"dotnet-toolchain": "host"}); err != nil {
+			return result, err
+		}
+		if stdout != nil {
+			fmt.Fprintf(stdout, "dotnet: host %s (%s)\n", provider.Path, provider.Version)
+		}
+		return result, nil
+	}
 	if err := config.EnsureSources(s.Config.Home); err != nil {
 		return DotnetResult{}, err
 	}
