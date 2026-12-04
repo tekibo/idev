@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# XcodeGen on Linux: the one xcodegen/install.sh built here with the private
+# Swift toolchain.
+set -eu
+here=$(dirname "$(readlink -f "$0")")
+payload=$(dirname "$(dirname "$here")")
+. "$payload/bin/_env" "$0"
+bin=$IDEV_XCODE_TOOLS_ROOT/xcodegen/current/xcodegen
+[ -x "$bin" ] || { echo "xcodegen: not installed (idev setup --xcode-tools)" >&2; exit 1; }
+exec "$bin" "$@"

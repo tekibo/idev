@@ -70,6 +70,18 @@ SDK is never written. `idev setup --xcode` installs the arm; `idev xcodebuild`
 and `idev xcbuild` run it. `idev build` routes `.xcodeproj`/`.xcworkspace`
 projects to it.
 
+The `xcode-tools` component is separate under `$IDEV_HOME/xcode-tools`. It
+builds Carthage 0.40.0 (with its Linux patches), XcodeGen 2.49.0 and Tuist's
+ProjectDescription 4.218.5 from the source commits pinned in `sources.lock`,
+using the private Swift toolchain and private git. `idev setup --xcode-tools`
+installs the payload and wrappers in `$IDEV_HOME/xcode-tools/bin`; `idev
+carthage`, `idev xcodegen` and `idev tuist` call them. Carthage resolves a
+Cartfile and builds dependencies with the xcode arm; XcodeGen writes a
+`project.yml`; Tuist compiles `Project.swift` against ProjectDescription and
+writes the project with XcodeGen. All three then build with `idev xcodebuild`.
+A dependency that only publishes a prebuilt binary still needs the network; the
+verification matrix records that row separately.
+
 | Arm | Purpose |
 |---|---|
 | `RN` | idev-owned React Native and Expo engine: PIF, `expo-build-bin`, Expo CLI adapter |
@@ -174,7 +186,7 @@ a bind mount is the fallback for a tool with a hardcoded path. See
 - apple-tools: `$IDEV_HOME/apple-tools`
 - RN arm: `$IDEV_HOME/react-native`
 - xcode arm: `$IDEV_HOME/xcode` (`arm/`, `bin/`, `sweetpad-<version>/`, `current`, `sdk-view/`, `sdk-view.json`)
-- xcode-tools: `$IDEV_HOME/xcode-tools`
+- xcode-tools: `$IDEV_HOME/xcode-tools` (`payload/`, `bin/`, `carthage/`, `xcodegen/`, `tuist/`)
 - Flutter, KMP, dotnet, shells: `$IDEV_HOME/<arm>`
 - Rust: `$IDEV_HOME/rust` (`rustup/`, `cargo/`), with `rustup`, `cargo` and `rustc` wrappers in `$IDEV_HOME/bin`
 - pymobiledevice3: `$IDEV_HOME/pymobile3-venv`

@@ -136,7 +136,7 @@ to run it, so it ships.
 | Arm | Upstream path | idev source | Install root |
 |---|---|---|---|
 | xcode | `swiftbuild/`, `linux-bin/`, `tools/xcbuild.py`, `tools/xcframework.py`, `tools/build-project`, `tools/buildproject/` | `payloads/xcode/` | `$IDEV_HOME/xcode` |
-| xcode-tools | `carthage/`, `xcodegen/`, `tuist/`, `fastlane/` | `payloads/xcode-tools/` | `$IDEV_HOME/xcode-tools` |
+| xcode-tools | `carthage/`, `xcodegen/`, `tuist/` (fastlane not ported) | `payloads/xcode-tools/` | `$IDEV_HOME/xcode-tools` |
 | Flutter | `flutter/` | `payloads/flutter/` | `$IDEV_HOME/flutter` |
 | KMP | `kmp/` | `payloads/kmp/` | `$IDEV_HOME/kmp` |
 | React Native and Expo | idev-owned `payloads/react-native/` | never sync from upstream | `$IDEV_HOME/react-native` |

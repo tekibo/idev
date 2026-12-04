@@ -63,6 +63,10 @@ whether `version.plist` and `Developer/usr/bin/xcodebuild` are present. A host
 with the arm but no Darwin SDK shows the view as missing with the expected path;
 `idev doctor` is read-only and never creates it.
 
+`private.carthage`, `private.xcodegen` and `private.tuist` run each wrapper from
+`$IDEV_HOME/xcode-tools/bin` and report its version next to the source pin. The
+hint is `idev setup --xcode-tools`.
+
 ## Host floor
 
 `idev system plan` reports the host floor:
