@@ -25,7 +25,10 @@
 set -euo pipefail
 
 here=$(dirname "$(readlink -f "$0")")
-FLUTTER=${FLUTTER:-$(command -v flutter)} || { echo "flutter is not on PATH; set FLUTTER=/path/to/flutter/bin/flutter" >&2; exit 1; }
+FLUTTER=${FLUTTER:-$(command -v flutter || true)}
+[ -n "$FLUTTER" ] || { echo "no Flutter SDK on PATH; install one and set FLUTTER=/path/to/flutter/bin/flutter (idev does not bundle it)" >&2; exit 2; }
+command -v git >/dev/null || { echo "missing: git (run idev setup to install the private runtime)" >&2; exit 1; }
+command -v python3 >/dev/null || { echo "missing: python3 (run idev setup --python)" >&2; exit 1; }
 flutter_root=$(dirname "$(dirname "$(readlink -f "$FLUTTER")")")
 work=${FLUTTER_IOS_WORK:-${IDEV_HOME:?IDEV_HOME is not set}/cache/flutter}
 mkdir -p "$work"
@@ -77,7 +80,8 @@ GCLIENT
   fi
   (cd "$sdk" && python3 tools/build.py -m product -a "$sim_arch" \
     --gn-args='dart_target_os_override="ios"' gen_snapshot)
-  install -m755 "$sdk/out/$out_dir/gen_snapshot" "$built"
+  cp -p "$sdk/out/$out_dir/gen_snapshot" "$built"
+  chmod 755 "$built"
 fi
 
 echo "== 4. Put it where Flutter looks"
@@ -88,7 +92,7 @@ for mode in ios-release ios-profile; do
     [ -f "$dir/gen_snapshot_arm64.macos" ] || mv "$dir/gen_snapshot_arm64" "$dir/gen_snapshot_arm64.macos"
   fi
   # ios-profile needs a profile-mode build of the VM; only release is produced here.
-  [ "$mode" = ios-release ] && install -m755 "$built" "$dir/gen_snapshot_arm64"
+  [ "$mode" = ios-release ] && { cp -p "$built" "$dir/gen_snapshot_arm64"; chmod 755 "$dir/gen_snapshot_arm64"; }
 done
 "$cache/gen_snapshot_arm64" --version 2>&1 | head -n1
 echo "Done. Build an app with: $here/build.sh <flutter app dir>"

@@ -1,30 +1,28 @@
 # Flutter apps for iOS, built on Linux
 
 `flutter build ios` needs Xcode. These scripts build a Flutter app for a
-physical iPhone or iPad on Omarchy with no Mac and no Xcode, on top of the
-toolchain `install-toolchain.sh` sets up, and hand the result to
-`xtool install`.
+physical iPhone or iPad on Linux with no Mac and no Xcode, on top of the
+private toolchain `idev setup` installs, and hand the result to `xtool install`.
 
-Verified 2026-10-08 on x86_64 with Flutter 3.47.6, swift-bin 6.4.0, the
-iPhoneOS 27.0 SDK and an iPad on iPadOS 27.0 (FINDINGS.md item 64, receipt
-`receipts/2026-10-08-flutter-ios.md`). Release mode, arm64 device builds only.
-aarch64 hosts are untested.
+Release mode, arm64 device builds only. Simulator builds are out of scope and
+are refused (see `docs/UPSTREAM.md`, explicit refusals).
 
 ## Use
 
 ```
-./install-toolchain.sh            # once, as for any app in this repo
-sudo pacman -S --needed llvm      # llvm-strip, llvm-lipo, llvm-otool, llvm-install-name-tool, llvm-ar
-flutter/setup.sh                  # once per Flutter version (7 GB, 12 min here)
-flutter/build.sh --install /path/to/flutter/app [KEY=VALUE ...]
-flutter/ship.sh [--upload] /path/to/flutter/app   # App Store signing, validation, upload
+idev setup --flow flutter   # Flutter payload + private CocoaPods layer
+idev setup --xcode          # required only for plugins that have a podspec
+idev flutter setup          # once per Flutter version (builds the Linux gen_snapshot)
+idev flutter build --install /path/to/flutter/app [KEY=VALUE ...]
+idev flutter ship [--upload] /path/to/flutter/app
 ```
 
-The `llvm` package is the one dependency `install-toolchain.sh` does not
-bring: the shims forward to its binutils, and neither the Swift toolchain nor
-the darwin SDK bundle ships them. `flutter assemble` also calls `rsync`, which
-a minimal Arch install lacks. `build.sh` names whatever is missing before it
-starts.
+`idev flutter setup` does not download Flutter: install the Flutter SDK and put
+its `flutter` executable on `PATH`, or set `FLUTTER`. The script builds the
+same iOS AOT compiler (`gen_snapshot`) from the Dart SDK revision the installed
+Flutter pins, because Flutter ships that compiler as a macOS binary. The
+private Python, Git and runtime are installed by `idev setup`; no system
+package, Ruby or Node is used.
 
 `KEY=VALUE` arguments become `--dart-define`s. Without `--install` the result
 is `<app>/build/ios-linux/Runner.ipa`, unsigned, for `xtool install` or
@@ -46,11 +44,13 @@ has. `flutter assemble` gets `-dFlavor=<scheme>` and
 `TARGET`, else the configuration's `FLUTTER_TARGET`, else `lib/main.dart`.
 
 The app icon set is the configuration's `ASSETCATALOG_COMPILER_APPICON_NAME`
-(a missing set stops the build; one that lists several sizes gets a warning,
-FINDINGS.md item 68), and the storyboards are the ones the Runner target's
-Copy Bundle Resources phase lists: localized ones in their `X.lproj`, the rest
-at the bundle root. A launch screen `Info.plist` names that is not among them
-stops the build.
+(a missing set stops the build; one that lists several sizes gets a warning),
+and the storyboards are the ones the Runner target's Copy Bundle Resources
+phase lists: localized ones in their `X.lproj`, the rest at the bundle root.
+A launch screen `Info.plist` names that is not among them stops the build.
+Every other file in that phase is copied into the bundle where Xcode puts it,
+keeping `X.lproj` directories so localized `InfoPlist.strings` and the rest
+of the Runner's resources are present exactly as Xcode assembles them.
 
 `SPLIT_DEBUG_INFO=<dir>` and `DART_OBFUSCATION=true` are `flutter build
 --split-debug-info=<dir>` and `--obfuscate`: they reach `flutter assemble` as
@@ -59,6 +59,14 @@ phase passes, so the Dart snapshot is built with `--dwarf-stack-traces` and
 `app.ios-arm64.symbols` lands in the directory for `flutter symbolize`. A
 relative directory is taken from where `build.sh` runs. Obfuscation without
 `SPLIT_DEBUG_INFO` stops the build, as it does in `flutter build`.
+
+`WEAK_FRAMEWORKS="A B"` rewrites the load command for A and B into
+`LC_LOAD_WEAK_DYLIB` and downgrades every chained-fixups symbol import bound to
+them to a weak import. The default is `SwiftUICore`; set `WEAK_FRAMEWORKS=` to
+disable the load-command rewrite. `WEAK_IMPORTS="A B"` downgrades imports
+alone, in the Runner executable only, without touching the load commands.
+A weak missing framework resolves to NULL; code that uses it must tolerate
+that, as it must in an Xcode build with a weak link.
 
 `STRIP_FRAMEWORKS="Name Other"` leaves `Name.framework` and
 `Other.framework` out of the app (names without `.framework`, separated by
@@ -102,10 +110,30 @@ profile) sign with an identity and profile made elsewhere instead (`asc.py
 given-identity`), for a build machine that must not hold the API key or create
 certificates: no App Store Connect call is made, and an app with extensions is
 refused. A value that is not a readable file stops signing without printing it.
-`tests/flutter-ship/run.sh` checks the steps with stubbed tools.
 
-A clean build of the stock template with four plugins takes 47 s on a 2018
-laptop (i7-8650U).
+The app is device-only. A request to build or install for a simulator is
+refused with the reason; no simulator image is produced.
+
+## Pod-only plugins
+
+A plugin with native iOS code and no `Package.swift` (only a podspec) is built
+with the shared CocoaPods layer: `tools/pod-plugins.py` writes a Podfile with
+those plugins and a local Flutter pod for the engine framework, runs
+`pod install` through `$IDEV_HOME/bin/pod` (portable Ruby and gems; never a
+system gem and never the RN arm), builds the pods for iphoneos with the xcode
+arm's `tools/xcbuild.py` (or its `xcodebuild` when neither `ninja` nor `samu`
+is on `PATH`), and links their libraries into Runner. Their resource bundles
+and vendored dynamic frameworks go into the app.
+This needs:
+
+```
+idev setup --cocoapods
+idev setup --xcode
+```
+
+The scripts use the private Python (`$IDEV_HOME/python`), the private Node when
+it is installed, and the private runtime's `zip`, `rsync` and `file`. No system
+Ruby, Node, LLVM package, or `sudo` is required.
 
 ## What `setup.sh` fetches and changes
 
@@ -129,11 +157,11 @@ laptop (i7-8650U).
 |---|---|---|
 | Dart code to arm64 | `gen_snapshot_arm64`, shipped as a macOS binary only | The same compiler built from the Dart SDK at Flutter's pinned revision, hosted on Linux and targeting iOS (`patches/dart-ios-target-on-linux.patch`, one GN argument). Since Flutter 3.47 it writes the Mach-O dylib itself, so no Apple linker is involved. |
 | Assets, engine framework, native assets (`sqlite3`, `objective_c`, ...) | `flutter assemble` from an Xcode build phase | The same `flutter assemble release_ios_bundle_flutter_assets`, unmodified, with `shims/` first on PATH. |
-| `xcrun`, `xcodebuild`, `codesign`, `lipo`, `strip`, `otool`, `install_name_tool`, `dsymutil`, `ld` | Xcode | `shims/`: SDK queries answered from the darwin SDK bundle, tools forwarded to LLVM, `codesign` a no-op (xtool signs the finished app). |
-| Runner and plugins | Xcode project plus Swift packages | `tools/gen-shell-package.py` writes one SwiftPM package from `.flutter-plugins-dependencies`; SwiftBuild compiles it against `Flutter.framework`. |
-| App extensions (widgets, share, ...) the Runner embeds | Xcode builds each extension target into `PlugIns/<name>.appex` | `tools/gen-extensions.py` reads the extension targets out of `Runner.xcodeproj` and writes a second SwiftPM package: one executable per extension, linked with the extension entry point `_NSExtensionMain` and its own `Info.plist`. `build.sh` compiles it, runs the extension's catalogs through `actool` and its string catalogs through `tools/xcstringstool`, and embeds every `PlugIns/<name>.appex`. Signing covers them: `sign-dev.sh` with a dev profile per extension bundle id (`provision-dev.py --bundle-id ...`), `ship.sh` with the App Store profiles `asc.py identity` already makes per extension. Extensions need packages of their own are not supported yet: their build fails on the unresolved imports. |
-| Icons | `actool` | This repo's Linux `actool`. |
-| Storyboards | `ibtool` | This repo's Linux `ibtool`. Flutter's two template storyboards compile byte-identical to Xcode's (FINDINGS.md item 65). |
+| `xcrun`, `xcodebuild`, `codesign`, `lipo`, `strip`, `otool`, `install_name_tool`, `dsymutil`, `ld` | Xcode | `shims/`: SDK queries answered from the darwin SDK bundle, tools forwarded to LLVM, `codesign` a no-op (xtool signs the finished app). `llvm-objcopy` and `llvm-ar` come from the private Swift toolchain; `strip`, `lipo`, `otool` and `install_name_tool` fall back to portable-Python Mach-O helpers when the host has no LLVM binutils, so no system `llvm` package is needed. |
+| Runner and plugins | Xcode project plus Swift packages (or CocoaPods) | `tools/gen-shell-package.py` writes one SwiftPM package from `.flutter-plugins-dependencies`; SwiftBuild compiles it against `Flutter.framework`. Plugins with only a podspec: `tools/pod-plugins.py` (the shared CocoaPods layer and the xcode arm's `xcbuild.py`), linked into the same Runner. |
+| App extensions (widgets, share, ...) the Runner embeds | Xcode builds each extension target into `PlugIns/<name>.appex` | `tools/gen-extensions.py` reads the extension targets out of `Runner.xcodeproj` and writes a second SwiftPM package: one executable per extension, linked with the extension entry point `_NSExtensionMain` and its own `Info.plist`. `build.sh` compiles it, runs the extension's catalogs through `actool` and its string catalogs through the apple-tools `xcstringstool`, and embeds every `PlugIns/<name>.appex`. Signing covers them: `sign-dev.sh` with a dev profile per extension bundle id (`provision-dev.py --bundle-id ...`), `ship.sh` with the App Store profiles `asc.py identity` already makes per extension. Extensions that need packages of their own are not supported yet: their build fails on the unresolved imports. |
+| Icons | `actool` | The apple-tools Linux `actool`. |
+| Storyboards | `ibtool` | The apple-tools Linux `ibtool`. Flutter's two template storyboards compile byte-identical to Xcode's. |
 | `Info.plist` | Xcode | `tools/gen-info-plist.py`. It expands Flutter's own `$(VAR)`s and the Runner target's build settings in the configuration being built, including its xcconfig (`Flutter/Release.xcconfig`) and the files it includes. |
 
 ## Things that would otherwise bite
@@ -154,13 +182,15 @@ laptop (i7-8650U).
 ## Limits
 
 - Release mode only: no debug build, no hot reload, no profile `gen_snapshot`.
-- Every plugin with native iOS code must ship a `Package.swift`; a
-  CocoaPods-only plugin stops the build with its name.
+- Simulator builds are refused: this payload targets a physical iOS device.
+- A plugin with native iOS code and no `Package.swift` needs its podspec, the
+  shared CocoaPods layer and the xcode arm; without them the build stops with
+  the exact missing path.
 - A storyboard edited beyond Flutter's template may use something the Linux
   ibtool does not compile yet; it stops with an `error:` line naming it.
 - Not tried: an App Store upload with `ship.sh` from this directory (the
   steps are the ones `sdk-free/ship.sh` takes to TestFlight; no receipt yet),
-  app extensions, entitlements beyond the defaults, simulator builds.
+  entitlements beyond the defaults, simulator builds.
 - `Info.plist` values from an xcconfig ignore conditional settings
   (`KEY[sdk=iphoneos*] = …`); the unconditional value is used.
 - With `FLAVOR`, a configuration with its own `INFOPLIST_FILE` stops the
@@ -169,3 +199,26 @@ laptop (i7-8650U).
   when the two differ.
 - A Flutter upgrade needs `flutter/setup.sh` again: the snapshot format is
   tied to the exact Dart revision.
+
+## Transitive packages that gate on `#if canImport(Darwin)`
+
+Some Swift packages (Mapbox's turf-swift, for example) select their official iOS
+binary target only under `#if canImport(Darwin)`. SwiftPM evaluates that on the
+Linux host even when the build targets iOS, so the package picks its Linux
+branch and the iOS build of its sources fails against the iOS SDK.
+
+The supported way out is an editable copy at the pinned revision with the
+Darwin branch kept, then a rebuild (SwiftPM uses the package's official
+binary and checksum):
+
+```bash
+cd build/ios-linux/shell-package
+swift package resolve                       # pins Package.resolved
+swift package edit turf-swift               # take an editable copy
+# in the editable copy keep the Darwin branch of Package.swift unchanged
+mv .build/.../Turf.swiftmodule /tmp/        # move stale native products aside
+cd - && bash flutter/build.sh .             # rebuild
+```
+
+`build.sh` detects this failure mode and prints the hint; the editable copy
+survives until `swift package unedit`.

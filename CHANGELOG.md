@@ -66,6 +66,14 @@
   the per-platform `ibtool` are materialized per view. `idev build` routes
   `.xcodeproj` and `.xcworkspace` projects to the arm; RN and Expo are refused.
   `idev doctor` reports the arm, its sweetpad pin and the view source.
+- Flutter arm: `idev setup --flow flutter` installs the ported payload and the
+  shared CocoaPods layer. `idev flutter setup|build|ship` run on the private
+  runtime, Python and CocoaPods; the SDK itself is external and the arm refuses
+  with its path when it is absent. Pod-only plugins build through
+  `$IDEV_HOME/bin/pod` and the xcode arm, the Runner's Copy Bundle Resources
+  phase and app extensions are packaged, and the post-link weak rewrite
+  downgrades both load commands and chained-fixups symbol imports. Device-only;
+  simulator builds are refused.
 - Xcode tools: `idev setup --xcode-tools` builds Carthage 0.40.0 (with its
   Linux patches), XcodeGen 2.49.0 and Tuist's ProjectDescription 4.218.5 from
   the pinned source commits with the private Swift toolchain and git. `idev

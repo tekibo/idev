@@ -21,7 +21,8 @@ install=
 if [ "${1:-}" = "--install" ]; then install=1; shift; fi
 app=$(readlink -f "${1:?usage: build.sh [--install] <flutter app dir> [KEY=VALUE ...]}"); shift
 here=$(dirname "$(readlink -f "$0")")
-FLUTTER=${FLUTTER:-$(command -v flutter)} || { echo "flutter is not on PATH; set FLUTTER" >&2; exit 1; }
+FLUTTER=${FLUTTER:-$(command -v flutter || true)}
+[ -n "$FLUTTER" ] || { echo "no Flutter SDK on PATH; install one and set FLUTTER (idev does not bundle it)" >&2; exit 2; }
 flutter_root=$(dirname "$(dirname "$(readlink -f "$FLUTTER")")")
 
 sdkb="${DARWIN_SDK_BUNDLE:-}"
@@ -29,20 +30,17 @@ sdkb="${DARWIN_SDK_BUNDLE:-}"
 [ -d "$sdkb" ] || { echo "build.sh: SDK bundle not found at $sdkb" >&2; exit 1; }
 ios_sdk=$sdkb/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk
 tools=$sdkb/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin
-# ibtool runs from this checkout, not from the copy install-toolchain.sh put in
-# the SDK bundle, so a `git pull` is enough to pick up a newer one.
+# ibtool runs from this checkout, not from the copy in the SDK bundle, so a
+# `git pull` is enough to pick up a newer one.
 ibtool=$here/../apple-tools/tools/ibtool
+# The shims forward to LLVM's binutils where the private Swift toolchain ships
+# them (llvm-objcopy, llvm-ar) and to the portable-Python Mach-O helpers where
+# it does not (strip, lipo, otool, install_name_tool). No system LLVM package
+# is needed.
+for t in python3 zip file rsync swift llvm-objcopy llvm-ar; do
+  command -v "$t" >/dev/null || { echo "missing: $t; run idev setup --flow flutter" >&2; exit 1; }
+done
 tc=$(dirname "$(readlink -f "$(command -v swift)")")
-# The shims forward to LLVM's binutils, which neither the Swift toolchain nor
-# the darwin SDK bundle ships.
-missing=
-for t in llvm-strip llvm-lipo llvm-otool llvm-install-name-tool llvm-ar; do
-  command -v "$t" >/dev/null || missing+=" $t"
-done
-[ -z "$missing" ] || { echo "missing:$missing (package providing llvm-strip, llvm-lipo, llvm-otool, llvm-install-name-tool, llvm-ar; docs/DISTROS.md lists it per distribution)" >&2; exit 1; }
-for t in python3 zip file rsync; do
-  command -v "$t" >/dev/null || { echo "missing: $t (docs/DISTROS.md lists the package per distribution)" >&2; exit 1; }
-done
 file -b "$flutter_root/bin/cache/artifacts/engine/ios-release/gen_snapshot_arm64" 2>/dev/null | grep -q ELF ||
   { echo "Flutter's iOS gen_snapshot is not the Linux build; run $here/setup.sh" >&2; exit 1; }
 
@@ -137,6 +135,12 @@ for d in "$@"; do defines+="${defines:+,}$(printf '%s' "$d" | base64 -w0)"; done
 
 echo "== 2. Native: Runner and plugins as one Swift package"
 python3 "$here/tools/gen-shell-package.py" "$app" "$shell_pkg" "$MIN_IOS"
+# Plugins with only a podspec: pod install through the shared CocoaPods layer
+# and the xcode arm (xcbuild, or xcodebuild when ninja/samu is absent), linked
+# into Runner below.
+python3 "$here/tools/pod-plugins.py" "$app" "$shell_pkg" "$asm" >"$out/pod-plugins.json" 2>"$out/pod-plugins.log" ||
+  { tail -n 40 "$out/pod-plugins.log" >&2; exit 1; }
+mapfile -t podargs < <(python3 -c 'import json,sys; [print(a) for a in json.load(open(sys.argv[1]))["swift_args"]]' "$out/pod-plugins.json")
 # Swift autolinking adds a STRONG LC_LOAD_DYLIB for every framework a
 # package's sources import, regardless of the deployment target: a
 # dependency that imports SwiftUI (Sentry 9.x does) drags in SwiftUICore,
@@ -144,9 +148,19 @@ python3 "$here/tools/gen-shell-package.py" "$app" "$shell_pkg" "$MIN_IOS"
 # the app at launch on every older iOS ("Library not loaded"). Xcode
 # weak-links such frameworks; the cross linker cannot be asked to (an
 # explicit -weak_framework trips the framework's allowed-clients tbd
-# rule), so the load command is rewritten after the link. Env-overridable
-# for apps that import other newer-than-MIN_IOS system frameworks.
-WEAK_FRAMEWORKS=${WEAK_FRAMEWORKS:-SwiftUICore}
+# rule), so the load command is rewritten after the link — and every
+# chained-fixups symbol import bound to the framework is downgraded to a
+# weak import alongside it: a symbol still bound STRONGLY into the missing
+# framework aborts dyld at launch even when the load command is weak.
+# Env-overridable for apps that import other newer-than-MIN_IOS system
+# frameworks. Only an UNSET variable takes the default: an explicitly
+# empty WEAK_FRAMEWORKS disables the load-command rewrite (while
+# WEAK_IMPORTS, if set, still applies to imports alone).
+WEAK_FRAMEWORKS=${WEAK_FRAMEWORKS-SwiftUICore}
+# WEAK_IMPORTS names frameworks (spaces or commas) whose symbol imports
+# alone are made weak, without touching their load commands — in the MAIN
+# executable (Runner) only; app extensions keep their real imports.
+WEAK_IMPORTS=${WEAK_IMPORTS:-}
 # Native-asset frameworks (flutter_soloud, objective_c, sqlite3, ...) are
 # dlopen'ed by the Dart runtime only on demand, but plugins whose SwiftPM
 # package compiles with -undefined dynamic_lookup against the asset's exports
@@ -163,21 +177,32 @@ fi
 (cd "$shell_pkg" && swift build --configuration release --build-system swiftbuild \
   --triple "arm64-apple-ios$MIN_IOS" --toolset "$sdkb/toolset-swb.json" --product Runner \
   -Xswiftc "-F$asm" -Xcc "-F$asm" -Xlinker "-F$asm" -Xlinker -framework -Xlinker Flutter \
-  "${natargs[@]+"${natargs[@]}"}" \
+  "${natargs[@]+"${natargs[@]}"}" "${podargs[@]+"${podargs[@]}"}" \
   -Xlinker -rpath -Xlinker @executable_path/Frameworks \
   -Xlinker -platform_version -Xlinker ios -Xlinker "$MIN_IOS" -Xlinker "$sdk_version") \
-  >"$out/shell-build.log" 2>&1 || { grep -E 'error' "$out/shell-build.log" | head -n 40 >&2; exit 1; }
+  >"$out/shell-build.log" 2>&1 || {
+    # A transitive package that gates its target on `#if canImport(Darwin)` picks
+    # its Linux branch on this host even though the build targets iOS (its source
+    # then fails against the iOS SDK). The supported way out: resolve, take an
+    # editable copy at the pinned revision with the Darwin branch kept, move the
+    # stale native products aside, and rebuild - SwiftPM then uses the package's
+    # official binary. See README, "Transitive packages that gate on canImport".
+    grep -qE "was built for platform|targets? .*Linux|canImport" "$out/shell-build.log" &&
+      echo "a transitive package likely picked its Linux manifest on this host; see README, \"Transitive packages that gate on canImport\", for the editable-copy override" >&2
+    grep -E 'error' "$out/shell-build.log" | head -n 40 >&2
+    exit 1
+  }
 products=$shell_pkg/.build/out/Products/Release-iphoneos
 
 echo "== 2b. Extensions: the app extensions the Runner embeds (widgets and friends)"
 ext_pkg=$out/extensions
 python3 "$here/tools/gen-extensions.py" "$app" "$ext_pkg" "$configuration"
-ext_plan=$(python3 -c 'import json,sys
-plan = json.load(open(sys.argv[1]))
-print(plan["platform"])
-print(" ".join(e["name"] for e in plan["extensions"]))' "$ext_pkg/plan.json")
-ext_min=${ext_plan%%$'\n'*}
-exts=${ext_plan#*$'\n'}
+# Read the platform and the names separately: a single two-line command
+# substitution keeps the platform line when the name line is empty, which
+# used to materialize a ghost PlugIns/15.0.appex. No names means no PlugIns.
+ext_min=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["platform"])' "$ext_pkg/plan.json")
+exts=$(python3 -c 'import json,sys
+print("\n".join(e["name"] for e in json.load(open(sys.argv[1]))["extensions"]))' "$ext_pkg/plan.json")
 if [ -n "$exts" ]; then
   (cd "$ext_pkg" && swift build --configuration release --build-system swiftbuild \
     --triple "arm64-apple-ios$ext_min" --toolset "$sdkb/toolset-swb.json" \
@@ -210,6 +235,26 @@ compiled=("$stage"/sbc/*/*.storyboardc)
   --link "$bundle" "${compiled[@]}" 2>"$out/ibtool.log" || { cat "$out/ibtool.log" >&2; exit 1; }
 python3 "$here/tools/gen-info-plist.py" "$app/ios/Runner/Info.plist" "$stage/icon.plist" "$bundle/Info.plist" \
   "$BUNDLE_ID" "$BUILD_NAME" "$BUILD_NUMBER" "$MIN_IOS" "$ios_sdk" "$families" "$configuration"
+# The rest of the Runner target's Copy Bundle Resources phase: each file lands
+# where Xcode puts it, keeping an X.lproj directory so localized files
+# (InfoPlist.strings and friends) sit in their locale directory and flattening
+# the project group path for everything else. Storyboards are compiled above;
+# asset catalogs are handled by actool; Flutter's own asset catalogs are never
+# in this phase.
+resources=$(python3 "$here/tools/xcode_settings.py" "$app/ios" --resources)
+while IFS= read -r rel; do
+  [ -n "$rel" ] || continue
+  case $rel in
+    *.storyboard | *.xcassets) continue ;;
+    */*.lproj/*) dst=${rel#*/} ;;
+    */*) dst=${rel##*/} ;;
+    *) dst=$rel ;;
+  esac
+  src="$app/ios/$rel"
+  [ -e "$src" ] || continue
+  mkdir -p "$bundle/$(dirname "$dst")"
+  cp -R "$src" "$bundle/$dst"
+done <<<"$resources"
 # The launch screen Info.plist names must be one of them, or the app launches
 # to a black screen.
 launch=$(python3 -c 'import plistlib, sys
@@ -235,13 +280,18 @@ for b in "$products"/*.bundle; do [ ! -d "$b" ] || cp -R "$b" "$bundle/"; done
 find "$products" -maxdepth 1 -name '*.dylib' -exec cp {} "$bundle/Frameworks/" \;
 cp -R "$asm/App.framework" "$asm/Flutter.framework" "$bundle/Frameworks/"
 for f in "$asm"/native_assets/*.framework; do [ ! -d "$f" ] || cp -R "$f" "$bundle/Frameworks/"; done
+# what the CocoaPods plugins bring: vendored dynamic frameworks and resource bundles
+python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); [print("F" + p) for p in d["embed"]]; [print("B" + p) for p in d["bundles"]]' \
+  "$out/pod-plugins.json" | while IFS= read -r l; do
+  case $l in F*) cp -RL "${l#F}" "$bundle/Frameworks/" ;; B*) cp -RL "${l#B}" "$bundle/" ;; esac
+done
 for _ in $(seq 1 64); do  # ponytail: fixed 64-iteration cap; products are finite so the loop exits on its own first
   before=$(find "$bundle/Frameworks" -maxdepth 1 | wc -l)
   {
-    llvm-otool -l "$bundle/Runner" "$bundle"/Frameworks/*.dylib 2>/dev/null || true
+    otool -l "$bundle/Runner" "$bundle"/Frameworks/*.dylib 2>/dev/null || true
     for fw in "$bundle"/Frameworks/*.framework; do
       bin=$(basename "${fw%.framework}")
-      [ -f "$fw/$bin" ] && llvm-otool -l "$fw/$bin" 2>/dev/null || true
+      [ -f "$fw/$bin" ] && otool -l "$fw/$bin" 2>/dev/null || true
     done
   } | sed -n 's/.*name @rpath\/\([^ ]*\).*/\1/p' | sort -u |
     while read -r name; do
@@ -320,11 +370,31 @@ if [ -n "${STRIP_FRAMEWORKS:-}" ]; then
   fi
 fi
 # The weak-link rewrite happens last: strip and the @rpath scan above must
-# see the vanilla load commands (distro llvm-strip rejects an unfamiliar
+# see the vanilla load commands (a distro llvm-strip rejects an unfamiliar
 # LC_LOAD_WEAK_DYLIB), and nothing after this point parses the binaries
 # except signing, which treats both commands identically.
+# Normalize WEAK_IMPORTS (spaces or commas) into the tool's comma-separated
+# --weak-imports value; passed only when non-empty.
+weak_imports=()
+if [ -n "${WEAK_IMPORTS:-}" ]; then
+  IFS=', ' read -r -a weak_import_list <<<"$WEAK_IMPORTS"
+  for n in "${weak_import_list[@]}"; do
+    if [ -n "$n" ]; then weak_imports+=("$n"); fi
+  done
+fi
+weak_import_args=()
+if [ "${#weak_imports[@]}" -gt 0 ]; then
+  weak_import_args=(--weak-imports "$(IFS=,; printf '%s' "${weak_imports[*]}")")
+fi
+# Runner gets both lists; with only WEAK_IMPORTS set the tool runs
+# without positional frameworks and downgrades imports alone. App
+# extensions (below) never receive WEAK_IMPORTS: they keep their real
+# imports and only get the load-command rewrite from WEAK_FRAMEWORKS.
+if [ -n "${WEAK_FRAMEWORKS:-}" ] || [ "${#weak_imports[@]}" -gt 0 ]; then
+  python3 "$here/tools/weaklink.py" "$bundle/Runner" \
+    ${weak_import_args+"${weak_import_args[@]}"} $WEAK_FRAMEWORKS
+fi
 if [ -n "${WEAK_FRAMEWORKS:-}" ]; then
-  python3 "$here/tools/weaklink.py" "$bundle/Runner" $WEAK_FRAMEWORKS
   for appex in "$bundle"/PlugIns/*.appex; do
     [ -d "$appex" ] || continue
     python3 "$here/tools/weaklink.py" "$appex/$(basename "${appex%.appex}")" $WEAK_FRAMEWORKS

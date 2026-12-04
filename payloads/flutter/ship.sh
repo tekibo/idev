@@ -18,8 +18,8 @@
 # pubspec.yaml or its own BUILD_NUMBER). ASC_ENTITLEMENTS_PATH requests
 # capabilities as for ship.sh; when it is unset, the CODE_SIGN_ENTITLEMENTS file
 # of the configuration build.sh built does. XCODE_VERSION/XCODE_BUILD stamp
-# DTXcode when the SDK has no recorded version (install-toolchain.sh records it
-# from the .xip).
+# DTXcode when the SDK has no recorded version (idev setup records it from the
+# .xip).
 #
 # ASC_PROFILE signs with an identity and profile made elsewhere instead (for a
 # build machine that must not hold the API key or create certificates):
@@ -31,9 +31,11 @@ set -euo pipefail
 
 here=$(dirname "$(readlink -f "$0")")
 repo=$(dirname "$here")
-PY="${IDEV_HOME:-$HOME}/pymobile3-venv/bin/python"
+: "${IDEV_HOME:?IDEV_HOME is not set; run this through idev flutter ship}"
+PY="$IDEV_HOME/pymobile3-venv/bin/python"
+[ -x "$PY" ] || { echo "no private Python at $PY; run idev setup --pymobile" >&2; exit 2; }
 ASC="$repo/apple-tools/tools/asc.py"
-PATH="$HOME/.local/bin:$PATH"
+PATH="$here/../apple-tools/tools:$IDEV_HOME/bin:$PATH"
 export PATH
 
 upload=0
@@ -47,7 +49,7 @@ built=$out/Payload/Runner.app
 # CODE_SIGN_ENTITLEMENTS of the configuration build.sh recorded (a flavor's own).
 if [ -z "${ASC_ENTITLEMENTS_PATH:-}" ] && [ -f "$out/configuration" ]; then
   configuration=$(cat "$out/configuration")
-  entitlements=$(python3 "$here/tools/xcode_settings.py" "$app/ios" "$configuration" CODE_SIGN_ENTITLEMENTS)
+  entitlements=$("$PY" "$here/tools/xcode_settings.py" "$app/ios" "$configuration" CODE_SIGN_ENTITLEMENTS)
   if [ -n "$entitlements" ]; then
     ASC_ENTITLEMENTS_PATH=$(cd "$app/ios" && realpath -m "$entitlements")
     [ -f "$ASC_ENTITLEMENTS_PATH" ] ||
