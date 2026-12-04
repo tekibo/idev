@@ -30,13 +30,15 @@ is saved under `$IDEV_HOME/state`.
 |---|---|
 | `swift` | Swift toolchain and SourceKit-LSP |
 | `xtool` | xtool signer |
+| `python` | Portable Python runtime |
 | `pymobiledevice3` | pymobiledevice3 and its private venv |
 | `cocoapods` | Portable Ruby and CocoaPods gem tree |
 | `rcodesign` | rcodesign |
 | `ipsw` | ipsw |
 
-Keeping xtool keeps Swift. A partial uninstall leaves the kept tools in place;
-idev will no longer update them.
+Keeping xtool keeps Swift; keeping pymobiledevice3 keeps its private Python.
+A partial uninstall leaves the kept tools in place; idev will no longer update
+them.
 
 ## Removed
 

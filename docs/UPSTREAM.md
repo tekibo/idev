@@ -67,6 +67,7 @@ from `x86sim/x86sim` `tools/dev/pins.toml`; the exact values live in
 | ipsw | `3.1.743` |
 | SDK stamp base | `epoch=4,darwinTools=1.1.0,oam=1.4.1` |
 | SDK stamp multi-platform | `epoch=6,darwinTools=1.2.0-x86sim.1,oam=1.4.1` |
+| portable Python | `3.12.16` from python-build-standalone `20261201` |
 | pymobiledevice3 | `11.58.0` (idev pin; upstream installs latest) |
 | portable Ruby | `3.4.6` (Homebrew portable Ruby) |
 | CocoaPods | `1.16.2` + `gems.lock`; `1.17.0` is a later bump |

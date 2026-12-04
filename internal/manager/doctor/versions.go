@@ -15,8 +15,14 @@ func privatePython(cfg config.Config) Check {
 }
 
 func privatePymobile(cfg config.Config) Check {
-	return privateVersion("private.pymobiledevice3", "pymobiledevice3", cfg.PymobileBin(),
+	check := privateVersion("private.pymobiledevice3", "pymobiledevice3", cfg.PymobileBin(),
 		"install the private pymobiledevice3", "version")
+	if config.IsExec(cfg.PymobileBin()) && !config.IsExec(cfg.PymobilePython()) {
+		check.Status = system.StatusMissing
+		check.Version = ""
+		check.Detail = "expected: " + cfg.PymobileRoot()
+	}
+	return check
 }
 
 func privateVersion(id, label, path, hint string, args ...string) Check {

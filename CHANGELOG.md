@@ -10,8 +10,10 @@
   packages and no `sudo`. The host floor is Linux, glibc, `/bin/sh` with
   coreutils, and USB access.
 - Portable runtime: Swift, Python, Node, Ruby, git, OpenSSL, libimobiledevice,
-  usbmuxd and the static helpers. CocoaPods runs on Homebrew portable Ruby
-  3.4.6 with a pinned `gems.lock`.
+  usbmuxd and the static helpers. Portable CPython 3.12.16 runs the
+  pymobiledevice3 11.58.0 venv and the shared helper scripts; `idev doctor`
+  reports both versions. CocoaPods runs on Homebrew portable Ruby 3.4.6 with a
+  pinned `gems.lock`.
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
   arm adds sweetpad Swift Build, `xcodebuild`, `xcarchive`, `xcframework`,
   Carthage, XcodeGen and Tuist; .NET, Rust and the shells get their own arms.

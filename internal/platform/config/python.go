@@ -1,9 +1,6 @@
 package config
 
-import (
-	"path/filepath"
-	"runtime"
-)
+import "path/filepath"
 
 // PythonRoot returns the private portable Python root.
 func (c Config) PythonRoot() string {
@@ -39,9 +36,4 @@ func (c Config) PythonArchive(arch string) (ArchivePin, bool) {
 		return c.Lock.Idev.Python.ARM64, true
 	}
 	return ArchivePin{}, false
-}
-
-// PythonHostArchive returns the pinned archive for this host.
-func (c Config) PythonHostArchive() (ArchivePin, bool) {
-	return c.PythonArchive(runtime.GOARCH)
 }

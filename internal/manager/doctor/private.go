@@ -69,8 +69,8 @@ func ipadScreenCheck(cfg config.Config) Check {
 		return check
 	}
 	missing := []string{}
-	if !config.IsExec(cfg.PymobileBin()) {
-		missing = append(missing, "the private pymobiledevice3 venv is missing")
+	if !config.IsExec(cfg.PymobileBin()) || !config.IsExec(cfg.PymobilePython()) {
+		missing = append(missing, "the private pymobiledevice3 venv is missing: "+cfg.PymobileRoot())
 		check.Hint = "run idev setup --pymobile"
 	}
 	check.Status = system.StatusOK

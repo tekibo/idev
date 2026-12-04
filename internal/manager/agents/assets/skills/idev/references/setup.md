@@ -45,14 +45,16 @@ and the static helpers. Nothing comes from the system.
 idev setup --base
 ```
 
-Installs the shared payloads and components: apple-tools, Swift, xtool,
-pymobiledevice3, rcodesign, and ipsw. Use the narrower steps when repairing:
+Installs the shared payloads and components: apple-tools, Swift, xtool, the
+portable Python, pymobiledevice3, rcodesign, and ipsw. Use the narrower steps
+when repairing:
 
 ```bash
 idev setup --swift --dry-run
 idev setup --swift
 idev setup --xtool
 idev setup --apple-tools
+idev setup --python
 idev setup --pymobile
 idev setup --cocoapods
 idev setup --payloads

@@ -25,7 +25,9 @@ func NewWithRunner(cfg config.Config, runner execx.Runner) *Client {
 // pymobile returns the private pymobiledevice3 binary.
 func (c *Client) pymobile() (string, bool) {
 	path := c.Config.PymobileBin()
-	return path, config.IsExec(path)
+	ok := config.IsExec(path) && config.IsExec(c.Config.PythonBin()) &&
+		config.IsExec(c.Config.PymobilePython())
+	return path, ok
 }
 
 func (c *Client) pymobileError() error {

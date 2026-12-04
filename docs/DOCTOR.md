@@ -20,8 +20,10 @@ The top-level fields are:
 | `summary` | counts by status |
 
 Each check includes `id`, `class`, `status`, `fixable_by`, `detail`, `hint`,
-and `critical`. The legacy `manager` and `system_plan` fields are gone: there is
-no package plan to report.
+`version` when the check probes a tool version, and `critical`. The legacy
+`manager` and `system_plan` fields are gone: there is no package plan to
+report. The Python and pymobiledevice3 checks print the version reported by the
+private interpreter and venv.
 
 ## What it checks
 

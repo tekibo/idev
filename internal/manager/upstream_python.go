@@ -9,7 +9,11 @@ import (
 
 // signedPythonTool runs a helper that imports cryptography from the private venv.
 func (a *App) signedPythonTool(name string, args []string) (UpstreamCommand, error) {
-	return a.pythonHelper(filepath.Join(a.Config.PymobileRoot(), "bin", "python"), name, args)
+	python := filepath.Join(a.Config.PymobileRoot(), "bin", "python")
+	if !config.IsExec(python) {
+		return UpstreamCommand{}, fmt.Errorf("private pymobiledevice3 venv missing at %s; run idev setup --pymobile", python)
+	}
+	return a.pythonHelper(python, name, args)
 }
 
 func (a *App) pythonTool(name string, args []string) (UpstreamCommand, error) {

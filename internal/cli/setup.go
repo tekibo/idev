@@ -90,15 +90,8 @@ func setupBody(args []string) int {
 		}
 		return setupAppleTools(force, dryRun)
 	}
-	if pythonOnly {
-		if cocoapodsOnly || payloadsOnly || len(b8) > 0 {
-			fmt.Fprintln(os.Stderr, "idev setup: --python runs as its own setup step")
-			return 2
-		}
-		if pymobileOnly {
-			return setupPymobile(force, dryRun)
-		}
-		return setupPython(force, dryRun)
+	if code, handled := setupPythonStep(pythonOnly, pymobileOnly, cocoapodsOnly, payloadsOnly, b8, force, dryRun); handled {
+		return code
 	}
 	if pymobileOnly || cocoapodsOnly {
 		if swiftOnly || xtoolOnly || appleToolsOnly {
@@ -113,12 +106,8 @@ func setupBody(args []string) int {
 		}
 		return setupCocoaPods(force, dryRun)
 	}
-	if len(b8) > 0 {
-		if swiftOnly || xtoolOnly || appleToolsOnly || pymobileOnly || cocoapodsOnly {
-			fmt.Fprintln(os.Stderr, "idev setup: --rcodesign/--ipsw/--swift-build run as their own setup step")
-			return 2
-		}
-		return setupB8(b8, force, dryRun)
+	if code, handled := setupB8Step(b8, swiftOnly, xtoolOnly, appleToolsOnly, pymobileOnly, cocoapodsOnly, force, dryRun); handled {
+		return code
 	}
 	if payloadsOnly {
 		if dryRun {
