@@ -86,6 +86,10 @@ Upstream does not pin Swift. idev uses the official 6.4.2 tarball. Node is
 idev-owned and pinned in `internal/platform/config/sources.lock`; idev uses the
 official nodejs.org tarball and verifies it against the pinned `SHASUMS256.txt`.
 
+Portable Ruby's per-architecture URL and SHA-256 live in
+`internal/platform/config/sources.lock`; the complete gem set is
+`internal/tools/installers/cocoapods/gems.lock`.
+
 ## Classification
 
 ### Mandatory apple-tools payload
@@ -106,7 +110,8 @@ official nodejs.org tarball and verifies it against the pinned `SHASUMS256.txt`.
 | `sdk-free/` | `payloads/apple-tools/sdk-free/` |
 | `simview/` | `payloads/apple-tools/simview/` |
 | `machoload/` | `payloads/apple-tools/machoload/` |
-| `cocoapods/linux.rb`, `node-linux.js`, `shims/`, `gems.lock` | shared CocoaPods layer |
+| `cocoapods/linux.rb`, `node-linux.js`, `shims/`, `gems.lock` | shared CocoaPods layer, embedded in `internal/tools/installers/cocoapods/` |
+| `cocoapods/install.sh`, `pod.in` | pin and wrapper reference only; idev has its own installer and wrapper |
 
 `tools/host-manifests.py` is user-facing. Upstream documentation tells users
 to run it, so it ships.
@@ -192,7 +197,7 @@ port.
 | `payloads/kmp/build-framework.sh` | Require `IDEV_HOME` and `DARWIN_SDK_BUNDLE`; cache under `$IDEV_HOME/cache/kmp`; keep `KONAN_DATA_DIR`. |
 | `payloads/kmp/build-app.sh` | Build the app through the RN/xcode routing table; never the generic path for an RN app. |
 | `payloads/xcode/` | sweetpad, `linux-bin`, `xcbuild`, `xcarchive`, `xcframework`; own SDK view; no mutation of the RN SDK. |
-| `internal/tools/installers/cocoapods/` | Portable Ruby + `gems.lock`; no system `gem`; `linux.rb`, `node-linux.js`, shims; one Node preload; RN hooks. |
+| `internal/tools/installers/cocoapods/` | Portable Ruby + `gems.lock`; no system Ruby, `gem` or Bundler; `linux.rb`, `node-linux.js`, shims; one Node preload; RN wrapper and Expo patch. |
 | `internal/manager/auth/` | `xtool auth status` only; never login/logout; fail closed when the state target is absent. |
 | `internal/platform/config/state_env.go` | Auth and pairing paths are exposed through the symlink/bind mount; do not change `HOME` for xtool. |
 | `payloads/react-native/` | Never sync from upstream. Never change its install root. |
@@ -269,6 +274,7 @@ product surface needs them.
 | SwiftUI | build, run, ship, device-run |
 | RN | pod install, build, run, Metro, install, launch; xcarchive and simulator flags |
 | Expo | run:ios, Metro URL and QR |
+| CocoaPods | portable Ruby + pinned `gems.lock`; local `pod install` with Linux hooks, shims and one Node preload; `idev doctor` versions |
 | xcode arm | Xcode project, workspace, CocoaPods, extensions, Swift packages, archive |
 | xcode-tools | Carthage, XcodeGen, Tuist generate and build |
 | Flutter | setup, build, ship |

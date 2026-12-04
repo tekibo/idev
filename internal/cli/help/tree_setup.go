@@ -31,7 +31,7 @@ func setupCommand() *Command {
 			opt("--apple-tools", "Install the Darwin tools and OAM."),
 			opt("--python", "Install the private portable Python."),
 			opt("--pymobile", "Create the pymobiledevice3 venv on the private Python."),
-			opt("--cocoapods", "Create the private CocoaPods tree."),
+			opt("--cocoapods", "Install portable Ruby and the pinned CocoaPods gem set."),
 			opt("--payloads", "Install the release payloads."),
 			opt("--rcodesign", "Install rcodesign."),
 			opt("--ipsw", "Install ipsw."),

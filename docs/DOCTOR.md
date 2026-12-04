@@ -42,6 +42,9 @@ The private Node check runs `$IDEV_HOME/node/bin/node --version` and reports tha
 version in text and JSON. A missing executable, or one that differs from the
 lock pin, fails the check with the expected path.
 
+`private.pod` runs the private wrapper and reports the installed Ruby and
+CocoaPods versions next to the pin.
+
 ## Host floor
 
 `idev system plan` reports the host floor:

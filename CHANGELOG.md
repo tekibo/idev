@@ -21,6 +21,10 @@
   at `$IDEV_HOME/python` and creates the pymobiledevice3 11.58.0 venv. Device
   tools and shared helpers use that venv; `idev setup --python` and
   `idev doctor` expose the component and both versions.
+- CocoaPods layer: `idev setup --cocoapods` installs portable Ruby 3.4.6,
+  CocoaPods 1.16.2 and the pinned gem set under `$IDEV_HOME/cocoapods`, with
+  upstream's `linux.rb`, shims and one Node preload. No system Ruby, `gem` or
+  Bundler is used, and `idev doctor` reports both versions.
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
   arm adds sweetpad Swift Build, `xcodebuild`, `xcarchive`, `xcframework`,
   Carthage, XcodeGen and Tuist; .NET, Rust and the shells get their own arms.

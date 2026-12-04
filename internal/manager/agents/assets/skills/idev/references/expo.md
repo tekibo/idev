@@ -53,8 +53,9 @@ idev pod install
 idev pod update
 ```
 
-The project's CocoaPods runs with the private gem tree and the Expo autolinking
-patch. No system gem install.
+The project's CocoaPods runs on portable Ruby with the private pinned gem tree,
+the Linux hooks and shims, one Node preload, and the Expo autolinking patch. No
+system Ruby, gem or Bundler is used.
 
 ## Rules
 

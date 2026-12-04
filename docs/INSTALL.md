@@ -75,6 +75,13 @@ private Python first when it is absent, then creates the venv under
 manager. An existing `$HOME/pymobile3-venv` symlink into the private root is
 honoured read-only, but setup never creates or modifies it.
 
+`idev setup --cocoapods` installs the shared CocoaPods layer:
+Homebrew portable Ruby 3.4.6, CocoaPods 1.16.2 and the gems pinned in
+`gems.lock` under `$IDEV_HOME/cocoapods`, plus the Linux hooks, shims, one Node
+preload and the `$IDEV_HOME/bin/pod` wrapper. It never calls a system `ruby`,
+`gem` or `bundle`; native gems use the private clang and the private native
+runtime's `make`.
+
 ## Auth state
 
 The first run moves the existing xtool token and pymobiledevice3 pairing records

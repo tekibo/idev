@@ -30,7 +30,7 @@ func specs() []spec {
 		{ID: "xtool", Label: "xtool signer", Keepable: true, Paths: xtoolPaths},
 		{ID: "python", Label: "Portable Python runtime", Keepable: true, Paths: pythonPaths},
 		{ID: "pymobiledevice3", Label: "pymobiledevice3 device tool", Keepable: true, Paths: pymobilePaths},
-		{ID: "cocoapods", Label: "CocoaPods gem tree", Keepable: true, Paths: cocoapodsPaths},
+		{ID: "cocoapods", Label: "Portable Ruby and CocoaPods layer", Keepable: true, Paths: cocoapodsPaths},
 		{ID: "rcodesign", Label: "rcodesign binary", Keepable: true, Paths: binPaths("rcodesign")},
 		{ID: "ipsw", Label: "ipsw binary", Keepable: true, Paths: binPaths("ipsw")},
 		{ID: "swift-build", Label: "Swift Build and React Native engine", Paths: swiftBuildPaths},

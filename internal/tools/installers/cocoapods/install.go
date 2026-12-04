@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/tekibo/idev/internal/platform/config"
@@ -15,27 +14,29 @@ import (
 
 // Result reports one CocoaPods install.
 type Result struct {
-	Version string
-	Root    string
-	Bin     string
-	Link    string
-	Already bool
+	Version     string
+	RubyVersion string
+	Root        string
+	Bin         string
+	Link        string
+	Already     bool
 }
 
-// Install creates the private gem tree and the pod wrapper. The gem tree also
-// owns erb because some distributions ship it outside the system Ruby.
+// Install creates the portable Ruby, the pinned gem tree, the Linux hooks and
+// shims, and the pod wrapper. No system Ruby, gem or Bundler is used.
 func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force bool, stdout, stderr io.Writer) (Result, error) {
 	if err := ctx.Err(); err != nil {
 		return Result{}, err
 	}
 	spec := NewSpec(cfg)
-	if !force && config.IsExec(spec.Link) {
-		if version, err := podVersion(runner, spec); err == nil && strings.Contains(version, spec.Version) {
-			if err := writeWrapper(spec.Link); err != nil {
-				return Result{}, err
-			}
-			return Result{Version: spec.Version, Root: spec.Root, Bin: spec.Bin, Link: spec.Link, Already: true}, nil
+	if err := spec.validateRuby(); err != nil {
+		return Result{}, err
+	}
+	if !force && installed(spec, runner) {
+		if err := refreshLayer(spec); err != nil {
+			return Result{}, err
 		}
+		return Result{Version: spec.Version, RubyVersion: spec.RubyVersion, Root: spec.Root, Bin: spec.Bin, Link: spec.Link, Already: true}, nil
 	}
 	if force {
 		if err := os.RemoveAll(spec.Root); err != nil {
@@ -43,46 +44,38 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 		}
 		_ = os.Remove(spec.Link)
 	}
-	gem, ok := cfg.FindBinary("gem")
-	if !ok {
-		return Result{}, ErrGemMissing
-	}
-	if err := os.MkdirAll(spec.Cache, 0755); err != nil {
+	if err := installRuby(ctx, cfg, runner, spec, force, stdout); err != nil {
 		return Result{}, err
 	}
-	if err := os.MkdirAll(spec.Root, 0755); err != nil {
+	if err := installGems(ctx, cfg, runner, spec, stdout, stderr); err != nil {
 		return Result{}, err
 	}
-	for _, item := range []struct {
-		name    string
-		version string
-	}{
-		{name: "cocoapods", version: spec.Version},
-		{name: "erb", version: spec.Erb},
-	} {
-		if err := runner.Run(execx.Command{
-			Name: gem,
-			Args: []string{
-				"install", item.name, "-v", item.version,
-				"--install-dir", spec.Root,
-				"--bindir", filepath.Join(spec.Root, "bin"),
-				"--no-document",
-			},
-			Env:    cfg.GemEnv(),
-			Stdout: stdout,
-			Stderr: stderr,
-		}); err != nil {
-			return Result{}, fmt.Errorf("install %s %s: %w", item.name, item.version, err)
-		}
+	if err := refreshLayer(spec); err != nil {
+		return Result{}, err
 	}
-	if err := writeWrapper(spec.Link); err != nil {
+	if err := writeStamp(spec); err != nil {
 		return Result{}, err
 	}
 	version, err := podVersion(runner, spec)
 	if err != nil || !strings.Contains(version, spec.Version) {
 		return Result{}, fmt.Errorf("%w: expected %s, got %q: %v", ErrVersionMismatch, spec.Version, version, err)
 	}
-	return Result{Version: spec.Version, Root: spec.Root, Bin: spec.Bin, Link: spec.Link}, nil
+	return Result{Version: spec.Version, RubyVersion: spec.RubyVersion, Root: spec.Root, Bin: spec.Bin, Link: spec.Link}, nil
+}
+
+func installed(spec Spec, runner execx.Runner) bool {
+	if !config.IsExec(spec.Link) || !config.IsExec(spec.Bin) || !stampCurrent(spec) {
+		return false
+	}
+	version, err := podVersion(runner, spec)
+	return err == nil && strings.Contains(version, spec.Version)
+}
+
+func refreshLayer(spec Spec) error {
+	if err := writeAssets(spec); err != nil {
+		return err
+	}
+	return writeWrapper(spec.Link)
 }
 
 func podVersion(runner execx.Runner, spec Spec) (string, error) {
