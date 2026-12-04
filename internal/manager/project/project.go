@@ -9,6 +9,11 @@ func (s *Service) ProjectType() proj.Kind {
 	return proj.Detect(s.Config.Project).Kind
 }
 
+// IsReactNative reports whether the configured project is a bare RN project.
+func (s *Service) IsReactNative() bool {
+	return s.ProjectType() == proj.ReactNative
+}
+
 // Inspect returns the detected project fields.
 func (s *Service) Inspect(dir string) proj.Info {
 	return proj.Inspect(dir)
