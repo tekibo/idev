@@ -40,6 +40,8 @@ func action(info project.Info) string {
 		return "idev rn run-ios"
 	case project.Flutter:
 		return "idev flutter build"
+	case project.KMP:
+		return "idev kmp"
 	case project.Xcode:
 		return "idev xcodeproj2xtool"
 	case project.SwiftPackage:

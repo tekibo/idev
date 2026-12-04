@@ -27,6 +27,9 @@ func detectNonNode(dir string) (Info, bool) {
 	if hasFile(dir, "pubspec.yaml") {
 		return inspectFlutter(dir), true
 	}
+	if hasKMPProject(dir) {
+		return inspectKMP(dir), true
+	}
 	if path := hasXcodeProject(dir); path != "" {
 		return inspectXcode(dir, path), true
 	}

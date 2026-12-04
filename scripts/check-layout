@@ -43,7 +43,7 @@ require_files() {
 }
 
 check_dirs internal cli manager platform tools
-check_dirs internal/manager agents auth components core devices doctor next project setup uninstall update xcode
+check_dirs internal/manager agents auth build components core devices doctor next project setup uninstall update xcode
 check_dirs internal/cli help
 check_dirs internal/platform config download execx manifest project redact release security system terminal
 check_dirs internal/platform/security changeset privileged
