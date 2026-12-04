@@ -33,13 +33,22 @@ installed identifier; `XTL-<team>.<id>` is that value, not a new App ID.
 
 ```bash
 idev device-run
-idev device-run --console 30
 idev device-run --lldb
 idev device-run --attach
+idev device-run --rsd HOST PORT App.ipa --console 30
+idev device-run --rsd HOST PORT App.ipa --symbolicate ./crashes
+idev ips-symbolicate ./crashes/Report.ips --binary Payload/App.app/App
+idev tailnet-tunnel pair
+idev tailnet-tunnel 100.x.y.z --hold 600
 ```
 
 `device-run` is the apple-tools helper. It needs the Darwin SDK and the private
-pymobiledevice3 venv.
+pymobiledevice3 venv. The USB default and the `--lldb` userspace tunnel need no
+root. `--lldb` runs a cached LLDB shadow so Swift `p`, `po` and `expression`
+work; `LLDB_PLAIN=1` opts out. Console and symbolication need `--rsd` or
+`--over-tailnet`. `--sudo` and the tailnet TUN tunnel are explicit privileged
+exceptions, never the default. Real install/launch/attach needs a device; the
+limits are in `docs/DEVICE-RUN.md` and `docs/OVER-TAILNET.md`.
 
 ## Account
 

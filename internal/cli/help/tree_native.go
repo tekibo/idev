@@ -75,17 +75,3 @@ func flutterCommand() *Command {
 		},
 	}
 }
-
-func deviceRunCommand() *Command {
-	return &Command{
-		Name:    "device-run",
-		Group:   "Devices",
-		Summary: "Run the apple-dev device helper.",
-		Usage:   "idev device-run [--lldb|--attach|--console [SECONDS]] [args...]",
-		Options: []Option{
-			opt("--lldb", "Start an LLDB session."),
-			opt("--attach", "Attach to a running process."),
-			opt("--console [SECONDS]", "Stream the device console."),
-		},
-	}
-}

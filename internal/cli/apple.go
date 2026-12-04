@@ -5,14 +5,14 @@ import (
 	"fmt"
 	"os"
 
+	helptree "github.com/tekibo/idev/internal/cli/help"
 	"github.com/tekibo/idev/internal/manager"
 )
 
 // DeviceRun runs the apple-dev device-run script.
 func DeviceRun(args []string) int {
 	if wantsHelp(args) {
-		fmt.Println("Usage: idev device-run [--lldb|--attach|--console [SECONDS]] [args...]")
-		return 0
+		return helptree.Show([]string{"device-run"}, JSON)
 	}
 	return runApple("device-run.sh", "device-run", args)
 }

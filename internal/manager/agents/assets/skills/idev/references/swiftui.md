@@ -39,13 +39,18 @@ device tooling. Run long builds in the background.
 
 ```bash
 idev device-run
-idev device-run --console 30
 idev device-run --lldb
 idev device-run --attach
+idev device-run --rsd HOST PORT App.ipa --console 30
+idev device-run --rsd HOST PORT App.ipa --symbolicate ./crashes
+idev ips-symbolicate ./crashes/Report.ips --binary Payload/App.app/App
 ```
 
 The helper uses the apple-tools payload and the Darwin SDK. It is the same
-device-run path used by the SwiftUI project surface.
+device-run path used by the SwiftUI project surface. `--lldb` uses a cached
+LLDB shadow for Swift `p`, `po` and `expression`; the USB default and
+userspace tunnel need no root. `--sudo` and `--over-tailnet` are explicit
+privileged exceptions.
 
 ## Ship
 

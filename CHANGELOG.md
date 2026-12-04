@@ -37,6 +37,14 @@
   runs on the private Python and fails with its path when that is absent. No
   system Ruby, `gem`, Bundler or `python3` is used, and `idev doctor` reports
   both versions.
+- Device debugging: `idev device-run --lldb` builds a cached LLDB shadow with
+  the SDK's Swift resource dir and sets `target.sdk-path`, so Swift `p`, `po`
+  and `expression` work; `LLDB_PLAIN=1` keeps the plain toolchain. Console
+  streaming and `--symbolicate` run over RSD, `idev ips-symbolicate` exposes
+  crash reports as a command, and `idev tailnet-tunnel` exposes the
+  RemotePairing helper. The USB default and userspace LLDB need no root;
+  `--sudo` and the TUN tunnel are explicit privileged exceptions. RSD and
+  tailnet limits are in `docs/DEVICE-RUN.md` and `docs/OVER-TAILNET.md`.
 - App Store Connect: `idev asc identity` enables the push, Sign in with Apple
   and Associated Domains capabilities the app requests and recreates the
   profile; the TEST identity grants the same set, so offline validation passes.
