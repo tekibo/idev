@@ -35,6 +35,7 @@ set -euo pipefail
 
 here=$(dirname "$(readlink -f "$0")")
 PY="${IDEV_HOME:-$HOME}/pymobile3-venv/bin/python"
+[ -x "$PY" ] || { echo "ship.sh: private Python missing at $PY; run idev setup --pymobile" >&2; exit 2; }
 ASC="$here/tools/asc.py"
 [ -n "${DARWIN_SDK_BUNDLE:-}" ] || { echo "ship.sh: DARWIN_SDK_BUNDLE not set; run idev doctor" >&2; exit 2; }
 darwin_sdk="$DARWIN_SDK_BUNDLE"
