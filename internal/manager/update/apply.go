@@ -4,10 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"os"
-	"runtime"
 
-	"github.com/tekibo/idev/internal/manager/core"
 	"github.com/tekibo/idev/internal/platform/config"
 	"github.com/tekibo/idev/internal/platform/release"
 )
@@ -25,7 +22,7 @@ func (s *Service) UpdateApply(ctx context.Context, component string, stdout, std
 		return err
 	}
 	switch component {
-	case "react-native", "apple-tools", "flutter", "kmp", "rust":
+	case "react-native", "apple-tools", "flutter", "kmp", "rust", "dotnet":
 		return s.applyPayload(ctx, manifestFile, component, stdout, stderr)
 	case "xtool":
 		_, err := s.Components.InstallXtool(ctx, true, false, stdout, stderr)
@@ -60,6 +57,9 @@ func (s *Service) UpdateApply(ctx context.Context, component string, stdout, std
 	case "rust-toolchain":
 		_, err := s.Components.InstallRust(ctx, true, stdout)
 		return err
+	case "dotnet-toolchain":
+		_, err := s.Components.InstallDotnet(ctx, true, stdout, stderr)
+		return err
 	case "idev":
 		return s.applyManager(ctx, manifestFile, stdout, stderr)
 	default:
@@ -82,39 +82,4 @@ func (s *Service) UpdateApplyAll(ctx context.Context, stdout, stderr io.Writer) 
 		}
 	}
 	return s.UpdateApply(ctx, "idev", stdout, stderr)
-}
-
-func (s *Service) applyManager(ctx context.Context, manifestFile release.Manifest,
-	stdout, stderr io.Writer) error {
-	name := "idev-" + runtime.GOOS + "-" + runtime.GOARCH
-	item, ok := manifestFile.Components[name]
-	if !ok {
-		return fmt.Errorf("release: component %s missing", name)
-	}
-	target, err := os.Executable()
-	if err != nil {
-		return err
-	}
-	if err := release.FetchBinary(ctx, s.Config.Sources.Release.Manifest, item, "idev", target,
-		s.Config.Path("cache", "downloads")); err != nil {
-		return err
-	}
-	s.refreshAgents(ctx, target, stdout, stderr)
-	return nil
-}
-
-func (s *Service) applyPayload(ctx context.Context, manifestFile release.Manifest, component string, stdout, stderr io.Writer) error {
-	item, ok := manifestFile.Components[component]
-	if !ok {
-		return fmt.Errorf("release: component %s missing", component)
-	}
-	if _, err := release.Fetch(ctx, s.Config.Sources.Release.Manifest, item, s.Config.PayloadPath(component), s.Config.Path("cache", "downloads")); err != nil {
-		return err
-	}
-	if component == "apple-tools" {
-		if _, err := s.Components.InstallAppleTools(ctx, true, stdout, stderr); err != nil {
-			return err
-		}
-	}
-	return core.RecordComponents(s.Config.Home, map[string]string{component: item.Version})
 }

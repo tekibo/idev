@@ -177,6 +177,7 @@ idev setup --flow reactnative          # Expo + React Native
 idev setup --flow reactnative --no-expo # bare React Native
 idev setup --flow flutter
 idev setup --flow kmp
+idev setup --flow dotnet
 idev setup --flow rust
 ```
 
