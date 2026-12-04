@@ -81,6 +81,13 @@
   booted simulator and is otherwise recorded as build-only with the reason.
   `idev ship-mac`, `idev simctl-remote` and the optional `idev tomacco` are
   exposed, and RN/Expo ship through their own engines, never the xtool path.
+- Kotlin Multiplatform arm: `<target>AggregateResources` bundles the Compose
+  resources of dependency modules, `idev kmp build-app` links the framework,
+  ships the xtool app and copies the resources into the `.app`, and `idev build`
+  routes a KMP xtool app to it instead of the generic xtool build. Caches and
+  `KONAN_DATA_DIR` stay under `$IDEV_HOME/cache/kmp`; downloads use the private
+  Python. A JDK on `PATH` and the project's Gradle wrapper are the only external
+  prerequisites, reported by `idev doctor`.
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
   arm adds sweetpad Swift Build, `xcodebuild`, `xcbuild`, `build-project`,

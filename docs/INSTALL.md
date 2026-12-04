@@ -215,6 +215,14 @@ the generic `xcodebuild`/`xcbuild`/sweetpad path.
 The selection is saved in `$IDEV_HOME/config/flows.json`. SwiftUI uses the base
 toolchain and needs no flow.
 
+## Kotlin Multiplatform
+
+Kotlin Multiplatform keeps its runtime, LLVM/libffi and caches under
+`$IDEV_HOME/cache/kmp`. A JDK on `PATH` and the project's Gradle wrapper are the
+only external prerequisites; idev does not install them and `idev doctor`
+reports the JDK it finds. Build and ship the app with
+`idev kmp build-app --device` (or `idev build` in the xtool app).
+
 ## Rust
 
 ```bash
