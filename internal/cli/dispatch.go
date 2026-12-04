@@ -68,6 +68,14 @@ func dispatch(args []string) int {
 		return DeviceRun(args[1:])
 	case "ship":
 		return Ship(args[1:])
+	case "xcarchive":
+		return XCArchive(args[1:])
+	case "ship-mac":
+		return ShipMac(args[1:])
+	case "simctl-remote":
+		return SimctlRemote(args[1:])
+	case "tomacco":
+		return Tomacco(args[1:])
 	case "lsp":
 		return LSP(args[1:])
 	case "update":
@@ -86,6 +94,10 @@ func dispatch(args []string) int {
 		return MachoLoad(args[1:])
 	case "compile-app-icon":
 		return CompileAppIcon(args[1:])
+	case "ips-symbolicate":
+		return IPSSymbolicate(args[1:])
+	case "tailnet-tunnel":
+		return TailnetTunnel(args[1:])
 	case "xcodeproj2xtool":
 		return XcodeProject(args[1:])
 	case "asc":
@@ -100,6 +112,8 @@ func dispatch(args []string) int {
 		return Project(args[1:])
 	case "uninstall":
 		return Uninstall(args[1:])
+	case "repair":
+		return Repair(args[1:])
 	default:
 		fmt.Fprintf(os.Stderr, "idev: unknown command %q\n\n", args[0])
 		helptree.Show(nil, JSON)

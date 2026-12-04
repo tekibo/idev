@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"sort"
 
+	"github.com/tekibo/idev/internal/platform/authstate"
 	"github.com/tekibo/idev/internal/platform/config"
 )
 
@@ -18,7 +19,9 @@ type Config struct {
 // Report is the pre-uninstall report.
 type Report struct {
 	Home        string      `json:"home"`
+	PurgeAuth   bool        `json:"purge_auth"`
 	Remove      []string    `json:"remove"`
+	Auth        []string    `json:"auth,omitempty"`
 	Keep        []string    `json:"keep"`
 	Containers  []string    `json:"containers"`
 	Components  []Component `json:"components"`
@@ -27,7 +30,7 @@ type Report struct {
 }
 
 // Build returns the component-aware allowlist report.
-func Build(cfg config.Config, requested []string) (Report, error) {
+func Build(cfg config.Config, requested []string, purgeAuth bool) (Report, error) {
 	if cfg.HomeErr != nil {
 		return Report{}, cfg.HomeErr
 	}
@@ -36,7 +39,8 @@ func Build(cfg config.Config, requested []string) (Report, error) {
 	}
 	userHome := config.UserHome()
 	report := Report{
-		Home: cfg.Home,
+		Home:      cfg.Home,
+		PurgeAuth: purgeAuth,
 		Containers: []string{
 			cfg.Path("lib", "xtool"),
 			cfg.Path("lib"),
@@ -71,8 +75,26 @@ func Build(cfg config.Config, requested []string) (Report, error) {
 	if ownedLink(link, cfg.Home) || ownedExecutable(link) {
 		report.Remove = append(report.Remove, link)
 	}
-	sort.Strings(report.Remove)
 	report.Configs = userConfigs(userHome)
+	if purgeAuth {
+		report.Auth = existing(authPaths(cfg))
+		for _, path := range report.Auth {
+			report.Remove = appendUnique(report.Remove, path)
+		}
+		report.Configs = withoutAuthConfigs(report.Configs, authstate.For(cfg))
+	}
+	sort.Strings(report.Remove)
 	report.ProjectData = projectData()
 	return report, nil
+}
+
+func withoutAuthConfigs(configs []Config, layout authstate.Layout) []Config {
+	kept := make([]Config, 0, len(configs))
+	for _, item := range configs {
+		if item.Path == layout.XtoolLink || item.Path == layout.PymobileLink {
+			continue
+		}
+		kept = append(kept, item)
+	}
+	return kept
 }

@@ -5,6 +5,7 @@ import (
 
 	"github.com/tekibo/idev/internal/platform/config"
 	"github.com/tekibo/idev/internal/platform/execx"
+	"github.com/tekibo/idev/internal/tools/installers/installutil"
 )
 
 func already(cfg config.Config, spec Spec) (Result, error) {
@@ -25,8 +26,7 @@ func finish(cfg config.Config, runner execx.Runner, spec Spec, built bool) (Resu
 	if err := os.MkdirAll(cfg.Path("bin"), 0755); err != nil {
 		return Result{}, err
 	}
-	_ = os.Remove(spec.Link)
-	if err := os.Symlink(spec.Bin, spec.Link); err != nil {
+	if err := installutil.RelLink(spec.Link, spec.Bin); err != nil {
 		return Result{}, err
 	}
 	if err := verifyEnv(cfg, runner, env); err != nil {

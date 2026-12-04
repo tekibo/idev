@@ -41,13 +41,14 @@ case "${1:-}" in
 esac
 
 repo=$(dirname "$(readlink -f "$0")")
-PATH="$(dirname "$(readlink -f "$(command -v swift)")"):$HOME/.local/bin:$PATH"
+PATH="$(dirname "$(readlink -f "$(command -v swift)")"):${IDEV_HOME:-$HOME}/bin:$PATH"
 ulimit -n 65536 2>/dev/null || true
-# SwiftPM keeps Swift SDKs under $XDG_CONFIG_HOME/swiftpm when that is set, else ~/.swiftpm.
-sdk="${XDG_CONFIG_HOME:+$XDG_CONFIG_HOME/swiftpm}"
-sdk="${sdk:-$HOME/.swiftpm}/swift-sdks/darwin.artifactbundle"
+PY=${PY:-${IDEV_HOME:-$HOME}/bin/python3}
+[ -x "$PY" ] || { echo "ship-mac.sh: private Python missing at $PY; run idev setup --python" >&2; exit 2; }
+[ -n "${DARWIN_SDK_BUNDLE:-}" ] || { echo "ship-mac.sh: DARWIN_SDK_BUNDLE not set; run idev doctor" >&2; exit 2; }
+sdk="$DARWIN_SDK_BUNDLE"
 idir="${DEVELOPER_ID_DIR:-$HOME/.config/omarchy-apple-dev/developer-id}"
-product="${PRODUCT:-$(swift package describe --type json | python3 -c '
+product="${PRODUCT:-$(swift package describe --type json | "$PY" -c '
 import json, sys
 exe = [p["name"] for p in json.load(sys.stdin)["products"] if "executable" in p["type"]]
 sys.exit("set PRODUCT: no single executable product") if len(exe) != 1 else print(exe[0])')}"
@@ -55,7 +56,7 @@ sys.exit("set PRODUCT: no single executable product") if len(exe) != 1 else prin
 # Bundle id: xtool.yml (the generator writes it) unless overridden.
 bundle_id=${BUNDLE_ID:-$(sed -n 's/^bundleID:[[:space:]]*//p' xtool.yml 2>/dev/null | head -1 || true)}
 bundle_id=${bundle_id:-com.example.$product}
-app_target_path=$(swift package describe --type json | python3 -c '
+app_target_path=$(swift package describe --type json | "$PY" -c '
 import json, sys
 pkg = json.load(sys.stdin)
 t = next(t for t in pkg["targets"] if t["name"] == sys.argv[1])
@@ -66,13 +67,13 @@ build_flags=(-c release --build-system swiftbuild
   -Xlinker @executable_path/../Frameworks)
 
 # Deployment target: the generator-expanded Info.plist knows the app's own minimum.
-min=${MACOS_MIN:-$(python3 -c '
+min=${MACOS_MIN:-$("$PY" -c '
 import os, plistlib, sys
 try:
     print(plistlib.load(open("Info.plist", "rb"))["LSMinimumSystemVersion"])
 except Exception:
     print("14.0")')}
-project_version=$(python3 -c '
+project_version=$("$PY" -c '
 import plistlib
 try:
     print(plistlib.load(open("Info.plist", "rb"))["CFBundleShortVersionString"])
@@ -151,7 +152,7 @@ else
 fi
 
 echo "== 5. Info.plist =="
-python3 - "$app/Contents/Info.plist" "$product" "$bundle_id" "${VERSION:-${project_version:-1.0}}" \
+"$PY" - "$app/Contents/Info.plist" "$product" "$bundle_id" "${VERSION:-${project_version:-1.0}}" \
   "${BUILD_NUMBER:-$(date -u +%Y%m%d%H%M)}" "$min" <<'PY'
 import os, plistlib, sys
 path, name, ident, version, build, minos = sys.argv[1:]
@@ -182,7 +183,7 @@ echo "== 6. Extensions =="
 # target's resource bundle plus a flat copy, per-extension entitlements and
 # provisioning profile, signed inside-out with Developer ID.
 mkdir -p build
-if [ -f xtool.yml ]; then python3 - xtool.yml > build/extensions.tsv <<'PY'
+if [ -f xtool.yml ]; then "$PY" - xtool.yml > build/extensions.tsv <<'PY'
 import re, sys
 cur, rows = None, []
 for line in open(sys.argv[1], encoding="utf-8"):
@@ -204,7 +205,7 @@ pkg_json=$(swift package describe --type json)
 while IFS=$'\t' read -r ext ext_bundle ext_info; do
   [ -n "$ext" ] || continue
   echo "-- extension $ext ($ext_bundle)"
-  ext_path=$(printf '%s' "$pkg_json" | EXTN="$ext" python3 -c '
+  ext_path=$(printf '%s' "$pkg_json" | EXTN="$ext" "$PY" -c '
 import json, os, sys
 pkg = json.load(sys.stdin)
 t = next(t for t in pkg["targets"] if t["name"] == os.environ["EXTN"])
@@ -212,7 +213,7 @@ print(t.get("path", "Sources/" + os.environ["EXTN"]))')
   ext_dir="build/ext/$ext"
   mkdir -p "$ext_dir/Sources/$ext-Extension"
   : > "$ext_dir/Sources/$ext-Extension/stub.c"
-  EXTN="$ext" MINV="$min" python3 - "$ext_dir/Package.swift" <<'PY'
+  EXTN="$ext" MINV="$min" "$PY" - "$ext_dir/Package.swift" <<'PY'
 import json, os, sys
 ext, minos = os.environ["EXTN"], os.environ["MINV"]
 open(sys.argv[1], "w").write(f'''// swift-tools-version: 6.0
@@ -253,7 +254,7 @@ PY
     cp -R "$b" "$appex/Contents/Resources/"
     cp -R "$b/Contents/Resources/." "$appex/Contents/Resources/" 2>/dev/null || true
   done
-  python3 - "$appex/Contents/Info.plist" "$ext" "$ext_bundle" "$ext_info" \
+  "$PY" - "$appex/Contents/Info.plist" "$ext" "$ext_bundle" "$ext_info" \
     "${VERSION:-${project_version:-1.0}}" "${BUILD_NUMBER:-$(date -u +%Y%m%d%H%M)}" "$min" <<'PY'
 import plistlib, re, sys
 path, name, ident, info_path, version, build, minos = sys.argv[1:]
@@ -288,7 +289,7 @@ PY
   if [ -n "$ext_ent" ]; then
     team=$(openssl x509 -in "$idir/cert.pem" -noout -subject 2>/dev/null |
            sed -n 's/.*OU *= *\([A-Z0-9]*\).*/\1/p' | head -1)
-    python3 - "$ext_ent" "build/$ext-entitlements.plist" "$ext" "$ext_info" "${team}." <<'PY'
+    "$PY" - "$ext_ent" "build/$ext-entitlements.plist" "$ext" "$ext_info" "${team}." <<'PY'
 import plistlib, re, sys
 src, dst, name, info_path, team_prefix = sys.argv[1:]
 try:
@@ -343,7 +344,7 @@ if [ -n "$ent" ]; then
   # Developer ID certificate's OU.
   team=$(openssl x509 -in "$idir/cert.pem" -noout -subject 2>/dev/null |
          sed -n 's/.*OU *= *\([A-Z0-9]*\).*/\1/p' | head -1)
-  python3 - "$ent" "build/$product.entitlements" "$product" "$bundle_id" "${team}." <<'PY'
+  "$PY" - "$ent" "build/$product.entitlements" "$product" "$bundle_id" "${team}." <<'PY'
 import plistlib, re, sys
 src, dst, product, bundle_id, team_prefix = sys.argv[1:]
 try:

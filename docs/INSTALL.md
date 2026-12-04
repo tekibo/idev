@@ -202,9 +202,36 @@ idev repair
 idev doctor
 ```
 
-The repair re-registers the SDK and rewrites the private wrappers. If a tool
-still has a hardcoded path, use a bind mount at the old `$IDEV_HOME` path. The
-auth state uses the same shim. idev fails closed when the target is absent.
+The repair rewrites the relative wrapper links, the xtool shim, the Swift,
+Python and pymobiledevice3 bin links, the CocoaPods wrapper, the agent links,
+the SwiftPM Darwin SDK registration and the auth links. It also repairs the
+pymobiledevice3 venv (`pyvenv.cfg`, interpreter link and console-script
+shebangs). The command is idempotent and never logs in or out.
+
+`idev repair --json` reports every wrapper and registration it checked. When a
+tool still embeds an old absolute path, it prints the host-admin fallback:
+
+```text
+bind fallback for stale paths (host admin; idev never elevates):
+  mkdir -p '/old/path/idev'
+  mount --bind '/new/path/idev' '/old/path/idev'
+```
+
+The mount needs root, so idev prints it and never runs it or `sudo`. The
+automated gate covers the relative-wrapper and symlink path; a real kernel bind
+mount is host-verified only. See [`docs/RELOCATION.md`](RELOCATION.md) for the
+full procedure.
+
+If `$IDEV_HOME` is explicitly set and the directory is absent, commands fail
+closed with the expected path instead of creating an empty root or showing a
+fresh login:
+
+```text
+idev repair: private root is missing: mount the idev volume at /mnt/idev
+```
+
+The auth state uses the same shim. A move keeps the token and pairing records
+byte-identical; only the links are rewritten.
 
 ## iPad viewer
 

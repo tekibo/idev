@@ -46,6 +46,16 @@ func (a *App) SignDevCommand(args []string) (UpstreamCommand, error) {
 		"run idev setup --apple-tools")
 }
 
+// IPSSymbolicateCommand returns the crashed-app .ips symbolication helper.
+func (a *App) IPSSymbolicateCommand(args []string) (UpstreamCommand, error) {
+	return a.pythonTool("ips-symbolicate.py", args)
+}
+
+// TailnetTunnelCommand returns the RemotePairing tailnet tunnel helper.
+func (a *App) TailnetTunnelCommand(args []string) (UpstreamCommand, error) {
+	return a.signedPythonTool("tailnet-tunnel.py", args)
+}
+
 // SDKFreeCommand returns one sdk-free script command.
 func (a *App) SDKFreeCommand(script string, args []string) (UpstreamCommand, error) {
 	relative, ok := sdkFreeScripts[script]

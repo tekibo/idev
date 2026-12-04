@@ -43,15 +43,37 @@
   runs on the private Python and fails with its path when that is absent. No
   system Ruby, `gem`, Bundler or `python3` is used, and `idev doctor` reports
   both versions.
+- Device debugging: `idev device-run --lldb` builds a cached LLDB shadow with
+  the SDK's Swift resource dir and sets `target.sdk-path`, so Swift `p`, `po`
+  and `expression` work; `LLDB_PLAIN=1` keeps the plain toolchain. Console
+  streaming and `--symbolicate` run over RSD, `idev ips-symbolicate` exposes
+  crash reports as a command, and `idev tailnet-tunnel` exposes the
+  RemotePairing helper. The USB default and userspace LLDB need no root;
+  `--sudo` and the TUN tunnel are explicit privileged exceptions. RSD and
+  tailnet limits are in `docs/DEVICE-RUN.md` and `docs/OVER-TAILNET.md`.
 - App Store Connect: `idev asc identity` enables the push, Sign in with Apple
   and Associated Domains capabilities the app requests and recreates the
   profile; the TEST identity grants the same set, so offline validation passes.
   `idev asc stamp-sdk` writes the SDK version into device Mach-O files.
 - SwiftPM host manifests: a transitive host-gated package is copied and
   declared by path override, so the package builds as on a Mac.
+- Shipping: `idev ship` supports `--upload`, `--device [TEAMID]`,
+  `--simulator`, `--xcarchive [PATH]` and `TRIPLE`. `idev xcarchive` writes a
+  standard archive with Products, dSYMs and Info.plist. The device path stamps
+  the real SDK with `asc.py stamp-sdk`; a simulator build installs only into a
+  booted simulator and is otherwise recorded as build-only with the reason.
+  `idev ship-mac`, `idev simctl-remote` and the optional `idev tomacco` are
+  exposed, and RN/Expo ship through their own engines, never the xtool path.
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
   arm adds sweetpad Swift Build, `xcodebuild`, `xcarchive`, `xcframework`,
   Carthage, XcodeGen and Tuist; .NET, Rust and the shells get their own arms.
+- Relocatable root: the xtool shim resolves `$IDEV_HOME` from its own path;
+  Swift, Python, pymobiledevice3 and runtime links are relative; the SwiftPM
+  SDK registration and pymobiledevice3 venv are repaired after a move.
+  `idev repair` is idempotent, prints the host-admin bind-mount fallback for a
+  stale old path without elevating, and fails closed with the expected path when
+  an explicit `$IDEV_HOME` is absent. `idev uninstall --purge-auth` is the only
+  path that removes auth state; the default preserves it.
 - Apple auth state is preserved across setup, update, repair and relocation.
   The token and pairing records move into `$IDEV_HOME/state` behind a
   symlink/bind mount; idev never logs in, logs out or rotates them.

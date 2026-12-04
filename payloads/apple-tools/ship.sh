@@ -8,6 +8,10 @@
 #                        ASC_KEY_PATH=/path/to/AuthKey_XXXXXXXXXX.p8
 #                        ASC_ISSUER_ID=<issuer uuid>  ASC_KEY_ID=XXXXXXXXXX
 #                      and the app record created once in App Store Connect.
+#   ship.sh --xcarchive [PATH]
+#                      also package a standard .xcarchive (default:
+#                      xtool/<App>.xcarchive) with Products, dSYMs, and Info.plist
+#                      for Xcode's Organizer and altool (combinable with --upload).
 #   ship.sh --device [TEAMID]
 #                      build for a device install: steps 1-3, then every other
 #                      resource of the app and its extensions copied to the
@@ -15,13 +19,23 @@
 #                      validation or upload; `xtool install xtool/<App>.app`
 #                      signs and installs. With TEAMID, the team-prefix
 #                      placeholders are filled first (tools/fill-team-prefix.py).
+#   ship.sh --simulator
+#                      the same app layout as --device, built for the iOS Simulator
+#                      (arm64-apple-ios-simulator); installs it into a booted
+#                      simulator. With no booted simulator and no SIM_MAC remote,
+#                      the build is kept and the command fails with the reason.
 #
+# TRIPLE builds for another target, e.g. arm64-apple-tvos, arm64_32-apple-watchos or
+# arm64-apple-xros (default: xtool's, arm64-apple-ios); see docs/OTHER-PLATFORMS.md.
+# SIM_MAC is an ssh target of a Mac with Xcode; with it, --simulator installs into
+# the booted simulator there instead of a local xcrun.
 # BUILD_NUMBER sets CFBundleVersion (default: UTC yyyymmddHHMM, always increasing).
 # XCODE_VERSION/XCODE_BUILD stamp DTXcode when the SDK came from a .xip.
 set -euo pipefail
 
 here=$(dirname "$(readlink -f "$0")")
 PY="${IDEV_HOME:-$HOME}/pymobile3-venv/bin/python"
+[ -x "$PY" ] || { echo "ship.sh: private Python missing at $PY; run idev setup --pymobile" >&2; exit 2; }
 ASC="$here/tools/asc.py"
 [ -n "${DARWIN_SDK_BUNDLE:-}" ] || { echo "ship.sh: DARWIN_SDK_BUNDLE not set; run idev doctor" >&2; exit 2; }
 darwin_sdk="$DARWIN_SDK_BUNDLE"
@@ -33,17 +47,68 @@ ACTOOL="${ACTOOL:-$darwin_sdk/Developer/Platforms/iPhoneOS.platform/Developer/us
 # INCLUDE_ALL_APP_ICONS, STANDALONE_ICON_BEHAVIOR, EXTENSION_APP_ICONS).
 # Environment values win over the file.
 [ -f xtool.env ] && . ./xtool.env
-PATH="$(dirname "$(readlink -f "$(command -v swift)")"):$HOME/.local/bin:$PATH"
+PATH="$(dirname "$(readlink -f "$(command -v swift)")"):${IDEV_HOME:-$HOME}/bin:$PATH"
 export PATH
 
-upload=0; device=0; team=
-case "${1:-}" in
-  --upload) upload=1 ;;
-  --device) device=1; team=${2:-}
-    [ $# -le 2 ] || { echo "usage: ship.sh --device [TEAMID]" >&2; exit 2; } ;;
-  "") ;;
-  *) echo "usage: ship.sh [--upload] | [--device [TEAMID]]" >&2; exit 2 ;;
-esac
+# Install APP into a booted simulator, locally or on SIM_MAC. Never boots one and
+# never reports a launch; no booted simulator is a build-only failure.
+sim_install() {
+  local app=$1
+  if command -v xcrun >/dev/null 2>&1; then
+    if xcrun simctl list devices booted 2>/dev/null | grep -q 'Booted'; then
+      xcrun simctl install booted "$app"
+      echo "installed into the booted simulator: $app"
+      return 0
+    fi
+  fi
+  if [ -n "${SIM_MAC:-}" ] && command -v ssh >/dev/null 2>&1; then
+    if ssh "$SIM_MAC" 'xcrun simctl list devices booted' 2>/dev/null | grep -q 'Booted'; then
+      remote_dir=/tmp/idev-sim-$$
+      ssh "$SIM_MAC" "mkdir -p '$remote_dir'"
+      tar czf - -C "$(dirname "$app")" "$(basename "$app")" |
+        ssh "$SIM_MAC" "tar xzf - -C '$remote_dir'"
+      ssh "$SIM_MAC" "xcrun simctl install booted '$remote_dir/$(basename "$app")'"
+      ssh "$SIM_MAC" "rm -rf '$remote_dir'"
+      echo "installed into the booted simulator on $SIM_MAC: $app"
+      return 0
+    fi
+  fi
+  return 1
+}
+
+upload=0; device=0; dev_flag=0; simulator=0; xcarchive=0; xcarchive_out=; team=
+usage() {
+  echo "usage: ship.sh [--upload] [--xcarchive [PATH]] | [--device [TEAMID]] | [--simulator]" >&2
+  exit 2
+}
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --upload) upload=1; shift ;;
+    --xcarchive)
+      xcarchive=1; shift
+      if [ $# -gt 0 ] && [[ "$1" != -* ]]; then xcarchive_out=$1; shift; fi ;;
+    --xcarchive=*)
+      xcarchive=1; xcarchive_out=${1#--xcarchive=}
+      [ -n "$xcarchive_out" ] || usage
+      shift ;;
+    --device)
+      device=1; dev_flag=1; shift
+      if [ $# -gt 0 ] && [[ "$1" != -* ]]; then team=$1; shift; fi ;;
+    --simulator) device=1; simulator=1; shift ;;
+    *) usage ;;
+  esac
+done
+if [ "$device" = 1 ] && { [ "$upload" = 1 ] || [ "$xcarchive" = 1 ]; }; then
+  usage
+fi
+if [ "$dev_flag" = 1 ] && [ "$simulator" = 1 ]; then
+  usage
+fi
+# actool's --platform: the app's own platform (the iOS car schema either way)
+platform=iphoneos
+[ "$simulator" = 1 ] && platform=iphonesimulator
+# TRIPLE builds for another platform: the icon step reads it from the built app
+[ -n "${TRIPLE:-}" ] && platform=
 if [ "$upload" = 1 ]; then
   : "${ASC_KEY_ID:?--upload needs ASC_KEY_ID}" "${ASC_ISSUER_ID:?--upload needs ASC_ISSUER_ID}"
   : "${ASC_KEY_PATH:?--upload needs ASC_KEY_PATH (the .p8 file)}"
@@ -53,7 +118,12 @@ fi
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 echo "== 1. Release build =="
-xtool dev build --configuration "${CONFIGURATION:-release}"
+if [ "$simulator" = 1 ]; then
+  # TRIPLE picks another simulator (arm64-apple-tvos-simulator, ...); the iOS Simulator by default
+  xtool dev build --configuration "${CONFIGURATION:-release}" --triple "${TRIPLE:-arm64-apple-ios-simulator}"
+else
+  xtool dev build --configuration "${CONFIGURATION:-release}" ${TRIPLE:+--triple "$TRIPLE"}
+fi
 app=$(find xtool -maxdepth 1 -name '*.app' -print -quit)
 [ -n "$app" ] || { echo "no .app under xtool/" >&2; exit 1; }
 
@@ -86,7 +156,7 @@ for target in "$app" "$app"/PlugIns/*.appex; do
 done
 
 echo "== 3. App icon catalog =="
-PY="$PY" ACTOOL="$ACTOOL" "$here/tools/compile-app-icon.sh" "$app"
+PY="$PY" ACTOOL="$ACTOOL" PLATFORM="$platform" "$here/tools/compile-app-icon.sh" "$app"
 
 if [ "$device" = 1 ]; then
   echo "== 4. Root-level resources =="
@@ -140,6 +210,20 @@ if bad:
     sys.exit("unresolved $(...) placeholders: " + ", ".join(bad))
 print(f"no unresolved $(...) placeholders in {app}")
 PYEOF
+  if [ "$simulator" = 1 ]; then
+    echo "simulator app ready: $app"
+    if sim_install "$app"; then
+      exit 0
+    fi
+    echo "ship.sh: no booted simulator: xcrun simctl is unavailable or has none, and SIM_MAC is unset or has none; simulator row is build-only" >&2
+    exit 3
+  fi
+  echo "== 7. SDK stamp =="
+  # The Linux link writes the deployment target into LC_BUILD_VERSION's sdk
+  # field; iOS 26+ then runs the app in compatibility mode (issue 170). The
+  # App Store path fixes this in asc.py stamp (ITMS-90725); the device path
+  # gets the same fix here. The device path skips asc.py validate, not this.
+  "$PY" "$ASC" stamp-sdk "$app"
   echo "device app ready: $app"
   echo "install with: xtool install $PWD/$app"
   exit 0
@@ -213,10 +297,48 @@ rm -f "$ipa"
 (cd "$stage" && zip -qry "$ipa" Payload)
 echo "wrote $ipa"
 
-echo "== 8. Offline App Store validation =="
+if [ "$xcarchive" = 1 ]; then
+  echo "== 8. Xcode archive =="
+  xcarchive_path=${xcarchive_out:-$PWD/xtool/$name.xcarchive}
+  dsym_args=()
+  if [ -n "${DSYMS_DIR:-}" ]; then
+    dsym_args=(--dsym "$DSYMS_DIR")
+  else
+    shopt -s nullglob
+    for d in xtool/*.dSYM; do
+      [ -d "$d" ] && dsym_args+=(--dsym "$d")
+    done
+    shopt -u nullglob
+    if [ "${#dsym_args[@]}" = 0 ] && command -v dsymutil >/dev/null 2>&1; then
+      mkdir -p "$stage/dSYMs"
+      gen_dsym() {
+        local bin=$1 out="$stage/dSYMs/$2.dSYM"
+        [ -f "$bin" ] || return 0
+        dsymutil "$bin" -o "$out" >/dev/null 2>&1 || { rm -rf "$out"; return 0; }
+        if [ -n "$(find "$out/Contents/Resources/DWARF" -type f 2>/dev/null)" ]; then
+          dsym_args+=(--dsym "$out")
+        else
+          rm -rf "$out"
+        fi
+      }
+      gen_dsym "$app/$name" "$name.app"
+      shopt -s nullglob
+      for appex in "$app"/PlugIns/*.appex; do
+        gen_dsym "$appex/$(basename "$appex" .appex)" "$(basename "$appex")"
+      done
+      for fw in "$app"/Frameworks/*.framework; do
+        gen_dsym "$fw/$(basename "$fw" .framework)" "$(basename "$fw")"
+      done
+      shopt -u nullglob
+    fi
+  fi
+  "$PY" "$here/tools/xcarchive" "$app" -o "$xcarchive_path" ${team:+--team "$team"} "${dsym_args[@]}"
+fi
+
+echo "== 9. Offline App Store validation =="
 "$PY" "$ASC" validate "$ipa"
 
 if [ "$upload" = 1 ]; then
-  echo "== 9. Upload to App Store Connect =="
+  echo "== 10. Upload to App Store Connect =="
   "$PY" "$ASC" upload "$ipa"
 fi

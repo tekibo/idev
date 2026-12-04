@@ -95,9 +95,12 @@ idev repair
 idev doctor
 ```
 
-`repair` re-registers the SDK and rewrites the private wrappers. If a tool still
-needs the old hardcoded path, use a bind mount there. The auth state uses the
-same shim. idev fails closed when the target is absent.
+`repair` re-registers the SDK and rewrites the private wrappers, the agent
+links, the pymobiledevice3 venv and the auth links. `idev repair --json` lists
+every checked item. If a tool still needs the old hardcoded path, repair prints
+the host-admin bind-mount commands; idev never runs them. The auth state uses
+the same shim. idev fails closed with the expected path when an explicit
+`$IDEV_HOME` is absent.
 
 ## Auth state
 
@@ -198,7 +201,7 @@ idev uninstall
 The report lists managed paths, the host-floor state, and user configs. The CLI
 asks for the exact phrase `remove idev`. Run `idev agents uninstall` first to
 remove the agent instruction section. Auth state is kept unless `--purge-auth`
-is used.
+is used; that mode asks for `remove idev and auth` instead.
 
 `idev uninstall` is the kill switch; it removes only idev-managed paths and
 lists the user configs it will not remove. Preview it with

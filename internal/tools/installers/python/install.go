@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"runtime"
 	"strings"
 
@@ -13,6 +12,7 @@ import (
 	"github.com/tekibo/idev/internal/platform/download"
 	"github.com/tekibo/idev/internal/platform/execx"
 	"github.com/tekibo/idev/internal/platform/release"
+	"github.com/tekibo/idev/internal/tools/installers/installutil"
 )
 
 // Result reports one portable Python install.
@@ -64,16 +64,24 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 }
 
 func ensureLinks(spec Spec) error {
-	if err := os.MkdirAll(filepath.Dir(spec.Link), 0755); err != nil {
-		return err
-	}
 	for _, link := range []string{spec.Link, spec.Alias} {
-		_ = os.Remove(link)
-		if err := os.Symlink(spec.Bin, link); err != nil {
+		if err := installutil.RelLink(link, spec.Bin); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// RepairLinks rewrites an installed Python's relative bin links.
+func RepairLinks(cfg config.Config) (bool, error) {
+	spec, err := ForArch(cfg, runtime.GOARCH)
+	if err != nil {
+		return false, err
+	}
+	if !config.IsExec(spec.Bin) {
+		return false, nil
+	}
+	return true, ensureLinks(spec)
 }
 
 func versionMatches(runner execx.Runner, spec Spec) bool {
