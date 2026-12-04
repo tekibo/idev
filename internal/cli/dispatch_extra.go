@@ -16,6 +16,12 @@ func dispatchExtra(args []string) int {
 		return Dotnet(args[1:])
 	case "rust":
 		return Rust(args[1:])
+	case "capacitor":
+		return Capacitor(args[1:])
+	case "ionic":
+		return Ionic(args[1:])
+	case "cordova":
+		return Cordova(args[1:])
 	case "kmp":
 		return KMP(args[1:])
 	case "host-manifests":

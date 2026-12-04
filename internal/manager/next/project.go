@@ -46,6 +46,10 @@ func action(info project.Info) string {
 		return "idev dotnet build"
 	case project.Rust:
 		return "idev rust build"
+	case project.Capacitor:
+		return "idev capacitor build"
+	case project.Cordova:
+		return "idev cordova build"
 	case project.Xcode:
 		return "idev setup --xcode"
 	case project.SwiftPackage:

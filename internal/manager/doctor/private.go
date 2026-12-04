@@ -38,6 +38,7 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 		nodeCheck(cfg, runner),
 		dotnetCheck(cfg, runner),
 		rustCheck(cfg, runner),
+		shellsCheck(cfg, runner),
 		privatePython(cfg, runner),
 		privatePymobile(cfg, runner),
 		cocoapodsCheck(cfg, runner),
@@ -56,7 +57,7 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 	checks = append(checks, xcodeArmChecks(cfg, runner)...)
 	checks = append(checks, runtimeChecks(cfg)...)
 	checks = append(checks, authChecks(cfg)...)
-	return append(checks, projectChecks(projectDir)...)
+	return append(checks, projectChecks(cfg, projectDir)...)
 }
 
 func ipadScreenCheck(cfg config.Config) Check {

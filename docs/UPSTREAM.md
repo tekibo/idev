@@ -144,6 +144,12 @@ to run it, so it ships.
 | Rust | `rust/` | `payloads/rust/` | `$IDEV_HOME/rust` |
 | Shells | `shells/` | `payloads/shells/` | `$IDEV_HOME/shells` |
 
+The shell recipes are idev-owned Go on top of the xcode arm payload:
+`tools/buildproject/shells.py` and `detect.py` remain the reference for what
+`cap add/sync` and `cordova prepare` do. The Capacitor and Cordova CLIs come
+from `payloads/shells/package-lock.json` (version, registry URL, integrity);
+upstream's samples are not copied.
+
 React Native and Expo never sync from upstream. The RN arm is protected:
 it uses its own PIF engine, Swift Build, `xcodebuild` shim and environment.
 The xcode arm does not enter the RN `PATH` or mutate the SDK view the RN arm

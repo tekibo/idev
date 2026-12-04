@@ -89,6 +89,7 @@ verifies the release SHA-256 and writes `~/.local/bin/idev`; set
 | KMP | `idev kmp` |
 | .NET for iOS | `idev dotnet build`, `idev dotnet doctor` |
 | Rust | `idev rust setup`, `idev rust build` |
+| Capacitor, Ionic, Cordova | `idev capacitor build`, `idev ionic build`, `idev cordova build` |
 | Xcode tools | `idev setup --xcode`, `idev setup --xcode-tools` |
 | Devices | `idev devices`, `idev install-app`, `idev launch-app`, `idev simctl-remote` |
 | Apple account (read-only) | `idev auth status`, `idev auth migrate`, `idev auth confirm` |
@@ -104,7 +105,8 @@ subcommands.
 
 `idev build` detects the current project (or `--project DIR`) and runs the
 matching arm: xtool for SwiftUI, RN for React Native, Expo, Flutter, KMP,
-.NET for iOS, or Rust. Unknown kinds and the generic xcode arm are refused
+.NET for iOS, Rust, Capacitor/Ionic, or Cordova. Unknown kinds and the generic
+xcode arm are refused
 with a one-line reason.
 `idev build --json` reports the detected kind and route without building;
 `idev build --dry-run` prints the same route as text. Arguments after `--` are

@@ -42,6 +42,7 @@ func setupCommand() *Command {
 			opt("--xcode", "Install the generic Xcode arm and its own SDK view."),
 			opt("--dotnet", "Install the private .NET SDK and iOS workload."),
 			opt("--rust", "Install the private rustup toolchain and iOS targets."),
+			opt("--shells", "Install the shell payload and pinned shell CLIs into the private npm prefix."),
 			opt("--dry-run", "Print the plan without installing."),
 			opt("--json", "Emit the base plan as JSON. Requires --base --dry-run."),
 		},

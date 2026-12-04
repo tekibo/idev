@@ -48,6 +48,10 @@ func setupB8(flags []string, force, dryRun bool) int {
 			if code := setupRust(force, dryRun); code != 0 {
 				return code
 			}
+		case "--shells":
+			if code := setupShells(force, dryRun); code != 0 {
+				return code
+			}
 		}
 	}
 	return 0

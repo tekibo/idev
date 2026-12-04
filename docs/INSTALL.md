@@ -180,6 +180,7 @@ idev setup --flow flutter
 idev setup --flow kmp
 idev setup --flow dotnet
 idev setup --flow rust
+idev setup --flow shells   # Capacitor, Ionic, Cordova
 ```
 
 The xcode arm installs on demand:

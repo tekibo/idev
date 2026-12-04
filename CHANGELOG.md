@@ -2,6 +2,12 @@
 
 ## Unreleased — 1.0 target
 
+- Shell arm: `idev setup --flow shells` installs the locked Capacitor 8.6.3
+  and Cordova 13.0.0 CLIs into the private npm prefix at `$IDEV_HOME/shells`.
+  `idev capacitor`, `idev ionic` and `idev cordova` run the shell CLI on the
+  private Node runtime, write `ios/App` or `platforms/ios`, and build the
+  generated project with the xcode arm. `idev build` routes Capacitor, Ionic
+  and Cordova projects; `idev doctor` reports the CLIs.
 - React Native delivery: `idev rn build-ios --xcarchive [PATH]` packages the
   built `.app` and `*.dSYM` through the apple-tools helper, and `--simulator`
   drives the RN engine's `iphonesimulator` destination. An RN project's
