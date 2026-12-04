@@ -3,7 +3,6 @@
 # A device build is signed afterwards with your identity (tools/sign-dev.sh, xtool install).
 #   codesign [-v] [--force] [--timestamp=none] --sign - [--entitlements F] PATH      codesign --verify PATH
 set -u
-here=$(dirname "$(readlink -f "$0")")
 IDEV_HOME=${IDEV_HOME:?IDEV_HOME is not set}
 PY=${IDEV_PYTHON:-$IDEV_HOME/python/bin/python3}
 [ -n "${XCRUN_LOG:-}" ] && echo "codesign $*" >>"$XCRUN_LOG"

@@ -6,12 +6,12 @@
 # and drops local ones. That is the same conservative fallback apple-tools'
 # sdk-free strip uses, and it needs no system LLVM.
 set -euo pipefail
-here=$(dirname "$(readlink -f "$0")")
 IDEV_HOME=${IDEV_HOME:?IDEV_HOME is not set}
 swift_bin=${IDEV_SWIFT_BIN:-$IDEV_HOME/toolchains/swift-6.4.2/usr/bin}
 objcopy=$swift_bin/llvm-objcopy
 [ -x "$objcopy" ] || { echo "strip (dotnet): private llvm-objcopy missing at $objcopy" >&2; exit 1; }
 apple=0 files=()
+raw=("$@")
 while [ $# -gt 0 ]; do
   case "$1" in
   -i) apple=1; shift ;;
@@ -24,4 +24,4 @@ done
 if [ "$apple" = 1 ]; then
   exec "$objcopy" -x "${files[@]}"
 fi
-exec "$IDEV_APPLE_TOOLS/sdk-free/shims/strip" "${files[@]}"
+exec "$IDEV_APPLE_TOOLS/sdk-free/shims/strip" "${raw[@]}"

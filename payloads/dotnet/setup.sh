@@ -3,9 +3,9 @@
 # workload manifest, and NuGet checks, so this delegates to `idev dotnet setup`
 # instead of running Microsoft's unpinned dotnet-install.sh.
 set -euo pipefail
-here=$(dirname "$(readlink -f "$0")")
+here=$(cd "$(dirname "$0")" && pwd)
 if [ -z "${IDEV_HOME:-}" ]; then
-  IDEV_HOME=$(dirname "$(dirname "$(dirname "$here")")")
+  IDEV_HOME=$(dirname "$(dirname "$here")")
   export IDEV_HOME
 fi
 idev=${IDEV_BIN:-$IDEV_HOME/bin/idev}
