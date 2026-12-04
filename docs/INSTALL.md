@@ -191,8 +191,24 @@ The xcode arm installs on demand:
 
 ```bash
 idev setup --xcode          # sweetpad, xcodebuild, xcbuild, build-project
-idev setup --xcode-tools
+idev setup --xcode-tools    # Carthage, XcodeGen and Tuist
 ```
+
+`idev setup --xcode-tools` extracts the payload under
+`$IDEV_HOME/xcode-tools` and builds the pinned source commits with the private
+Swift toolchain: Carthage 0.40.0 and its Linux patches, XcodeGen 2.49.0, and
+Tuist's ProjectDescription 4.218.5. Private git resolves and checks out the
+pinned commits. The commands are `idev carthage`, `idev xcodegen` and
+`idev tuist`; each generated project then builds with `idev xcodebuild`.
+
+```bash
+idev carthage bootstrap --use-xcframeworks --platform iOS
+idev xcodegen generate
+idev tuist generate
+```
+
+`idev next` offers `idev setup --xcode-tools` when the project has a Cartfile,
+`project.yml`, `Project.swift` or `Tuist/`.
 
 `idev setup --xcode` installs sweetpad 0.1.29 (pinned by URL and SHA-256) and
 the arm payload under `$IDEV_HOME/xcode`, then builds `$IDEV_HOME/xcode/sdk-view`
@@ -202,14 +218,46 @@ per-platform `ibtool` are materialized inside the view. Hosts without a Darwin
 SDK still install the arm; `idev xcodebuild` then fails closed with the view
 path until `idev sdk status` shows a registered SDK.
 
+The same payload carries the packaging tools: `archive`, `-exportArchive` and
+`-create-xcframework` through sweetpad and the arm's `tools/xcframework.py`.
+`idev doctor --private` reports them as `private.xcode_packaging`.
+
 ```bash
 idev xcodebuild -list
 idev xcodebuild -project App.xcodeproj -scheme App build
 idev xcodebuild -workspace App.xcworkspace -scheme App -showBuildSettings
+idev xcodebuild -project App.xcodeproj -scheme App -archivePath dist/App.xcarchive archive
+idev xcodebuild -exportArchive -archivePath dist/App.xcarchive -exportPath dist/export
+idev xcarchive -workspace App.xcworkspace -scheme App -o dist/App.xcarchive
+idev xcframework -framework ios/App.framework -framework ios-sim/App.framework -output dist/App.xcframework
 idev xcodebuild -version
 idev xcodebuild -showsdks
 idev xcbuild -project App.xcodeproj -scheme App build
 ```
+
+`idev xcarchive` keeps the #12 packager for a built `.app` and dSYMs (xtool and
+RN delivery); with `-project`/`-workspace`, `-archivePath` or an Xcode project
+in the current directory it builds the archive through the arm instead. The
+archive has Xcode's layout: `Products/Applications/<App>.app`, `dSYMs/` and the
+root `Info.plist` with `ArchiveVersion`, `CreationDate`, `Name`, `SchemeName` and
+`ApplicationProperties`. `idev xcframework` wraps prebuilt slices with the
+matching `Info.plist` (`AvailableLibraries`, `LibraryIdentifier`,
+`SupportedPlatform`, `SupportedArchitectures`, `XCFrameworkFormatVersion`).
+`-exportArchive` runs through sweetpad's export; a signed IPA/package needs an
+Apple identity and provisioning profile, while an unsigned archive still builds
+and ad-hoc signs.
+
+A CocoaPods workspace builds after the shared layer's real `pod install`:
+
+```bash
+idev setup --cocoapods
+idev pod install
+idev xcodebuild -workspace App.xcworkspace -scheme App build
+```
+
+The workspace scheme, the app target's Pods xcconfig and the `Pods` targets all
+resolve through the same private CocoaPods layer; the arm does not use the RN
+arm's pod hooks.
 
 `idev build` routes an `.xcodeproj` or `.xcworkspace` to `idev xcodebuild`.
 

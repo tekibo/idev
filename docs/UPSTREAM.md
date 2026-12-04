@@ -137,7 +137,7 @@ to run it, so it ships.
 | Arm | Upstream path | idev source | Install root |
 |---|---|---|---|
 | xcode | `swiftbuild/`, `linux-bin/`, `tools/xcbuild.py`, `tools/xcframework.py`, `tools/build-project`, `tools/buildproject/` | `payloads/xcode/` | `$IDEV_HOME/xcode` |
-| xcode-tools | `carthage/`, `xcodegen/`, `tuist/`, `fastlane/` | `payloads/xcode-tools/` | `$IDEV_HOME/xcode-tools` |
+| xcode-tools | `carthage/`, `xcodegen/`, `tuist/` (fastlane not ported) | `payloads/xcode-tools/` | `$IDEV_HOME/xcode-tools` |
 | Flutter | `flutter/` | `payloads/flutter/` | `$IDEV_HOME/flutter` |
 | KMP | `kmp/` | `payloads/kmp/` | `$IDEV_HOME/kmp` |
 | React Native and Expo | idev-owned `payloads/react-native/` | never sync from upstream | `$IDEV_HOME/react-native` |
@@ -314,7 +314,7 @@ product surface needs them.
 | RN | pod install, build, run, Metro, install, launch; xcarchive and simulator flags |
 | Expo | run:ios, Metro URL and QR |
 | CocoaPods | portable Ruby + pinned `gems.lock`; local `pod install` with Linux hooks, shims and one Node preload; `idev doctor` versions |
-| xcode arm | Xcode project, workspace, CocoaPods, extensions, Swift packages, archive |
+| xcode arm | Xcode project, CocoaPods workspace, extensions, Swift packages, archive/exportArchive, xcframework |
 | xcode-tools | Carthage, XcodeGen, Tuist generate and build |
 | Flutter | setup, build, ship; Runner resources phase and no-extension plan; pod-only plugins through the shared CocoaPods layer and xcode arm; weak load/import rewrite; app extensions; device-only |
 | KMP | link one framework with a JDK and a real project; dependency Compose resources from `<target>AggregateResources` reach the framework and the `.app`; `idev kmp build-app --device` and `idev build`; simulator `.app` builds, install is build-only without a booted simulator |

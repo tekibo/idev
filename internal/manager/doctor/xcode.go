@@ -12,7 +12,7 @@ import (
 )
 
 func xcodeArmChecks(cfg config.Config, runner execx.Runner) []Check {
-	return []Check{xcodeArmCheck(cfg, runner), xcodeSDKViewCheck(cfg)}
+	return []Check{xcodeArmCheck(cfg, runner), xcodeSDKViewCheck(cfg), xcodePackagingCheck(cfg)}
 }
 
 func xcodeArmCheck(cfg config.Config, runner execx.Runner) Check {

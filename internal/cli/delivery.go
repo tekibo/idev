@@ -2,11 +2,16 @@ package cli
 
 import "github.com/tekibo/idev/internal/manager"
 
-// XCArchive packages a built .app and its dSYMs as an .xcarchive.
+// XCArchive builds a project through the generic Xcode arm when the arguments
+// name one, otherwise it packages a built .app and its dSYMs as an .xcarchive.
 func XCArchive(args []string) int {
-	manager := manager.New()
-	command, err := manager.XCArchiveCommand(args)
-	return runUpstream("xcarchive", manager, command, err)
+	app := manager.New()
+	if manager.IsXcodeArchiveRequest(args) {
+		command, err := app.XcodeArchiveCommand(args)
+		return runUpstream("xcarchive", app, command, err)
+	}
+	command, err := app.XCArchiveCommand(args)
+	return runUpstream("xcarchive", app, command, err)
 }
 
 // ShipMac builds, signs, and optionally notarizes a macOS .app.

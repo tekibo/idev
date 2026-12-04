@@ -45,6 +45,7 @@ func specs() []spec {
 		{ID: "sdk", Label: "Darwin SDK", Paths: sdkPaths},
 		{ID: "state", Label: "idev state and logs", Paths: statePaths},
 		{ID: "xcode-arm", Label: "Generic Xcode arm and SDK view", Keepable: true, Paths: xcodeArmPaths},
+		{ID: "xcode-tools", Label: "Carthage, XcodeGen and Tuist", Keepable: true, Paths: homePaths("xcode-tools")},
 		{ID: "xcode", Label: "Xcode.xip", Paths: xcodePaths},
 		{ID: "config", Label: "idev config and flow plan", Paths: homePaths("config")},
 		{ID: "cache", Label: "idev caches", Paths: homePaths("cache")},
