@@ -7,6 +7,7 @@ import (
 	"github.com/tekibo/idev/internal/manager/setup"
 	"github.com/tekibo/idev/internal/manager/uninstall"
 	"github.com/tekibo/idev/internal/manager/xcode"
+	"github.com/tekibo/idev/internal/platform/authstate"
 	"github.com/tekibo/idev/internal/platform/project"
 	"github.com/tekibo/idev/internal/platform/system"
 )
@@ -16,6 +17,15 @@ type UninstallServiceReport = uninstall.Report
 
 // AuthStatus is the parsed Apple account status.
 type AuthStatus = auth.AuthStatus
+
+// AuthResult is one auth migration result.
+type AuthResult = authstate.Result
+
+// Auth modes.
+const (
+	AuthModeSymlink = authstate.ModeSymlink
+	AuthModeBind    = authstate.ModeBind
+)
 
 // XcodeXIP is one xip in the idev-owned folder.
 type XcodeXIP = xcode.XIP

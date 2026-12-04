@@ -15,7 +15,7 @@ diagnostic, not an installer.
 |---|---|
 | `Swift` | Official swift.org toolchain and SourceKit-LSP |
 | `Python` | Private interpreter for pymobiledevice3 and the helper scripts |
-| `Node` | Private Node for React Native, Expo and the JavaScript shells |
+| `Node` | Official Node runtime, pinned per architecture, for React Native, Expo and the JavaScript shells |
 | `Ruby` | Homebrew portable Ruby for the CocoaPods layer |
 | `git` | Private git for xtool and Swift packages |
 | `OpenSSL` | Private `openssl` and TLS libraries for git and helper scripts |
@@ -89,10 +89,10 @@ reason. `idev build --json` reports the kind, arm, and command without building.
 |---|---|
 | `apple-tools` | SwiftUI, shipping, device-run, Darwin tools, SDK-free, simview, machoload, iPad viewer, `build-project` |
 | `xtool` | Signing, provisioning, and device install |
-| `pymobiledevice3` | Device transport and the iPad viewer |
+| `pymobiledevice3` | Device transport and the iPad viewer, in a venv made by the private Python |
 | `rcodesign` | Code signing helper |
 | `ipsw` | IPSW downloads and inspection |
-| `CocoaPods` | Portable Ruby, pinned gems, `linux.rb`, shims and the `pod` wrapper |
+| `CocoaPods` | Portable Ruby, pinned gems, `linux.rb`, shims, one Node preload, the private-Python Expo patch and the `pod` wrapper |
 | `Agent skill` | Embedded `idev` skill in `$IDEV_HOME/skills/idev` |
 
 ## Paths
@@ -103,6 +103,8 @@ them; a bind mount is the fallback for a tool with a hardcoded path.
 
 - Swift: `$IDEV_HOME/toolchains/swift-6.4.2`
 - native runtime: `$IDEV_HOME/runtime` (`rootfs/`, `bin/`, `git-core/`, `runtime.json`)
+- Node: `$IDEV_HOME/node`; `node`, `npm` and `npx` live in `$IDEV_HOME/node/bin`
+- Python: `$IDEV_HOME/python` (pinned python-build-standalone)
 - xtool: `$IDEV_HOME/lib/xtool/<sha>`
 - apple-tools: `$IDEV_HOME/apple-tools`
 - RN arm: `$IDEV_HOME/react-native`
@@ -110,18 +112,33 @@ them; a bind mount is the fallback for a tool with a hardcoded path.
 - xcode-tools: `$IDEV_HOME/xcode-tools`
 - Flutter, KMP, dotnet, rust, shells: `$IDEV_HOME/<arm>`
 - pymobiledevice3: `$IDEV_HOME/pymobile3-venv`
-- CocoaPods: `$IDEV_HOME/cocoapods`
+- CocoaPods: `$IDEV_HOME/cocoapods` (`ruby/`, `gems/`, `hooks/`, `shims/`), with the wrapper at `$IDEV_HOME/bin/pod`
+
+The pymobiledevice3 venv is authoritative under the private root. An existing
+`$HOME/pymobile3-venv` symlink that resolves into `$IDEV_HOME/pymobile3-venv`
+is honoured read-only for older scripts; setup, update and uninstall never
+create, rewrite or remove it.
 - Agent skill: `$IDEV_HOME/skills/idev`
 - Xcode.xip: `$IDEV_HOME/xcode`
 
 ## Auth state
 
 xtool owns the Apple ID token at `~/.config/xtool/data/XTLAuthToken`. The
-self-contained layout exposes it through a symlink or bind mount into
-`$IDEV_HOME/state/xtool`. The pymobiledevice3 pairing records are exposed the
-same way. `idev` never logs in, logs out, rotates or rewrites the token during
-setup, update, repair or relocation; it runs `status` only. If the state target
-is missing, idev fails closed.
+self-contained layout keeps the authoritative copy at `$IDEV_HOME/state/xtool`
+and exposes it through `~/.config/xtool`. The pymobiledevice3 pairing records
+live at `$IDEV_HOME/state/pymobiledevice3` and are exposed through
+`~/.pymobiledevice3` and `$IDEV_HOME/.local/share/pymobiledevice3`. `idev`
+never logs in, logs out, rotates or rewrites the token during setup, update,
+repair or relocation; it runs `status` only. The first setup or
+`idev auth migrate` copies, verifies `idev auth status --json`, swaps, verifies
+again, and rolls back on any difference. The backup stays under
+`$IDEV_HOME/state/auth-backup` until `idev auth confirm`. If the state target is
+missing, idev fails closed with the expected path.
+
+A filesystem without symlinks uses the bind-mount shim. `idev auth migrate
+--bind` copies and verifies the state, then prints the host commands; the mount
+itself is a host-admin step, never `sudo` from idev. That branch is
+host-verified only because the mount needs root.
 
 ## Updates
 

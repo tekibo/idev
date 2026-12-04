@@ -9,8 +9,8 @@ import (
 
 func runSetup(options setupOptions, selection manager.FlowSelection, expoSet bool) int {
 	if expoSet && (options.installSelf || options.swiftOnly || options.xtoolOnly ||
-		options.appleToolsOnly || options.pymobileOnly || options.cocoapodsOnly ||
-		options.payloadsOnly || options.runtimeOnly || len(options.b8) > 0) {
+		options.appleToolsOnly || options.pythonOnly || options.pymobileOnly ||
+		options.cocoapodsOnly || options.payloadsOnly || options.runtimeOnly || len(options.b8) > 0) {
 		fmt.Fprintln(os.Stderr, "idev setup: --no-expo applies to the setup flow")
 		return 2
 	}
@@ -36,21 +36,22 @@ func runSetup(options setupOptions, selection manager.FlowSelection, expoSet boo
 		return setupFlow(selection, options.force, options.dryRun)
 	}
 	if options.appleToolsOnly {
-		if options.swiftOnly || options.xtoolOnly {
+		if options.swiftOnly || options.xtoolOnly || options.pythonOnly {
 			fmt.Fprintln(os.Stderr, "idev setup: --apple-tools runs after --swift and the xtool SDK install")
 			return 2
 		}
 		return setupAppleTools(options.force, options.dryRun)
 	}
+	if code, handled := setupPythonStep(options.pythonOnly, options.pymobileOnly,
+		options.cocoapodsOnly, options.payloadsOnly, options.b8, options.force, options.dryRun); handled {
+		return code
+	}
 	if options.pymobileOnly || options.cocoapodsOnly {
 		return setupSharedOnly(options)
 	}
-	if len(options.b8) > 0 {
-		if options.swiftOnly || options.xtoolOnly || options.appleToolsOnly || options.pymobileOnly || options.cocoapodsOnly {
-			fmt.Fprintln(os.Stderr, "idev setup: --rcodesign/--ipsw/--swift-build run as their own setup step")
-			return 2
-		}
-		return setupB8(options.b8, options.force, options.dryRun)
+	if code, handled := setupB8Step(options.b8, options.swiftOnly, options.xtoolOnly,
+		options.appleToolsOnly, options.pymobileOnly, options.cocoapodsOnly, options.force, options.dryRun); handled {
+		return code
 	}
 	if options.payloadsOnly {
 		if options.dryRun {
@@ -65,17 +66,19 @@ func runSetup(options setupOptions, selection manager.FlowSelection, expoSet boo
 
 func (o setupOptions) otherThanRuntime() bool {
 	return o.installSelf || o.swiftOnly || o.xtoolOnly || o.appleToolsOnly ||
-		o.pymobileOnly || o.cocoapodsOnly || o.payloadsOnly || o.baseOnly || len(o.b8) > 0
+		o.pythonOnly || o.pymobileOnly || o.cocoapodsOnly || o.payloadsOnly || o.baseOnly || len(o.b8) > 0
 }
 
 func (o setupOptions) otherThanBase() bool {
 	return o.installSelf || o.swiftOnly || o.xtoolOnly || o.appleToolsOnly ||
-		o.pymobileOnly || o.cocoapodsOnly || o.payloadsOnly || o.runtimeOnly || len(o.b8) > 0
+		o.pythonOnly || o.pymobileOnly || o.cocoapodsOnly || o.payloadsOnly ||
+		o.runtimeOnly || len(o.b8) > 0
 }
 
 func (o setupOptions) otherThanFlow() bool {
 	return o.installSelf || o.swiftOnly || o.xtoolOnly || o.appleToolsOnly ||
-		o.pymobileOnly || o.cocoapodsOnly || o.payloadsOnly || o.runtimeOnly || len(o.b8) > 0
+		o.pythonOnly || o.pymobileOnly || o.cocoapodsOnly || o.payloadsOnly ||
+		o.runtimeOnly || len(o.b8) > 0
 }
 
 func setupSharedOnly(options setupOptions) int {

@@ -22,6 +22,21 @@
   host architecture and checks `xtool --version` against the pin. The archive is
   blocked in the release manifest until `xtool-linux-{amd64,arm64}.tar.gz` are
   published; the source build remains as `idev setup --xtool --source`.
+- Private Node: the official Node 26.14.0 tarball for `x86_64`/`aarch64`
+  installs at `$IDEV_HOME/node` and is verified against the pinned official
+  `SHASUMS256.txt`. `idev expo`, `idev rn`, Metro and npm scripts use
+  `$IDEV_HOME/node/bin/node`; `idev setup --node` and `idev doctor` expose the
+  component and its version.
+- Private Python: portable CPython 3.12.16 from python-build-standalone installs
+  at `$IDEV_HOME/python` and creates the pymobiledevice3 11.58.0 venv. Device
+  tools and shared helpers use that venv; `idev setup --python` and
+  `idev doctor` expose the component and both versions.
+- CocoaPods layer: `idev setup --cocoapods` installs portable Ruby 3.4.6,
+  CocoaPods 1.16.2 and the pinned gem set under `$IDEV_HOME/cocoapods`, with
+  upstream's `linux.rb`, shims and one Node preload. The Expo autolinking patch
+  runs on the private Python and fails with its path when that is absent. No
+  system Ruby, `gem`, Bundler or `python3` is used, and `idev doctor` reports
+  both versions.
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
   arm adds sweetpad Swift Build, `xcodebuild`, `xcarchive`, `xcframework`,
   Carthage, XcodeGen and Tuist; .NET, Rust and the shells get their own arms.

@@ -20,7 +20,8 @@ idev next --json
 Darwin SDK, Darwin tools/OAM, flows, and the project. It never changes anything.
 
 `idev doctor --json` is the full report. Each check has `id`, `class`,
-`status`, `detail`, `hint`, `fixable_by`, and `critical`.
+`status`, `detail`, `hint`, `fixable_by`, `critical`, and `version` when the
+tool reports one. The private Node check shows `node --version`.
 
 ## Host floor
 
@@ -36,7 +37,9 @@ coreutils, and USB access. It does not print a package command and it never runs
 
 `$IDEV_HOME/runtime` holds a prebuilt musl tree with git, OpenSSL,
 libimobiledevice, usbmuxd and the helpers (`zip`, `unzip`, `rsync`, `make`,
-`file`, `jq`). Nothing comes from the system and no compiler is used.
+`file`, `jq`). Nothing comes from the system and no compiler is used. Python,
+Node and Ruby are separate private runtimes; Node is the official nodejs.org
+tarball, verified against `SHASUMS256.txt`, at `$IDEV_HOME/node`.
 
 ```bash
 idev setup --runtime
@@ -58,7 +61,8 @@ idev setup --base
 ```
 
 Installs the shared payloads and components: the native runtime, apple-tools,
-Swift, prebuilt xtool, pymobiledevice3, rcodesign, and ipsw. Use the narrower
+Swift, Node, prebuilt xtool, the portable Python, pymobiledevice3, rcodesign,
+and ipsw. Use the narrower
 steps when repairing:
 
 ```bash
@@ -66,9 +70,11 @@ idev setup --runtime --dry-run
 idev setup --runtime
 idev setup --swift --dry-run
 idev setup --swift
+idev setup --node
 idev setup --xtool
 idev setup --xtool --source   # maintainer source build
 idev setup --apple-tools
+idev setup --python
 idev setup --pymobile
 idev setup --cocoapods
 idev setup --payloads
@@ -94,12 +100,14 @@ same shim. idev fails closed when the target is absent.
 
 ## Auth state
 
-xtool owns the Apple ID token at `~/.config/xtool/data/XTLAuthToken`. The setup
+xtool owns the Apple ID token at `~/.config/xtool/data/XTLAuthToken`. Setup
 exposes it and the pymobiledevice3 pairing records through a symlink or bind
-mount into `$IDEV_HOME/state`. It copies, verifies `idev auth status --json`,
-swaps, verifies again, and rolls back on any difference. idev never logs in,
-logs out, rotates or rewrites the token during setup, update, repair or
-relocation. If the state target is missing, idev fails closed.
+mount into `$IDEV_HOME/state/xtool` and
+`$IDEV_HOME/state/pymobiledevice3`. It copies, verifies
+`idev auth status --json`, swaps, verifies again, and rolls back on any
+difference. The backup stays until `idev auth confirm`. idev never logs in, logs
+out, rotates or rewrites the token during setup, update, repair or relocation.
+If the state target is missing, idev fails closed with the expected path.
 
 ## Darwin SDK and Xcode.xip
 

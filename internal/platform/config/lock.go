@@ -28,6 +28,14 @@ type SwiftBuildPin struct {
 	SHA  string `json:"sha"`
 }
 
+// NodePin is the official Node runtime pin plus its checksum list.
+type NodePin struct {
+	Version string     `json:"version"`
+	Shasums ArchivePin `json:"shasums"`
+	AMD64   ArchivePin `json:"amd64"`
+	ARM64   ArchivePin `json:"arm64"`
+}
+
 // AppleDevLock is the maintainer provenance lock.
 type AppleDevLock struct {
 	Repo      string    `json:"repo"`
@@ -43,10 +51,12 @@ type AppleDevLock struct {
 
 // IdevLock is the maintainer pin for the React Native and Expo stack.
 type IdevLock struct {
+	Python          BinaryPin     `json:"python"`
 	Pymobiledevice3 string        `json:"pymobiledevice3"`
 	Cocoapods       string        `json:"cocoapods"`
-	Erb             string        `json:"erb"`
+	Ruby            BinaryPin     `json:"ruby"`
 	SwiftBuild      SwiftBuildPin `json:"swift_build"`
+	Node            NodePin       `json:"node"`
 }
 
 // Lock is the pinned upstream provenance and idev stack.
@@ -65,14 +75,30 @@ func LoadLock() (Lock, error) {
 	if lock.AppleDev.Commit == "" || lock.AppleDev.XtoolSHA == "" {
 		return Lock{}, errors.New("lock: apple-dev commit or xtool SHA is empty")
 	}
-	if lock.Idev.Pymobiledevice3 == "" || lock.Idev.Cocoapods == "" || lock.Idev.Erb == "" {
+	if lock.Idev.Pymobiledevice3 == "" || lock.Idev.Cocoapods == "" {
 		return Lock{}, errors.New("lock: idev component pin is empty")
+	}
+	if lock.Idev.Python.Version == "" || lock.Idev.Python.AMD64.URL == "" ||
+		lock.Idev.Python.AMD64.SHA256 == "" || lock.Idev.Python.ARM64.URL == "" ||
+		lock.Idev.Python.ARM64.SHA256 == "" {
+		return Lock{}, errors.New("lock: private Python pin is empty")
+	}
+	if lock.Idev.Ruby.Version == "" || lock.Idev.Ruby.AMD64.URL == "" ||
+		lock.Idev.Ruby.ARM64.URL == "" || lock.Idev.Ruby.AMD64.SHA256 == "" ||
+		lock.Idev.Ruby.ARM64.SHA256 == "" {
+		return Lock{}, errors.New("lock: portable Ruby pin is empty")
 	}
 	if lock.AppleDev.SDKStamp == "" || lock.AppleDev.Rcodesign.Version == "" || lock.AppleDev.Ipsw.Version == "" {
 		return Lock{}, errors.New("lock: apple-dev binary pin is empty")
 	}
 	if lock.Idev.SwiftBuild.SHA == "" {
 		return Lock{}, errors.New("lock: Swift Build pin is empty")
+	}
+	node := lock.Idev.Node
+	if node.Version == "" || node.Shasums.URL == "" || node.Shasums.SHA256 == "" ||
+		node.AMD64.URL == "" || node.AMD64.SHA256 == "" ||
+		node.ARM64.URL == "" || node.ARM64.SHA256 == "" {
+		return Lock{}, errors.New("lock: Node pin is empty")
 	}
 	if err := validateRuntime(lock.Runtime); err != nil {
 		return Lock{}, err

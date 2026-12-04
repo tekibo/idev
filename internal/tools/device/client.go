@@ -27,7 +27,17 @@ func NewWithRunner(cfg config.Config, runner execx.Runner) *Client {
 // pymobile returns the private pymobiledevice3 binary.
 func (c *Client) pymobile() (string, bool) {
 	path := c.Config.PymobileBin()
-	return path, config.IsExec(path)
+	ok := config.IsExec(path) && config.IsExec(c.Config.PythonBin()) &&
+		config.IsExec(c.Config.PymobilePython())
+	return path, ok
+}
+
+func (c *Client) pymobileError() error {
+	if !config.IsExec(c.Config.PythonBin()) || !config.IsExec(c.Config.PymobilePython()) {
+		return fmt.Errorf("%w: private Python missing at %s; run idev setup --pymobile",
+			ErrNoDeviceTool, c.Config.PythonBin())
+	}
+	return fmt.Errorf("%w: expected %s; run idev setup --pymobile", ErrNoDeviceTool, c.Config.PymobileBin())
 }
 
 // ConnectedDevices lists devices through xtool, libimobiledevice, or pymobiledevice3.

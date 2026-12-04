@@ -69,15 +69,6 @@ func xtoolCheck(cfg config.Config) Check {
 	return check
 }
 
-func firstLine(value string) string {
-	for _, line := range strings.Split(value, "\n") {
-		if strings.TrimSpace(line) != "" {
-			return strings.TrimSpace(line)
-		}
-	}
-	return ""
-}
-
 func zipLine(value string) string {
 	for _, line := range strings.Split(value, "\n") {
 		if strings.Contains(line, "This is Zip") {

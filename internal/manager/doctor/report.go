@@ -2,6 +2,7 @@ package doctor
 
 import (
 	"github.com/tekibo/idev/internal/platform/config"
+	"github.com/tekibo/idev/internal/platform/execx"
 	"github.com/tekibo/idev/internal/platform/manifest"
 	"github.com/tekibo/idev/internal/platform/system"
 )
@@ -18,9 +19,10 @@ type Report struct {
 
 // Build creates the report with the host floor and private checks.
 func Build(cfg config.Config, project string) Report {
+	runner := execx.Exec{}
 	floor := system.BuildFloor()
 	checks := append([]Check{}, floor.Checks...)
-	checks = append(checks, privateChecks(cfg, project)...)
+	checks = append(checks, privateChecks(cfg, project, runner)...)
 	return Report{
 		Version:   manifest.Version,
 		Home:      cfg.Home,
@@ -33,7 +35,7 @@ func Build(cfg config.Config, project string) Report {
 
 // BuildPrivate creates a report without the host-floor probes.
 func BuildPrivate(cfg config.Config, project string) Report {
-	checks := privateChecks(cfg, project)
+	checks := privateChecks(cfg, project, execx.Exec{})
 	return Report{
 		Version: manifest.Version,
 		Home:    cfg.Home,

@@ -1,6 +1,7 @@
 package uninstall
 
 import (
+	"os"
 	"path/filepath"
 
 	"github.com/tekibo/idev/internal/platform/config"
@@ -32,14 +33,19 @@ func runtimePaths(cfg config.Config) []string {
 	return paths
 }
 
+// pythonPaths returns the portable Python root and its manager links.
+func pythonPaths(cfg config.Config) []string {
+	return []string{cfg.PythonRoot(), cfg.PythonLink(), cfg.PythonAlias()}
+}
+
 // pymobilePaths returns the private venv and its manager link.
 func pymobilePaths(cfg config.Config) []string {
 	return []string{cfg.PymobileRoot(), cfg.Path("bin", "pymobiledevice3")}
 }
 
-// cocoapodsPaths returns the private gem tree and its wrapper.
+// cocoapodsPaths returns the portable Ruby, gem tree, hooks, and wrapper.
 func cocoapodsPaths(cfg config.Config) []string {
-	return []string{cfg.GemRoot(), cfg.Path("bin", "pod")}
+	return []string{cfg.CocoaPodsRoot(), cfg.Path("bin", "pod")}
 }
 
 // swiftBuildPaths returns the build service, the Expo engine, and its bundles.
@@ -85,4 +91,23 @@ func homePaths(name string) func(config.Config) []string {
 	return func(cfg config.Config) []string {
 		return []string{cfg.Path(name)}
 	}
+}
+
+// statePaths returns the state entries except the preserved auth state.
+func statePaths(cfg config.Config) []string {
+	entries, err := os.ReadDir(cfg.Path("state"))
+	if err != nil {
+		return nil
+	}
+	protected := map[string]bool{
+		"xtool": true, "pymobiledevice3": true, "auth.json": true, "auth-backup": true,
+	}
+	paths := []string{}
+	for _, entry := range entries {
+		if protected[entry.Name()] {
+			continue
+		}
+		paths = append(paths, cfg.Path("state", entry.Name()))
+	}
+	return paths
 }

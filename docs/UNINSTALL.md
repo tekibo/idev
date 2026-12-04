@@ -30,13 +30,15 @@ is saved under `$IDEV_HOME/state`.
 |---|---|
 | `swift` | Swift toolchain and SourceKit-LSP |
 | `xtool` | xtool signer |
+| `python` | Portable Python runtime |
 | `pymobiledevice3` | pymobiledevice3 and its private venv |
 | `cocoapods` | Portable Ruby and CocoaPods gem tree |
 | `rcodesign` | rcodesign |
 | `ipsw` | ipsw |
 
-Keeping xtool keeps Swift. A partial uninstall leaves the kept tools in place;
-idev will no longer update them.
+Keeping xtool keeps Swift; keeping pymobiledevice3 keeps its private Python.
+A partial uninstall leaves the kept tools in place; idev will no longer update
+them.
 
 ## Removed
 
@@ -48,14 +50,18 @@ idev will no longer update them.
 - `$IDEV_HOME/bin/ipad-screen`, its desktop entry, and its user unit
 - the private Darwin SDK
 - Swift Build and the React Native engine
-- `$IDEV_HOME/config`, `state`, and `cache`
+- `$IDEV_HOME/config` and `$IDEV_HOME/cache`, plus non-auth state files
 - `~/.local/bin/idev` when it is the installed binary
 
 ## Kept
 
-- auth state: `~/.config/xtool` and the pymobiledevice3 pairing records, unless
-  `--purge-auth` is used
+- auth state: `$IDEV_HOME/state/xtool`, `$IDEV_HOME/state/pymobiledevice3`,
+  `$IDEV_HOME/state/auth.json`, the `$IDEV_HOME/state/auth-backup` backup, and
+  the `~/.config/xtool` and `~/.pymobiledevice3` shims, unless `--purge-auth`
+  is used
 - `$IDEV_HOME/xcode` and `Xcode.xip`
+- an existing `$HOME/pymobile3-venv` compatibility symlink; idev never creates
+  or removes it
 - `~/.local/share/xtool` (an older xtool sign-in; not read by current xtool)
 - `~/.appstoreconnect`
 - the `<!-- idev:begin -->` section in agent instructions; run

@@ -1,5 +1,22 @@
 package cli
 
+import (
+	"fmt"
+	"os"
+)
+
+func setupB8Step(b8 []string, swiftOnly, xtoolOnly, appleToolsOnly, pymobileOnly, cocoapodsOnly bool,
+	force, dryRun bool) (int, bool) {
+	if len(b8) == 0 {
+		return 0, false
+	}
+	if swiftOnly || xtoolOnly || appleToolsOnly || pymobileOnly || cocoapodsOnly {
+		fmt.Fprintln(os.Stderr, "idev setup: --rcodesign/--ipsw/--swift-build/--node run as their own setup step")
+		return 2, true
+	}
+	return setupB8(b8, force, dryRun), true
+}
+
 func setupB8(flags []string, force, dryRun bool) int {
 	for _, flag := range flags {
 		switch flag {
@@ -13,6 +30,10 @@ func setupB8(flags []string, force, dryRun bool) int {
 			}
 		case "--swift-build":
 			if code := setupSwiftBuild(force, dryRun); code != 0 {
+				return code
+			}
+		case "--node":
+			if code := setupNode(force, dryRun); code != 0 {
 				return code
 			}
 		}

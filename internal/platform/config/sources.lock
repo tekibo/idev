@@ -31,12 +31,48 @@
     }
   },
   "idev": {
+    "python": {
+      "version": "3.12.16",
+      "amd64": {
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.12.16%2B20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+        "sha256": "9c494efad4224aa6f6ed2e0083ff26abd2a743c6698451fd99758974b453a617"
+      },
+      "arm64": {
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.12.16%2B20261201-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
+        "sha256": "75e8448caee1ad84d8ed3b923e7f48046da746b5f944acc9ff0834b5d27d4f67"
+      }
+    },
     "pymobiledevice3": "11.58.0",
     "cocoapods": "1.16.2",
-    "erb": "4.0.4.1",
+    "ruby": {
+      "version": "3.4.6",
+      "amd64": {
+        "url": "https://github.com/Homebrew/homebrew-portable-ruby/releases/download/3.4.6/portable-ruby-3.4.6.x86_64_linux.bottle.tar.gz",
+        "sha256": "40932a3950ccc8bf9d13d98e692e5518427cc66b4f9520956cec349629d25259"
+      },
+      "arm64": {
+        "url": "https://github.com/Homebrew/homebrew-portable-ruby/releases/download/3.4.6/portable-ruby-3.4.6.arm64_linux.bottle.tar.gz",
+        "sha256": "8e99050efd36456f4740f1c5f048b75290dd646554b0c1b153eb831a9ae1e3e8"
+      }
+    },
     "swift_build": {
       "repo": "https://github.com/swiftlang/swift-build",
       "sha": "2d847030c63961cb1cf8cbb6ad2bc7245fdfeb09"
+    },
+    "node": {
+      "version": "26.14.0",
+      "shasums": {
+        "url": "https://nodejs.org/dist/v26.14.0/SHASUMS256.txt",
+        "sha256": "f882e48803b3998d4719332e62cb744d16bed12ccafe58670c7a44942900ae47"
+      },
+      "amd64": {
+        "url": "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz",
+        "sha256": "a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c"
+      },
+      "arm64": {
+        "url": "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-arm64.tar.gz",
+        "sha256": "206121672327663b8b41d73a3a72bd412f4e5d336aad55cbdb3abe4af06787c7"
+      }
     }
   },
   "runtime": {

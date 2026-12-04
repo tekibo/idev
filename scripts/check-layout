@@ -45,9 +45,10 @@ require_files() {
 check_dirs internal cli manager platform tools
 check_dirs internal/manager agents auth build components core devices doctor next project setup uninstall update xcode
 check_dirs internal/cli help
-check_dirs internal/platform config download execx manifest project redact release system terminal
+check_dirs internal/platform config download execx manifest project redact release system terminal authstate
 check_dirs internal/tools device flutter installers reactnative xtool
-check_dirs internal/tools/installers cocoapods darwin installutil official pymobile runtime swift swiftbuild xtool
+check_dirs internal/tools/installers cocoapods darwin installutil node official pymobile python runtime swift swiftbuild xtool
+check_dirs internal/tools/installers/cocoapods shims
 check_dirs payloads react-native apple-tools flutter kmp
 require_dirs internal/cli/help payloads/react-native
 require_dirs docs/adr docs/agents

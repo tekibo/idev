@@ -39,12 +39,16 @@ func setupBase(force, dryRun, asJSON, xtoolSource bool) int {
 			_, err = manager.InstallRuntime(ctx, force, os.Stdout)
 		case "swift":
 			_, err = manager.InstallSwift(ctx, force, os.Stdout)
+		case "node":
+			_, err = manager.InstallNode(ctx, force, os.Stdout)
 		case "xtool":
 			result, xtoolErr := manager.InstallXtool(ctx, force, xtoolSource, os.Stdout, os.Stderr)
 			err = xtoolErr
 			if err == nil && !asJSON {
 				printXtoolShim(result.Shim, result.ShimOnPath)
 			}
+		case "python":
+			_, err = manager.InstallPython(ctx, force, os.Stdout)
 		case "pymobiledevice3":
 			_, err = manager.InstallPymobile(ctx, force, os.Stdout, os.Stderr)
 		case "rcodesign":

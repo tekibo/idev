@@ -40,7 +40,7 @@ troubleshooting.
 
 - Run `idev next` and `idev doctor` before changing the host.
 - idev is self-contained: never install a system package or run `sudo`.
-- Auth state is read-only: use `idev auth status`; never log in, log out, rotate or rewrite the token.
+- Auth state is read-only: use `idev auth status`; never log in, log out, rotate or rewrite the token. `idev auth migrate` moves state under `$IDEV_HOME/state`; `idev auth confirm` removes the backup.
 - Never ask for an Apple ID password, 2FA code, API key, or token in chat.
 - Long builds and tests run in the background.
 - Keep project files and user credentials out of commands and logs.

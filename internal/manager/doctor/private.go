@@ -6,10 +6,11 @@ import (
 	"strings"
 
 	"github.com/tekibo/idev/internal/platform/config"
+	"github.com/tekibo/idev/internal/platform/execx"
 	"github.com/tekibo/idev/internal/platform/system"
 )
 
-func privateChecks(cfg config.Config, projectDir string) []Check {
+func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []Check {
 	sdkInfo := ""
 	actool := ""
 	if cfg.DarwinSDKReady() {
@@ -34,8 +35,10 @@ func privateChecks(cfg config.Config, projectDir string) []Check {
 		sourcePinCheck(cfg),
 		flowCheck(cfg),
 		privateTool("private.swift", cfg, "swift", "install the private Swift toolchain"),
-		privateTool("private.pymobiledevice3", cfg, "pymobiledevice3", "install the private pymobiledevice3"),
-		privateTool("private.pod", cfg, "pod", "install the private CocoaPods"),
+		nodeCheck(cfg, runner),
+		privatePython(cfg, runner),
+		privatePymobile(cfg, runner),
+		cocoapodsCheck(cfg, runner),
 		privateTool("private.rcodesign", cfg, "rcodesign", "install rcodesign"),
 		privateTool("private.ipsw", cfg, "ipsw", "install ipsw"),
 		privateFile("private.swift_build", cfg.Path("bin", "expo-build-bin"), "install expo-build-bin"),
@@ -50,6 +53,7 @@ func privateChecks(cfg config.Config, projectDir string) []Check {
 		checks = append(checks, tailscaleCheck(cfg), ipadScreenCheck(cfg))
 	}
 	checks = append(checks, runtimeChecks(cfg)...)
+	checks = append(checks, authChecks(cfg)...)
 	return append(checks, projectChecks(projectDir)...)
 }
 
@@ -68,8 +72,8 @@ func ipadScreenCheck(cfg config.Config) Check {
 		return check
 	}
 	missing := []string{}
-	if !config.IsExec(cfg.PymobileBin()) {
-		missing = append(missing, "the private pymobiledevice3 venv is missing")
+	if !config.IsExec(cfg.PymobileBin()) || !config.IsExec(cfg.PymobilePython()) {
+		missing = append(missing, "the private pymobiledevice3 venv is missing: "+cfg.PymobileRoot())
 		check.Hint = "run idev setup --pymobile"
 	}
 	check.Status = system.StatusOK

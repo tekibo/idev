@@ -21,7 +21,11 @@ func printDoctor(report manager.DoctorReport) {
 			lastClass = check.Class
 		}
 		status := doctorStatus(check)
-		fmt.Printf("  %-4s %s\n", status, doctorLabel(check.ID))
+		label := doctorLabel(check.ID)
+		if check.Version != "" {
+			label += " " + check.Version
+		}
+		fmt.Printf("  %-4s %s\n", status, label)
 		if status == "ok" {
 			continue
 		}
@@ -71,7 +75,9 @@ func doctorLabel(id string) string {
 		"private.usbmuxd":          "usbmuxd",
 		"private.usbmuxd_socket":   "usbmuxd socket",
 		"private.helpers":          "Helper binaries",
+		"private.node":             "Node",
 		"private.xtool":            "xtool",
+		"private.python":           "Python",
 		"private.pymobiledevice3":  "pymobiledevice3",
 		"private.pod":              "CocoaPods",
 		"private.rcodesign":        "rcodesign",

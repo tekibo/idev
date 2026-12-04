@@ -1,48 +1,62 @@
 package cli
 
 import (
-	"context"
-	"encoding/json"
 	"fmt"
 	"os"
 
-	helptree "github.com/tekibo/idev/internal/cli/help"
 	"github.com/tekibo/idev/internal/manager"
 )
 
-// Auth runs xtool auth through the shared command session.
+// Auth reads the account, migrates the auth state, or confirms the backup.
+// idev never logs in, logs out, rotates, or rewrites the token.
 func Auth(args []string) int {
-	if len(args) == 2 && args[0] == "status" && wantsHelp(args[1:]) {
-		return helptree.Show([]string{"auth", "status"}, JSON)
+	if len(args) == 0 {
+		return authStatus(nil)
 	}
-	manager := manager.New()
-	if len(args) == 2 && args[0] == "status" && args[1] == "--json" {
-		status, err := manager.AuthStatus()
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "idev auth: %v\n", err)
-			return manager.ExitCode(err)
-		}
-		data, err := json.MarshalIndent(status, "", "  ")
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "idev auth: %v\n", err)
-			return 2
-		}
-		fmt.Println(string(data))
+	switch args[0] {
+	case "status":
+		return authStatus(args[1:])
+	case "migrate":
+		return authMigrate(args[1:])
+	case "confirm":
+		return authConfirm(args[1:])
+	case "-h", "--help":
+		fmt.Println(authUsage)
 		return 0
-	}
-	command, err := manager.AuthArgs(args)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "idev auth: %v\n", err)
+	case "login", "logout", "signin", "signout":
+		fmt.Fprintln(os.Stderr, "idev auth: read-only; run xtool auth directly, then idev auth status")
+		return 2
+	default:
+		fmt.Fprintf(os.Stderr, "idev auth: unknown command %q\n%s\n", args[0], authUsage)
 		return 2
 	}
-	if !manager.Xtool.Available() {
-		fmt.Fprintln(os.Stderr, "idev auth: xtool not found; run idev setup")
-		return 127
+}
+
+const authUsage = "Usage: idev auth <status|migrate|confirm> [--json]"
+
+func authStatus(args []string) int {
+	asJSON := false
+	for _, arg := range args {
+		switch arg {
+		case "--json":
+			asJSON = true
+		case "-h", "--help":
+			fmt.Println("Usage: idev auth status [--json]")
+			return 0
+		default:
+			fmt.Fprintf(os.Stderr, "idev auth status: unknown option %q\n", arg)
+			return 2
+		}
 	}
-	if err := manager.RunCommand(context.Background(), manager.Xtool.Path, command, manager.Xtool.Env, "",
-		os.Stdin, os.Stdout, os.Stderr, JSON); err != nil {
+	app := manager.New()
+	status, err := app.AuthStatus()
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "idev auth: %v\n", err)
-		return manager.ExitCode(err)
+		return app.ExitCode(err)
 	}
+	if asJSON {
+		return printAuthJSON(status)
+	}
+	fmt.Print(status.Raw)
 	return 0
 }

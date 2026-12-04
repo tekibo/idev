@@ -5,27 +5,60 @@ import (
 	"path/filepath"
 )
 
+// wrapper runs the pinned CocoaPods on the portable Ruby. It is self-relative
+// so a moved private root keeps working, and it adds exactly one Node preload:
+// the RN arm's platform gate when that arm is installed (it already carries
+// upstream's Expo scanner fix), otherwise the layer's node-linux.js.
 const wrapper = `#!/bin/sh
 set -eu
 SELF=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(dirname -- "$SELF")
-GEM_ROOT="$ROOT/gems"
-export LANG=C.UTF-8
-export LC_ALL=C.UTF-8
-export GEM_HOME="$GEM_ROOT"
-export GEM_PATH="$GEM_ROOT"
-export PATH="$GEM_ROOT/bin:$ROOT/react-native/bin:$ROOT/bin:$PATH"
+LAYER="$ROOT/cocoapods"
+export IDEV_HOME="$ROOT"
+export GEM_HOME="$LAYER/gems"
+export GEM_PATH="$LAYER/gems"
+export GEM_SPEC_CACHE="$ROOT/cache/cocoapods/specs"
+unset RUBYLIB BUNDLE_GEMFILE BUNDLER_SETUP
+export RUBYOPT="-r$LAYER/hooks/linux.rb"
 export COCOAPODS_DISABLE_STATS=1
 export CP_HOME_DIR="${CP_HOME_DIR:-$ROOT/cache/cocoapods}"
+case "${LANG:-}${LC_ALL:-}" in
+    *UTF-8*|*utf8*) ;;
+    *) export LANG=C.UTF-8 ;;
+esac
+PRELOAD="$LAYER/hooks/node-linux.js"
+if [ -f "$ROOT/react-native/tools/node-darwin.js" ]; then
+    PRELOAD="$ROOT/react-native/tools/node-darwin.js"
+fi
+case " ${NODE_OPTIONS:-} " in
+    *node-darwin.js*|*node-linux.js*) ;;
+    *) export NODE_OPTIONS="--require \"$PRELOAD\"${NODE_OPTIONS:+ $NODE_OPTIONS}" ;;
+esac
 APP_ROOT="$PWD"
-if [ -f "$APP_ROOT/../app.json" ]; then
-    APP_ROOT="$(cd "$APP_ROOT/.." && pwd)"
+if [ -f "$APP_ROOT/../app.json" ] || { [ "$(basename -- "$APP_ROOT")" = ios ] && [ -f "$APP_ROOT/../package.json" ]; }; then
+    APP_ROOT=$(CDPATH= cd -- "$APP_ROOT/.." && pwd)
 fi
 PATCH="$ROOT/react-native/expo/bin/patch-expo-autolinking.py"
 if [ -x "$PATCH" ] && [ -d "$APP_ROOT/node_modules" ]; then
-    python3 "$PATCH" "$APP_ROOT" || true
+    PYTHON="$ROOT/python/bin/python3"
+    if [ ! -x "$PYTHON" ]; then
+        echo "pod: private Python not installed at $PYTHON; run idev setup --python" >&2
+        exit 1
+    fi
+    "$PYTHON" "$PATCH" "$APP_ROOT" >/dev/null 2>&1 || true
 fi
-exec "$GEM_ROOT/bin/pod" "$@"
+SHIMS="$LAYER/shims"
+if [ -d "$ROOT/flutter/shims" ]; then
+    SHIMS="$SHIMS:$ROOT/flutter/shims"
+fi
+if [ -f "$APP_ROOT/node_modules/react-native/package.json" ] || [ -f "$APP_ROOT/node_modules/expo/package.json" ]; then
+    SHIMS="$SHIMS:$ROOT/react-native/bin:$ROOT/react-native/tools"
+fi
+if [ -d "$ROOT/xcode/bin" ]; then
+    SHIMS="$SHIMS:$ROOT/xcode/bin"
+fi
+export PATH="$SHIMS:$ROOT/bin:$LAYER/gems/bin:$LAYER/ruby/bin:$PATH"
+exec "$LAYER/ruby/bin/ruby" "$LAYER/gems/bin/pod" "$@"
 `
 
 func writeWrapper(path string) error {

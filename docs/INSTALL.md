@@ -49,9 +49,10 @@ This installs the shared toolchain and the private runtime:
 - the native runtime: git, OpenSSL, libimobiledevice, usbmuxd and the helpers
 - Swift
 - xtool
-- pymobiledevice3
+- a portable Python and the pymobiledevice3 venv made by it
 - rcodesign
 - ipsw
+- Node and Ruby
 
 The native runtime installs first. It is a prebuilt musl tree pinned by URL and
 SHA-256 in `sources.lock`; it needs no compiler, system headers or host
@@ -62,9 +63,11 @@ Repair one component at a time:
 ```bash
 idev setup --runtime
 idev setup --swift
+idev setup --node
 idev setup --xtool
 idev setup --xtool --source   # maintainer source build
 idev setup --apple-tools
+idev setup --python
 idev setup --pymobile
 idev setup --cocoapods
 idev setup --payloads
@@ -79,22 +82,55 @@ published one. Until the release publishes `xtool-linux-amd64.tar.gz` and
 `xtool-linux-arm64.tar.gz`, `idev setup --base` stops at the xtool step with
 that reason; the runtime and the other components still install.
 
+`--pymobile` installs the
+private Python first when it is absent, then creates the venv under
+`$IDEV_HOME/pymobile3-venv` with no system `python3`, `pip`, `venv` or package
+manager. An existing `$HOME/pymobile3-venv` symlink into the private root is
+honoured read-only, but setup never creates or modifies it.
+
+`idev setup --cocoapods` installs the shared CocoaPods layer:
+Homebrew portable Ruby 3.4.6, CocoaPods 1.16.2 and the gems pinned in
+`gems.lock` under `$IDEV_HOME/cocoapods`, plus the Linux hooks, shims, one Node
+preload and the `$IDEV_HOME/bin/pod` wrapper. It never calls a system `ruby`,
+`gem` or `bundle`; native gems use the private clang and the private native
+runtime's `make`. When an Expo project needs the autolinking patch, `pod` runs
+it with the private `$IDEV_HOME/python/bin/python3` and stops with that path if
+the interpreter is absent. It never falls back to a system `python3`.
+
 ## Auth state
 
 The first run moves the existing xtool token and pymobiledevice3 pairing records
 into `$IDEV_HOME/state` and keeps their hardcoded paths through a symlink or
-bind mount. It copies first, verifies `idev auth status --json`, swaps, verifies
-again, and rolls back on any difference. Keep the backup until you confirm.
+bind mount:
 
-idev never runs `xtool auth` login or logout during setup, update or repair. If
-`$IDEV_HOME` is not mounted, idev fails closed instead of showing a fresh login.
+```bash
+idev auth status --json   # before
+idev auth migrate         # copy -> verify -> swap -> verify, rollback on drift
+idev auth status --json   # same account, team and expiry
+idev auth confirm         # remove the backup when satisfied
+idev auth migrate --adopt # re-record the account after an intentional xtool login
+```
+
+The token stays at `~/.config/xtool/data/XTLAuthToken` for xtool and the
+pairing records stay at `~/.pymobiledevice3` for pymobiledevice3. The
+authoritative copies are `$IDEV_HOME/state/xtool` and
+`$IDEV_HOME/state/pymobiledevice3`; the backup stays under
+`$IDEV_HOME/state/auth-backup` until you confirm. idev never runs `xtool auth`
+login or logout during setup, update or repair. If `$IDEV_HOME` is not mounted,
+idev fails closed with the expected path instead of showing a fresh login.
+
+On a filesystem without symlinks, `idev auth migrate --bind` verifies the
+private copy and prints the host mount commands. The bind mount is a host-admin
+step; idev never runs `sudo`.
 
 ## Self-contained runtime
 
 The runtime installs under `$IDEV_HOME`. Nothing comes from the system:
 
 - Python for pymobiledevice3 and the helper scripts
-- Node for React Native, Expo and the JavaScript shells
+- Node for React Native, Expo and the JavaScript shells: the official
+  nodejs.org tarball for `x86_64` or `aarch64`, verified against the official
+  `SHASUMS256.txt` and installed at `$IDEV_HOME/node`
 - Ruby for the CocoaPods layer
 - git, OpenSSL, libimobiledevice, usbmuxd and the helpers
 

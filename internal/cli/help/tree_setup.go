@@ -28,11 +28,13 @@ func setupCommand() *Command {
 			opt("--base", "Install the self-contained base."),
 			opt("--runtime", "Install the private native runtime."),
 			opt("--swift", "Install private Swift."),
+			opt("--node", "Install private Node."),
 			opt("--xtool", "Install the prebuilt xtool."),
 			opt("--source", "Build xtool from the pinned source. Maintainer use."),
 			opt("--apple-tools", "Install the Darwin tools and OAM."),
-			opt("--pymobile", "Create the pymobiledevice3 venv."),
-			opt("--cocoapods", "Create the private CocoaPods tree."),
+			opt("--python", "Install the private portable Python."),
+			opt("--pymobile", "Create the pymobiledevice3 venv on the private Python."),
+			opt("--cocoapods", "Install portable Ruby and the pinned CocoaPods gem set."),
 			opt("--payloads", "Install the release payloads."),
 			opt("--rcodesign", "Install rcodesign."),
 			opt("--ipsw", "Install ipsw."),
@@ -92,13 +94,20 @@ func authCommand() *Command {
 	return &Command{
 		Name:        "auth",
 		Group:       "Setup",
-		Summary:     "Run xtool auth and read the account status.",
-		Usage:       "idev auth <args...>",
-		Passthrough: true,
-		Description: "Other auth arguments are passed to xtool. Use 'idev auth status --json' for the parsed account status.",
+		Summary:     "Read the account status and migrate auth state.",
+		Usage:       "idev auth <status|migrate|confirm> [--json]",
+		Description: "Auth is read-only: idev runs xtool auth status only and never logs in, logs out, rotates or rewrites the token. Migrate keeps a backup until idev auth confirm.",
 		Children: []*Command{
-			{Name: "status", Summary: "Show the account status as JSON.", Usage: "idev auth status --json", Options: []Option{
+			{Name: "status", Summary: "Show the account status as JSON.", Usage: "idev auth status [--json]", Options: []Option{
 				opt("--json", "Emit the parsed account status."),
+			}},
+			{Name: "migrate", Summary: "Move auth state under the private root.", Usage: "idev auth migrate [--bind] [--adopt] [--json]", Options: []Option{
+				opt("--bind", "Print the privileged bind-mount shim instead of a symlink."),
+				opt("--adopt", "Re-record the current account after an intentional login."),
+				opt("--json", "Emit the migration result as JSON."),
+			}},
+			{Name: "confirm", Summary: "Remove the migration backup.", Usage: "idev auth confirm [--json]", Options: []Option{
+				opt("--json", "Emit the removed path as JSON."),
 			}},
 		},
 	}

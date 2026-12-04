@@ -2,7 +2,7 @@ package cli
 
 import "fmt"
 
-const setupUsage = "Usage: idev setup [--flow <name>] [--no-expo] [--force] [--install-self] [--base] [--runtime] [--swift] [--xtool] [--source] [--apple-tools] [--pymobile] [--cocoapods] [--payloads] [--rcodesign] [--ipsw] [--swift-build] [--dry-run]"
+const setupUsage = "Usage: idev setup [--flow <name>] [--no-expo] [--force] [--install-self] [--base] [--runtime] [--swift] [--node] [--xtool] [--source] [--apple-tools] [--python] [--pymobile] [--cocoapods] [--payloads] [--rcodesign] [--ipsw] [--swift-build] [--dry-run]"
 
 type setupOptions struct {
 	force          bool
@@ -12,6 +12,7 @@ type setupOptions struct {
 	xtoolSource    bool
 	runtimeOnly    bool
 	appleToolsOnly bool
+	pythonOnly     bool
 	pymobileOnly   bool
 	cocoapodsOnly  bool
 	payloadsOnly   bool
@@ -39,6 +40,8 @@ func parseSetupOptions(args []string) (setupOptions, bool, error) {
 			options.runtimeOnly = true
 		case "--apple-tools":
 			options.appleToolsOnly = true
+		case "--python":
+			options.pythonOnly = true
 		case "--pymobile":
 			options.pymobileOnly = true
 		case "--cocoapods":
@@ -47,7 +50,7 @@ func parseSetupOptions(args []string) (setupOptions, bool, error) {
 			options.payloadsOnly = true
 		case "--base":
 			options.baseOnly = true
-		case "--rcodesign", "--ipsw", "--swift-build":
+		case "--rcodesign", "--ipsw", "--swift-build", "--node":
 			options.b8 = append(options.b8, arg)
 		case "--dry-run":
 			options.dryRun = true

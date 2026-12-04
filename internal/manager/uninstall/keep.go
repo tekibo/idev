@@ -25,5 +25,8 @@ func resolveKeep(components []Component, requested []string) (map[string]bool, e
 	if keep["xtool"] {
 		keep["swift"] = true
 	}
+	if keep["pymobiledevice3"] {
+		keep["python"] = true
+	}
 	return keep, nil
 }

@@ -16,8 +16,10 @@ without installing. `--no-bundler` skips Metro; `--binary` installs an existing
 `.app` or `.ipa`.
 
 `idev expo start` runs Metro with the idev adapter. The Expo CLI is the project's
-own local CLI, not a global install. The adapter sets the private Swift, Darwin
-SDK, CocoaPods, and React Native environment.
+own local CLI, not a global install. The adapter sets the private Swift, Node,
+Darwin SDK, CocoaPods, and React Native environment. `idev expo` and `idev rn`
+run the project CLI with `$IDEV_HOME/node/bin/node`; a missing private Node
+fails with that path.
 
 ## Bare React Native
 
@@ -38,6 +40,7 @@ idev rn log-ios
 `idev help rn` for the current flags. The manager sets:
 
 - `IDEV_HOME`
+- `IDEV_NODE`
 - `IDEV_APPLE_TOOLS`
 - `IDEV_SWIFT_BIN`
 - `DARWIN_SDK_BUNDLE`
@@ -50,8 +53,10 @@ idev pod install
 idev pod update
 ```
 
-The project's CocoaPods runs with the private gem tree and the Expo autolinking
-patch. No system gem install.
+The project's CocoaPods runs on portable Ruby with the private pinned gem tree,
+the Linux hooks and shims, one Node preload, and the Expo autolinking patch. The
+patch uses the private `$IDEV_HOME/python/bin/python3`; a missing interpreter
+stops `pod` with that path. No system Ruby, gem, Bundler or `python3` is used.
 
 ## Rules
 
