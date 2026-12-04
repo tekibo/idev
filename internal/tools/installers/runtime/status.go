@@ -32,7 +32,7 @@ func Inspect(cfg config.Config) Status {
 	status := Status{
 		Root:       cfg.RuntimeRoot(),
 		Socket:     cfg.UsbmuxdSocketAddress(),
-		HostSocket: isFile("/var/run/usbmuxd"),
+		HostSocket: config.SocketLive("/var/run/usbmuxd"),
 	}
 	report, err := LoadReport(cfg)
 	if err != nil {

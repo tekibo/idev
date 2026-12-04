@@ -41,7 +41,7 @@ func runtimeSocketCheck(cfg config.Config) Check {
 		Hint:      "plug in a device; or run idev runtime usbmuxd in another terminal",
 	}
 	switch {
-	case config.IsFile("/var/run/usbmuxd"):
+	case config.SocketLive("/var/run/usbmuxd"):
 		check.Status = system.StatusOK
 		check.Detail = "host socket /var/run/usbmuxd"
 	case cfg.UsbmuxdSocketAddress() != "":
