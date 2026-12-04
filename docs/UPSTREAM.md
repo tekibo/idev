@@ -186,7 +186,7 @@ port.
 | `payloads/apple-tools/tools/compile-app-icon.sh` | Resolve the SDK from `DARWIN_SDK_BUNDLE`; take the platform from the app; handle `.brandassets`. |
 | `payloads/apple-tools/device-run.sh` | Keep the upstream build, icon, install order. Use the apple-tools root for `tools/compile-app-icon.sh` and `tools/lldb-ios-shadow.sh`. |
 | `payloads/apple-tools/tools/host-manifests.py` | Keep the transitive build-host rewrite. |
-| `payloads/apple-tools/tools/asc.py` | Prefer `DARWIN_SDK` for sdk-free, else `DARWIN_SDK_BUNDLE`; run through the private pymobiledevice3 venv. Keep the capability grants. |
+| `payloads/apple-tools/tools/asc.py` | Prefer `DARWIN_SDK` for sdk-free, else `DARWIN_SDK_BUNDLE`; run through the private pymobiledevice3 venv. Keep the capability grants and `stamp-sdk`. |
 | `payloads/apple-tools/tools/provision-dev.py` | Run through the private pymobiledevice3 venv. |
 | `payloads/apple-tools/tools/ipad-screen.py` | Read `IPAD_SCREEN_CONFIG` and `IPAD_SCREEN_STATE`; install under `IPAD_SCREEN_BIN`; substitute the unit placeholders. Tailscale is userspace by default. |
 | `payloads/apple-tools/tools/ipad-screen.sh` | Use the private pymobiledevice3 interpreter; default config/state under `$IDEV_HOME`. |
@@ -279,6 +279,8 @@ product surface needs them.
 | Self-contained | install on a host with no extra packages; no `sudo`; no writes outside `$IDEV_HOME`; host-floor report |
 | Auth | before/after every phase: `idev auth status --json` same account/team/expiry; token hash unchanged; pairing records unchanged; no login prompt. Fixture gate: `/tmp/opencode/idev-auth-gate.sh`. Real-token manual gate recorded before and after the release. |
 | apple-tools | Darwin tools build, OAM build, SDK patch |
+| App Store Connect | offline `idev asc test-identity` grants the requested push, Sign in with Apple and Associated Domains; `idev asc validate` passes the capability checks; `idev asc stamp-sdk` rewrites a fixture Mach-O; no real account call |
+| host manifests | `idev host-manifests --self-test`; a transitive host-gated package is rewritten by path override and `swift build` succeeds |
 | SwiftUI | build, run, ship, device-run |
 | RN | pod install, build, run, Metro, install, launch; xcarchive and simulator flags |
 | Expo | run:ios, Metro URL and QR |

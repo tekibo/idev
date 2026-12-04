@@ -88,12 +88,33 @@ reason. `idev build --json` reports the kind, arm, and command without building.
 | Component | Purpose |
 |---|---|
 | `apple-tools` | SwiftUI, shipping, device-run, Darwin tools, SDK-free, simview, machoload, iPad viewer, `build-project` |
+| `asc` | App Store Connect identity, capability grants, offline validation and upload |
+| `host-manifests` | SwiftPM host-manifest rewrite for direct and transitive dependencies |
 | `xtool` | Signing, provisioning, and device install |
 | `pymobiledevice3` | Device transport and the iPad viewer, in a venv made by the private Python |
 | `rcodesign` | Code signing helper |
 | `ipsw` | IPSW downloads and inspection |
 | `CocoaPods` | Portable Ruby, pinned gems, `linux.rb`, shims, one Node preload, the private-Python Expo patch and the `pod` wrapper |
 | `Agent skill` | Embedded `idev` skill in `$IDEV_HOME/skills/idev` |
+
+## App Store Connect signing
+
+`idev asc identity` enables on the app's bundle ID the capabilities its
+`ASC_ENTITLEMENTS_PATH` requests: `PUSH_NOTIFICATIONS`, `APPLE_ID_AUTH` and
+`ASSOCIATED_DOMAINS`. It recreates the profile when a grant is new, then signs
+with the granted push environment. The local TEST identity grants the same
+capabilities, so `idev asc test-identity` and `idev asc validate` exercise
+push, Sign in with Apple and Associated Domains offline. A real App Store
+identity still needs an Apple account; no ASC call is made by the offline
+checks.
+
+## SwiftPM host manifests
+
+`idev host-manifests <package>` answers host tests in `Package.swift` as on a
+Mac. A direct dependency is declared by path in place of its URL; a
+dependency of a dependency is copied into `.host-manifests/<name>` and
+declared by a path override in the root manifest, keeping its binary URLs and
+checksums. Refusals roll the package back unchanged.
 
 ## Paths
 
