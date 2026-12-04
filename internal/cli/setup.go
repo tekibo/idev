@@ -57,8 +57,8 @@ func setupCommand(args []string) int {
 		fmt.Fprintln(os.Stderr, "idev setup: --json requires --base --dry-run")
 		return 2
 	}
-	if !dryRun && !requireHostFloor() {
-		return 1
+	if code := setupAuthPreflight(dryRun); code != 0 {
+		return code
 	}
 	if !setupMigrate(dryRun) {
 		return 1
