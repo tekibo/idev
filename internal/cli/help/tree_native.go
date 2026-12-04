@@ -36,6 +36,8 @@ func podCommand() *Command {
 		Summary:     "Run the private CocoaPods wrapper.",
 		Usage:       "idev pod [args...]",
 		Passthrough: true,
+		Description: "Uses the private Ruby and pinned gems. The Expo autolinking patch uses " +
+			"$IDEV_HOME/python/bin/python3 and fails with that path when the interpreter is absent.",
 	}
 }
 

@@ -23,8 +23,10 @@
   `idev doctor` expose the component and both versions.
 - CocoaPods layer: `idev setup --cocoapods` installs portable Ruby 3.4.6,
   CocoaPods 1.16.2 and the pinned gem set under `$IDEV_HOME/cocoapods`, with
-  upstream's `linux.rb`, shims and one Node preload. No system Ruby, `gem` or
-  Bundler is used, and `idev doctor` reports both versions.
+  upstream's `linux.rb`, shims and one Node preload. The Expo autolinking patch
+  runs on the private Python and fails with its path when that is absent. No
+  system Ruby, `gem`, Bundler or `python3` is used, and `idev doctor` reports
+  both versions.
 - App Store Connect: `idev asc identity` enables the push, Sign in with Apple
   and Associated Domains capabilities the app requests and recreates the
   profile; the TEST identity grants the same set, so offline validation passes.

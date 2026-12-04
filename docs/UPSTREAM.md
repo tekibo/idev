@@ -197,7 +197,7 @@ port.
 | `payloads/kmp/build-framework.sh` | Require `IDEV_HOME` and `DARWIN_SDK_BUNDLE`; cache under `$IDEV_HOME/cache/kmp`; keep `KONAN_DATA_DIR`. |
 | `payloads/kmp/build-app.sh` | Build the app through the RN/xcode routing table; never the generic path for an RN app. |
 | `payloads/xcode/` | sweetpad, `linux-bin`, `xcbuild`, `xcarchive`, `xcframework`; own SDK view; no mutation of the RN SDK. |
-| `internal/tools/installers/cocoapods/` | Portable Ruby + `gems.lock`; no system Ruby, `gem` or Bundler; `linux.rb`, `node-linux.js`, shims; one Node preload; RN wrapper and Expo patch. |
+| `internal/tools/installers/cocoapods/` | Portable Ruby + `gems.lock`; no system Ruby, `gem`, Bundler or `python3`; `linux.rb`, `node-linux.js`, shims; one Node preload; RN wrapper and private-Python Expo patch. |
 | `internal/manager/auth/` | `xtool auth status` only; never login/logout; fail closed when the state target is absent. |
 | `internal/platform/config/state_env.go` | Auth and pairing paths are exposed through the symlink/bind mount; do not change `HOME` for xtool. |
 | `payloads/react-native/` | Never sync from upstream. Never change its install root. |

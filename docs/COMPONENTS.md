@@ -67,7 +67,7 @@ reason. `idev build --json` reports the kind, arm, and command without building.
 | `pymobiledevice3` | Device transport and the iPad viewer, in a venv made by the private Python |
 | `rcodesign` | Code signing helper |
 | `ipsw` | IPSW downloads and inspection |
-| `CocoaPods` | Portable Ruby, pinned gems, `linux.rb`, shims, one Node preload and the `pod` wrapper |
+| `CocoaPods` | Portable Ruby, pinned gems, `linux.rb`, shims, one Node preload, the private-Python Expo patch and the `pod` wrapper |
 | `Agent skill` | Embedded `idev` skill in `$IDEV_HOME/skills/idev` |
 
 ## App Store Connect signing
