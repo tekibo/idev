@@ -5,15 +5,13 @@ import (
 	"os"
 
 	helptree "github.com/tekibo/idev/internal/cli/help"
-	"github.com/tekibo/idev/internal/manager"
 )
 
 // dispatch runs one parsed command.
 func dispatch(args []string) int {
 	switch args[0] {
 	case "version", "-v", "--version":
-		fmt.Printf("idev %s\n", manager.New().Version())
-		return 0
+		return Version()
 	case "setup":
 		return Setup(args[1:])
 	case "next":
