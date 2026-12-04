@@ -28,7 +28,9 @@ come from one command.
 - **One toolchain, separate arms.** The RN arm keeps idev's PIF and Swift Build
   engine; the xcode arm adds sweetpad Swift Build, `xcodebuild`, `xcarchive`,
   `xcframework`, Carthage, XcodeGen and Tuist; Flutter, KMP, .NET, Rust and the
-  shells have their own arms.
+  shells have their own arms. The RN arm is protected: Expo and React Native
+  never route through the generic `xcodebuild`, `xcbuild` or sweetpad path, and
+  the xcode arm never mutates the SDK view the RN arm overlays.
 - **Know the next step.** `idev next` reads the host and prints what to run next.
   `idev doctor` shows the full report, including the host floor and the auth gate.
 - **Real devices.** Build, sign, install, and launch on a USB iPhone or iPad.
@@ -86,7 +88,7 @@ verifies the release SHA-256 and writes `~/.local/bin/idev`; set
 | KMP | `idev kmp` |
 | Xcode tools | `idev setup --xcode`, `idev setup --xcode-tools` |
 | Devices | `idev devices`, `idev install-app`, `idev launch-app` |
-| Apple account | `idev auth status`, `idev auth login` |
+| Apple account (read-only) | `idev auth status` |
 | iPad viewer | `idev ipad-screen start`, `idev ipad-screen status` |
 | Ship | `idev ship`, `idev ship-mac`, `idev asc`, `idev ips-symbolicate` |
 | Updates | `idev update check`, `idev update apply --all`, `idev update clean` |
@@ -138,6 +140,7 @@ reports a stale copy.
 - [Coding standards](CODING_STANDARDS.md)
 - [Glossary](GLOSSARY.md)
 - [Decisions](docs/adr/)
+- [Agent configuration](docs/agents/)
 
 ## Credits
 

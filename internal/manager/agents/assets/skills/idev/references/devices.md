@@ -45,12 +45,12 @@ pymobiledevice3 venv.
 
 ```bash
 idev auth status --json
-idev auth login
 ```
 
-`status` prints the parsed account state; `login` passes through to xtool. The
-token never displays. Never ask the user for their Apple ID password or 2FA code
-in chat.
+`status` prints the parsed account state; the token never displays. idev auth is
+read-only: never run `xtool auth` login or logout, and never rotate or rewrite
+the token. The user signs in through xtool directly only when needed. Never ask
+the user for their Apple ID password or 2FA code in chat.
 
 ## Rules
 
