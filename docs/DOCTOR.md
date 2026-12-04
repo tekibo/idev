@@ -1,20 +1,33 @@
 # `idev doctor`
 
-`idev doctor` inspects the host, the private runtime, the auth state, the arms,
-and the current project. It is read-only.
+`idev doctor` inspects the host floor, the private runtime, the auth state, the
+arms, and the current project. It is read-only.
 
 ## Output
 
 Text output groups checks by class and prints `ok`, `WARN`, or `FAIL`, followed
 by the next command. `idev doctor --json` is the stable machine-readable form.
+
+The top-level fields are:
+
+| Field | Meaning |
+|---|---|
+| `version` | CLI version |
+| `home` | `$IDEV_HOME` |
+| `distro` | host distribution name |
+| `host_floor` | `host`, `distro`, `ok`, and the host-floor `checks` (omitted with `--private`) |
+| `checks` | every host, private, and project check |
+| `summary` | counts by status |
+
 Each check includes `id`, `class`, `status`, `fixable_by`, `detail`, `hint`,
-`package`, and `critical`.
+and `critical`. The legacy `manager` and `system_plan` fields are gone: there is
+no package plan to report.
 
 ## What it checks
 
 | Area | Examples |
 |---|---|
-| Host floor | glibc, `/bin/sh`, coreutils, USB access |
+| Host floor | Linux, architecture, glibc, `/bin/sh`, coreutils, USB access |
 | Private runtime | Swift, Node (with its version), Python, Ruby, git, OpenSSL, libimobiledevice, usbmuxd |
 | Auth state | xtool token, token hash, pairing records, `idev auth status` |
 | Shared toolchain | xtool, pymobiledevice3, CocoaPods, rcodesign, ipsw |
@@ -37,7 +50,8 @@ lock pin, fails the check with the expected path.
 - USB access for a connected device
 
 It does not print a package command and it never runs `sudo`. A missing item is
-a host problem, not an idev install step.
+a host problem, not an idev install step. `idev setup` stops before writing when
+a floor item is missing.
 
 ## Auth gate
 
@@ -54,4 +68,5 @@ lines are advice.
 ## Next
 
 `idev next` is the shorter setup view: it prints only the steps and the one
-command to run next. Use it before retrying a failed command.
+command to run next. A missing host-floor item shows as `idev system plan`, not
+a package command. Use it before retrying a failed command.

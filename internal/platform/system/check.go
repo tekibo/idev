@@ -1,7 +1,7 @@
-// Package system probes system dependencies and builds the exact package plan.
+// Package system reports the host floor required by idev.
 package system
 
-// Check is one system dependency.
+// Check is one host-floor item.
 type Check struct {
 	ID        string `json:"id"`
 	Class     string `json:"class"`
@@ -9,7 +9,6 @@ type Check struct {
 	FixableBy string `json:"fixable_by"`
 	Detail    string `json:"detail"`
 	Hint      string `json:"hint"`
-	Package   string `json:"package,omitempty"`
 	Version   string `json:"version,omitempty"`
 	Critical  bool   `json:"critical"`
 }
@@ -22,12 +21,13 @@ const (
 )
 
 // Class values.
-const ClassSystem = "system"
+const ClassHost = "host"
 
 // Fix owners.
 const (
 	FixUser = "user"
 	FixIdev = "idev"
+	FixHost = "host"
 )
 
 // OK reports a passing check.

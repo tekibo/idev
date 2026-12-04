@@ -45,8 +45,8 @@ func Build(cfg config.Config, projectDir string) Plan {
 	}
 	info := project.Detect(projectDir)
 	steps := []Step{
+		hostStep(report),
 		sourceStep(cfg),
-		systemStep(report),
 		baseStep(cfg, checks),
 		sdkStep(checks),
 		appleToolsStep(checks),
