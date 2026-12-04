@@ -179,6 +179,10 @@
         "sha256": "9f608c142e0e38a78957d0661ba1dfaf0b6fb37184cfaa4b9a0aa57af6184282"
       }
     },
+    "nativescript": {
+      "repo": "https://github.com/NativeScript/ios.git",
+      "commit": "1947334ef7400d05eba37982ac21c50cda5e1688"
+    },
     "games": {
       "godot": {
         "version": "4.7.2",

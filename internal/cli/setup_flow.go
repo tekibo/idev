@@ -24,6 +24,8 @@ func takeFlowSelection(args []string) (manager.FlowSelection, []string, bool, er
 		case "--no-expo":
 			selection.Expo = false
 			expoSet = true
+		case "--nativescript":
+			selection.Flows = append(selection.Flows, "nativescript")
 		default:
 			rest = append(rest, args[index])
 		}

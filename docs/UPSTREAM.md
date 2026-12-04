@@ -79,6 +79,7 @@ from `x86sim/x86sim` `tools/dev/pins.toml`; the exact values live in
 | native runtime base | Alpine `3.22` packages, `edge/community` usbmuxd, per-arch URLs and SHA-256 in `sources.lock` |
 | CocoaPods | `1.16.2` + `gems.lock`; `1.17.0` is a later bump |
 | Rust | `1.100.0` toolchain; rustup `1.29.3` bootstrap per host arch |
+| NativeScript | `NativeScript/ios` `1947334ef7400d05eba37982ac21c50cda5e1688` (runtime 9.1 metadata generator); app runtime via the project's `NativeScript/ios-spm` package |
 | sweetpad | `0.1.29` |
 | Kotlin/Native | `2.3`/`2.4` x86_64 LLVM and libffi digests and the `2.4.21` aarch64 distribution, pinned in `payloads/kmp/build-framework.sh` from the x86sim pin set; the JDK and Gradle wrapper are external |
 | XcodeGen | `2.49.0` |
@@ -158,13 +159,13 @@ to run it, so it ships.
 | Rust | `rust/` | `payloads/rust/` | `$IDEV_HOME/rust` |
 | Games | `shells/godot/`, `shells/unity/` | `payloads/games/` | `$IDEV_HOME/games` |
 | Shells | `shells/` | `payloads/shells/` | `$IDEV_HOME/shells` |
+| NativeScript | `shells/nativescript/` | `payloads/shells/nativescript/` | `$IDEV_HOME/shells/nativescript` |
 
 The shell recipes are idev-owned Go on top of the xcode arm payload:
 `tools/buildproject/shells.py` and `detect.py` remain the reference for what
 `cap add/sync` and `cordova prepare` do. The Capacitor and Cordova CLIs come
 from `payloads/shells/package-lock.json` (version, registry URL, integrity);
 upstream's samples are not copied.
-
 React Native and Expo never sync from upstream. The RN arm is protected:
 it uses its own PIF engine, Swift Build, `xcodebuild` shim and environment.
 The xcode arm does not enter the RN `PATH` or mutate the SDK view the RN arm
@@ -256,6 +257,7 @@ port.
 | `payloads/kmp/build-framework.sh` | Require `IDEV_HOME` and `DARWIN_SDK_BUNDLE`; cache and `KONAN_DATA_DIR` under `$IDEV_HOME/cache/kmp`; download with the private Python and keep the pinned LLVM/libffi digests; the JDK is external. |
 | `payloads/kmp/build-app.sh` | Ship through `apple-tools/ship.sh` under the Swift Build environment (no `DEVELOPER_DIR`); copy the dependency Compose resources into the `.app`; a KMP xtool app routes here, never through the generic xtool build or an RN path. |
 | `payloads/xcode/` | sweetpad, `linux-bin`, `xcbuild`, `xcframework`, `build-project`; own SDK view; no mutation of the RN SDK. |
+| `payloads/shells/nativescript/` | Private Node/Python/CocoaPods paths; metadata generator from the NativeScript/ios pin; `fix-project.py` Swift/arm64 fixes; xcode arm build. |
 | `payloads/rust/` | Private rustup and targets; SDK and clang from `$IDEV_HOME`; standalone xcrun; `build.py` on private Python. |
 | `payloads/games/` | Godot export reads the idev-installed editor/template (no in-script download); the Unity driver takes the external `UNITY_EDITOR`, keeps `fix-project.py` and the `libtool` stand-in, and never installs Unity. |
 | `internal/tools/installers/cocoapods/` | Portable Ruby + `gems.lock`; no system Ruby, `gem`, Bundler or `python3`; `linux.rb`, `node-linux.js`, shims; one Node preload; the private Node bin on the wrapper PATH; RN wrapper and private-Python Expo patch. |
@@ -295,6 +297,7 @@ port.
 | device-run | `idev device-run ...` | exists |
 | iPad viewer | `idev ipad-screen ...` | exists |
 | Flutter | `idev flutter setup|build|ship ...` | exists |
+| NativeScript | `idev nativescript setup|prepare|build|doctor ...` | exists |
 | CocoaPods | `idev pod ...` | exists |
 | SDK | `idev sdk ...` | exists |
 | LSP | `idev lsp ...` | exists |
@@ -345,6 +348,7 @@ product surface needs them.
 | xcode arm | Xcode project, CocoaPods workspace, extensions, Swift packages, archive/exportArchive, xcframework |
 | xcode-tools | Carthage, XcodeGen, Tuist generate and build |
 | Flutter | setup, build, ship; Runner resources phase and no-extension plan; pod-only plugins through the shared CocoaPods layer and xcode arm; weak load/import rewrite; app extensions; device-only |
+| NativeScript | setup, prepare (`platforms/ios`, metadata generator, project fixes), build through the xcode arm |
 | KMP | link one framework with a JDK and a real project; dependency Compose resources from `<target>AggregateResources` reach the framework and the `.app`; `idev kmp build-app --device` and `idev build`; simulator `.app` builds, install is build-only without a booted simulator |
 | External arms | .NET, Rust, shells: setup, build, run where upstream verified |
 | Multi-platform | tvOS device if available; watchOS/visionOS build + sign; simulators |

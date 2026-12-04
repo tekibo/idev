@@ -88,6 +88,12 @@ cat > "$OUT/manifest.json" <<EOF
       "sha256": "$(sha "rust-$VERSION.tar.gz")",
       "pin_source": "idev"
     },
+    "nativescript": {
+      "version": "$APPLE_DEV",
+      "url": "nativescript-$VERSION.tar.gz",
+      "sha256": "$(sha "nativescript-$VERSION.tar.gz")",
+      "pin_source": "apple-dev"
+    },
     "games": {
       "version": "$VERSION",
       "url": "games-$VERSION.tar.gz",

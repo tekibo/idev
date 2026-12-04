@@ -78,6 +78,13 @@ idev never installs or licenses Unity.
 `private.pod` runs the private wrapper and reports the installed Ruby and
 CocoaPods versions next to the pin.
 
+`private.nativescript` reports the NativeScript payload, private Node, Python,
+pod wrapper, the CocoaPods `xcodeproj` gem, the xcode arm and the metadata
+generator. The arm is optional; a missing prerequisite is a WARN with the
+`idev setup --flow nativescript` or `idev nativescript setup --generator`
+hint. The check version is the pinned `NativeScript/ios` commit, and a built
+generator shows the first line of its `provenance.txt` (source and compiler).
+
 `private.multi_platform` compares the registered SDK's
 `darwin-sdk-version.txt` with
 `epoch=6,darwinTools=1.2.0-x86sim.1,oam=1.4.1`, lists the missing platforms

@@ -39,6 +39,11 @@ games_version=$(jq -r '.components.games.version // empty' "$MANIFEST")
 jq -e '.components.rust | length > 0' "$MANIFEST" >/dev/null || fail "rust payload is missing"
 rust_version=$(jq -r '.components.rust.version // empty' "$MANIFEST")
 [ "$rust_version" = "$(jq -r '.version' "$MANIFEST")" ] || fail "rust payload version $rust_version does not match the release"
+
+nativescript_version=$(jq -r '.components.nativescript.version // empty' "$MANIFEST")
+[ "$nativescript_version" = "$(jq -r '.apple_dev.commit' "$LOCK")" ] ||
+    fail "nativescript payload version $nativescript_version does not match the apple-dev pin"
+[ -n "$(jq -r '.components.nativescript.url // empty' "$MANIFEST")" ] || fail "nativescript payload is missing"
 jq -e '.components["xcode-tools"] | length > 0' "$MANIFEST" >/dev/null || fail "xcode-tools payload is missing"
 xtools_version=$(jq -r '.components["xcode-tools"].version // empty' "$MANIFEST")
 [ "$xtools_version" = "$(jq -r '.version' "$MANIFEST")" ] || fail "xcode-tools payload version $xtools_version does not match the release"

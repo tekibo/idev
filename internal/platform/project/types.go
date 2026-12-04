@@ -10,6 +10,7 @@ const (
 	Flutter      Kind = "flutter"
 	Expo         Kind = "expo"
 	ReactNative  Kind = "react-native"
+	NativeScript Kind = "nativescript"
 	KMP          Kind = "kmp"
 	Dotnet       Kind = "dotnet"
 	Rust         Kind = "rust"
@@ -93,6 +94,8 @@ func LabelFor(kind Kind) string {
 		return "Expo"
 	case ReactNative:
 		return "React Native"
+	case NativeScript:
+		return "NativeScript"
 	case KMP:
 		return "Kotlin Multiplatform"
 	case Dotnet:
