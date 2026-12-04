@@ -160,8 +160,10 @@ The native runtime pins are idev-owned. `sources.lock` lists every Alpine
 package URL and SHA-256 for `amd64` and `arm64`; the package set is a prebuilt
 musl tree, not an upstream source build. Refresh it only as a deliberate pin
 bump and run `scripts/check-manifest` afterward. Prebuilt xtool archives are
-release artifacts: when they are absent, the manifest records the exact blocked
-reason instead of advertising the source archive as prebuilt.
+release artifacts: `scripts/build-xtool-prebuilt` builds them with the pinned
+Swift toolchain and bundles the Swift runtime and the other non-glibc shared
+libraries. `scripts/write-manifest` requires both archives and records real
+URLs and SHA-256 values; it never advertises the source archive as prebuilt.
 
 sweetpad's Linux CLI is pinned in `sources.lock` (`idev.sweetpad`) by version and
 per-architecture URL and SHA-256; `payloads/xcode` is a separate idev release
@@ -321,7 +323,7 @@ product surface needs them.
 | machoload | `machoload/build.sh` when its source changes |
 | iPad viewer | `idev ipad-screen install` under a temporary `IDEV_HOME`; start/status needs Tailscale and an iPad |
 | Native runtime | install from pinned packages into a temp root; `git`, `openssl`, `libimobiledevice`, `usbmuxd` and helper probes; SwiftPM fetch of a local git fixture through private git; `idev devices` with no device and a private socket; `aarch64` pins are SHA-verified, execution is build-only on an amd64 host |
-| xtool | prebuilt install and `xtool --version` pin match for amd64 and arm64; source build remains the maintainer path; the release artifact is currently blocked |
+| xtool | prebuilt install and `xtool --version` pin match for amd64 and arm64, from the release archive with the bundled Swift runtime; source build remains the maintainer path |
 | Updates | `idev update check` lists every component; apply from a local manifest |
 
 The RN and auth checks are mandatory. A port that breaks either is wrong.

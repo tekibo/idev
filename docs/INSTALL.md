@@ -3,8 +3,9 @@
 `idev` installs a self-contained iOS toolchain on Linux. Everything lives under
 `$IDEV_HOME`; no system packages and no `sudo`.
 
-> This page describes the self-contained 1.0 contract. Until 1.0 ships, some
-> steps are still landing; the current release is 0.1.0.
+> `1.0.0` is the self-contained base release. It installs the private runtime,
+> the prebuilt xtool archives for `x86_64` and `aarch64`, and the project arms
+> from a pinned release manifest.
 
 ## Install the CLI
 
@@ -14,6 +15,11 @@ curl -fsSL https://github.com/tekibo/idev/releases/latest/download/install.sh | 
 
 The installer verifies the release SHA-256 and writes `~/.local/bin/idev`.
 `IDEV_INSTALL_DIR` changes the destination.
+
+The bootstrap script needs `curl` or `wget`; that downloader is the only host
+tool outside the floor. A host with neither can download
+`idev-linux-<arch>.tar.gz` and `SHA256SUMS` with its own tool, verify the sum
+and extract `idev`; the release and clean-host gates use that archive path.
 
 ```bash
 idev next
@@ -79,16 +85,41 @@ idev setup --rust
 ```
 
 `--dry-run` prints the plan without installing. `idev setup --xtool --dry-run`
-prints the exact missing prebuilt release artifact when the release has not
-published one. Until the release publishes `xtool-linux-amd64.tar.gz` and
-`xtool-linux-arm64.tar.gz`, `idev setup --base` stops at the xtool step with
-that reason; the runtime and the other components still install.
+prints the exact prebuilt archive, version and SHA-256. `scripts/build-release`
+fails before writing a manifest when either architecture archive is missing.
+
+## Release gate
+
+Maintainers assemble and validate a release locally:
+
+```bash
+scripts/build-release dist            # both xtool arches + every payload
+scripts/build-release --assemble dist # after the CI xtool matrix
+scripts/check-manifest dist
+IDEV_CLEAN_HOST_SDK=/path/to/darwin.artifactbundle \
+  scripts/check-clean-host dist
+```
+
+`check-clean-host` serves `dist/` over a local HTTP manifest and installs into
+a fresh root inside a minimal Debian container. It has no sudo, package manager
+or system runtime, then checks the auth fixture hashes, `idev doctor`,
+`idev update check` and `idev update apply --all`. The Swift compat archive is
+part of the release, so `swift --version` works without host libraries. A full
+C link (Swift build, native gems) still needs the host's glibc development
+headers and crt objects; on a minimal image the reactnative flow is recorded as
+`blocked` with that exact reason instead of being faked. If no container runner
+is available the script exits `3` with `blocked: no container runner`, so the
+row is recorded rather than skipped silently. The Darwin SDK is a user-supplied
+`Xcode.xip` build and is never redistributed; without it the SDK-dependent
+build rows stay `build-only`.
 
 `--pymobile` installs the
 private Python first when it is absent, then creates the venv under
 `$IDEV_HOME/pymobile3-venv` with no system `python3`, `pip`, `venv` or package
-manager. An existing `$HOME/pymobile3-venv` symlink into the private root is
-honoured read-only, but setup never creates or modifies it.
+manager. The wheel set is hash-locked per architecture and installed with
+`pip install --require-hashes --no-deps`; an unlisted wheel fails closed. An
+existing `$HOME/pymobile3-venv` symlink into the private root is honoured
+read-only, but setup never creates or modifies it.
 
 `idev setup --cocoapods` installs the shared CocoaPods layer:
 Homebrew portable Ruby 3.4.6, CocoaPods 1.16.2 and the gems pinned in

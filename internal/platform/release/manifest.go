@@ -34,6 +34,35 @@ type Manifest struct {
 	Version    string               `json:"version"`
 	Components map[string]Component `json:"components"`
 	Blocked    map[string]Blocked   `json:"blocked,omitempty"`
+	Runtime    *Runtime             `json:"runtime,omitempty"`
+}
+
+// RuntimePackage is one pinned package in the self-contained native runtime.
+type RuntimePackage struct {
+	Name    string `json:"name"`
+	Version string `json:"version"`
+	Repo    string `json:"repo,omitempty"`
+	URL     string `json:"url"`
+	SHA256  string `json:"sha256"`
+}
+
+// RuntimeArch is the package set and musl loader for one architecture.
+type RuntimeArch struct {
+	Loader   string           `json:"loader"`
+	Packages []RuntimePackage `json:"packages"`
+}
+
+// RuntimeComponent is one logical component inside the native runtime.
+type RuntimeComponent struct {
+	Version string   `json:"version"`
+	Bins    []string `json:"bins"`
+}
+
+// Runtime is the self-contained native runtime shipped with the release.
+type Runtime struct {
+	Base       string                      `json:"base"`
+	Arch       map[string]RuntimeArch      `json:"arch"`
+	Components map[string]RuntimeComponent `json:"components"`
 }
 
 // Load reads a manifest from a URL or a local path.

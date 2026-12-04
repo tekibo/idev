@@ -21,7 +21,9 @@ func InstallCompat(cfg config.Config) error {
 		}
 		for name, target := range links {
 			path := filepath.Join(directory, name)
-			_ = os.Remove(path)
+			if _, err := os.Lstat(path); err == nil {
+				continue
+			}
 			if err := os.Symlink(filepath.Join("/usr/lib", target), path); err != nil {
 				return err
 			}

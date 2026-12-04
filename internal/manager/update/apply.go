@@ -27,6 +27,9 @@ func (s *Service) UpdateApply(ctx context.Context, component string, stdout, std
 	case "xtool":
 		_, err := s.Components.InstallXtool(ctx, true, false, stdout, stderr)
 		return err
+	case "xcode":
+		_, err := s.Components.InstallXcode(ctx, true, stdout, stderr)
+		return err
 	case "runtime":
 		_, err := s.Components.InstallRuntime(ctx, true, stdout)
 		return err
@@ -75,6 +78,11 @@ func (s *Service) UpdateApplyAll(ctx context.Context, stdout, stderr io.Writer) 
 	}
 	for _, update := range updates {
 		if update.Current || update.Component == "idev" {
+			continue
+		}
+		if update.Installed == "" {
+			// First install belongs to setup; update only reconciles what
+			// this root already owns.
 			continue
 		}
 		if err := s.UpdateApply(ctx, update.Component, stdout, stderr); err != nil {

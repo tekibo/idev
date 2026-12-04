@@ -65,7 +65,7 @@ func (s *Service) UpdateCheck() ([]Update, error) {
 		add(name, component.Version)
 		return nil
 	}
-	for _, name := range []string{"react-native", "apple-tools", "flutter", "kmp", "rust", "dotnet", "swift-build"} {
+	for _, name := range []string{"react-native", "apple-tools", "flutter", "kmp", "rust", "dotnet", "xcode", "swift-build"} {
 		if err := addManifest(name); err != nil {
 			return nil, err
 		}
@@ -81,7 +81,7 @@ func (s *Service) UpdateCheck() ([]Update, error) {
 	} else {
 		return nil, fmt.Errorf("release: component %s missing", xtoolName)
 	}
-	add("runtime", s.Config.Lock.Runtime.Base)
+	add("runtime", runtimeVersion(manifestFile, s.Config.Lock.Runtime.Base))
 	if err := addArch("rcodesign"); err != nil {
 		return nil, err
 	}
@@ -104,4 +104,13 @@ func (s *Service) UpdateCheck() ([]Update, error) {
 	}
 	sort.Slice(updates, func(i, j int) bool { return updates[i].Component < updates[j].Component })
 	return updates, nil
+}
+
+// runtimeVersion reports the runtime version the release pins. The embedded
+// lock is the same value; the manifest is authoritative when it carries it.
+func runtimeVersion(manifestFile release.Manifest, fallback string) string {
+	if manifestFile.Runtime != nil && manifestFile.Runtime.Base != "" {
+		return manifestFile.Runtime.Base
+	}
+	return fallback
 }

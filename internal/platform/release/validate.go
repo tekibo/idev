@@ -25,6 +25,39 @@ func validateManifest(manifest Manifest) error {
 			return fmt.Errorf("release: blocked component %s has no reason", name)
 		}
 	}
+	if manifest.Runtime != nil {
+		if err := validateRuntime(manifest.Runtime); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func validateRuntime(runtime *Runtime) error {
+	if runtime.Base == "" {
+		return fmt.Errorf("release: runtime base is empty")
+	}
+	if len(runtime.Arch) == 0 {
+		return fmt.Errorf("release: runtime has no architecture pins")
+	}
+	for arch, spec := range runtime.Arch {
+		if spec.Loader == "" || len(spec.Packages) == 0 {
+			return fmt.Errorf("release: runtime %s is incomplete", arch)
+		}
+		for _, pkg := range spec.Packages {
+			if pkg.Name == "" || pkg.Version == "" {
+				return fmt.Errorf("release: runtime %s has an unnamed package", arch)
+			}
+			if pkg.URL == "" || !validSUM(pkg.SHA256) {
+				return fmt.Errorf("release: runtime %s package %s is not pinned", arch, pkg.Name)
+			}
+		}
+	}
+	for name, component := range runtime.Components {
+		if component.Version == "" || len(component.Bins) == 0 {
+			return fmt.Errorf("release: runtime component %s is incomplete", name)
+		}
+	}
 	return nil
 }
 

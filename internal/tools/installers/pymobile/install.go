@@ -63,9 +63,17 @@ func Install(ctx context.Context, cfg config.Config, runner execx.Runner, force 
 	if !config.IsExec(venvPython) {
 		return Result{}, fmt.Errorf("%w: %s", ErrVenvMissing, venvPython)
 	}
+	lock, err := requirements(spec.Version)
+	if err != nil {
+		return Result{}, err
+	}
+	lockPath := filepath.Join(spec.Root, "requirements.lock")
+	if err := os.WriteFile(lockPath, lock, 0644); err != nil {
+		return Result{}, err
+	}
 	if err := runner.Run(execx.Command{
 		Name:   venvPython,
-		Args:   []string{"-m", "pip", "install", "pymobiledevice3==" + spec.Version},
+		Args:   []string{"-m", "pip", "install", "--require-hashes", "--no-deps", "-r", lockPath},
 		Env:    env,
 		Stdout: stdout,
 		Stderr: stderr,

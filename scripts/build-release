@@ -3,6 +3,11 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ASSEMBLE=0
+if [ "${1:-}" = "--assemble" ]; then
+    ASSEMBLE=1
+    shift
+fi
 OUT="${1:-$ROOT/dist}"
 CACHE="${IDEV_SYNC_CACHE:-/var/tmp/idev-sync}"
 VERSION=$(grep 'const Version =' "$ROOT/internal/platform/manifest/manifest.go" | cut -d'"' -f2)
@@ -21,8 +26,24 @@ for tool in xcodebuild xcbuild xcode-select xcrun build-project; do
     }
 done
 
-rm -rf "$OUT"
-mkdir -p "$OUT"
+if [ "$ASSEMBLE" -eq 0 ]; then
+    rm -rf "$OUT"
+    mkdir -p "$OUT"
+    if [ -n "${IDEV_XTOOL_PREBUILT_DIR:-}" ]; then
+        for arch in amd64 arm64; do
+            cp "$IDEV_XTOOL_PREBUILT_DIR/xtool-linux-$arch.tar.gz" "$OUT/"
+        done
+    else
+        for arch in ${IDEV_XTOOL_ARCHS:-amd64 arm64}; do
+            "$ROOT/scripts/build-xtool-prebuilt" "$OUT" "$arch"
+        done
+        for arch in ${IDEV_SWIFT_ARCHS:-amd64 arm64}; do
+            "$ROOT/scripts/build-swift-compat" "$OUT" "$arch" "${XTOOL_SYSROOT:-}"
+        done
+    fi
+else
+    mkdir -p "$OUT"
+fi
 
 build() {
     local arch="$1" dir="$OUT/idev-linux-$1"

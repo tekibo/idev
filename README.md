@@ -15,8 +15,8 @@ engines — lives there. It does not install system packages and never runs
 `sudo`. Setup, diagnostics, devices, shipping, updates, and coding-agent support
 come from one command.
 
-> This page describes the self-contained 1.0 contract. Until 1.0 ships, some
-> commands are still landing; the current release is 0.1.0.
+> `1.0.0` is the self-contained base release. The whole runtime installs under
+> `IDEV_HOME`; no system package, compiler or `sudo` is used.
 
 ## What it does
 

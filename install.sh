@@ -17,9 +17,20 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 cd "$tmp"
 
+download() {
+	if command -v curl >/dev/null 2>&1; then
+		curl -fsSL "$1" -o "$2"
+	elif command -v wget >/dev/null 2>&1; then
+		wget -qO "$2" "$1"
+	else
+		echo "install: needs curl or wget to download the release" >&2
+		exit 1
+	fi
+}
+
 echo "install: $BASE/$asset"
-curl -fsSL "$BASE/SHA256SUMS" -o SHA256SUMS
-curl -fsSL "$BASE/$asset" -o "$asset"
+download "$BASE/SHA256SUMS" SHA256SUMS
+download "$BASE/$asset" "$asset"
 sum="$(grep "  $asset\$" SHA256SUMS || true)"
 test -n "$sum" || { echo "install: $asset is not in SHA256SUMS" >&2; exit 1; }
 printf '%s\n' "$sum" | sha256sum -c -

@@ -28,12 +28,46 @@ jq -e '.components | length > 0' "$MANIFEST" >/dev/null || fail "no components"
 while IFS=$'\t' read -r name version url sha; do
     [ -n "$version" ] && [ -n "$url" ] || fail "$name has no version or URL"
     sha_ok "$sha" || fail "$name has no SHA-256"
+    case "$url" in
+        http://*|https://*) ;;
+        *)
+            if [ ! -f "$OUT/$url" ]; then
+                fail "$name artifact $url is missing"
+            elif ! printf '%s  %s\n' "$sha" "$OUT/$url" | sha256sum -c - >/dev/null 2>&1; then
+                fail "$name artifact $url does not match its SHA-256"
+            fi
+            ;;
+    esac
 done < <(jq -r '.components | to_entries[] | [.key, .value.version, .value.url, .value.sha256] | @tsv' "$MANIFEST")
+
+runtime=$(jq -r '.runtime.base // empty' "$MANIFEST")
+[ "$runtime" = "$(jq -r '.runtime.base' "$LOCK")" ] ||
+    fail "runtime base $runtime does not match the lock"
+for arch in amd64 arm64; do
+    loader=$(jq -r --arg arch "$arch" '.runtime.arch[$arch].loader // empty' "$MANIFEST")
+    count=$(jq -r --arg arch "$arch" '.runtime.arch[$arch].packages | length' "$MANIFEST")
+    [ -n "$loader" ] || fail "runtime $arch has no loader"
+    [ "$count" -gt 0 ] || fail "runtime $arch has no packages"
+    bad=$(jq -r --arg arch "$arch" '.runtime.arch[$arch].packages[]
+        | select((.url | startswith("https://") | not) or (.sha256 | test("^[0-9a-f]{64}$") | not))
+        | .name' "$MANIFEST")
+    [ -z "$bad" ] || fail "runtime $arch package unpinned: $bad"
+done
 
 source_pin=$(jq -r '.components["xtool-source"].version // empty' "$MANIFEST")
 [ "$source_pin" = "$PIN" ] || fail "xtool-source pin $source_pin does not match $PIN"
 
+SWIFT_VERSION=$(jq -r '.swift.version' "$ROOT/internal/platform/config/sources.json")
+for arch in amd64 arm64; do
+    version=$(jq -r --arg name "swift-compat-$arch" '.components[$name].version // empty' "$MANIFEST")
+    [ "$version" = "$SWIFT_VERSION" ] || fail "swift-compat-$arch version $version does not match $SWIFT_VERSION"
+done
+
 jq -e '.components.rust | length > 0' "$MANIFEST" >/dev/null || fail "rust payload is missing"
+for name in react-native apple-tools flutter kmp xcode dotnet rust swift-build idev-linux-amd64 idev-linux-arm64 swift-compat-amd64 swift-compat-arm64; do
+    jq -e --arg name "$name" '.components[$name] | length > 0' "$MANIFEST" >/dev/null ||
+        fail "release component $name is missing"
+done
 rust_version=$(jq -r '.components.rust.version // empty' "$MANIFEST")
 [ "$rust_version" = "$(jq -r '.version' "$MANIFEST")" ] || fail "rust payload version $rust_version does not match the release"
 for arch in amd64 arm64; do
@@ -45,12 +79,9 @@ done
 for arch in amd64 arm64; do
     name="xtool-$arch"
     version=$(jq -r --arg name "$name" '.components[$name].version // empty' "$MANIFEST")
-    if [ -n "$version" ]; then
-        [ "$version" = "$PIN" ] || fail "$name version $version does not match $PIN"
-    else
-        reason=$(jq -r --arg name "$name" '.blocked[$name].reason // empty' "$MANIFEST")
-        [ -n "$reason" ] || fail "$name is neither published nor blocked with a reason"
-    fi
+    [ "$version" = "$PIN" ] || fail "$name version $version does not match $PIN"
+    blocked=$(jq -r --arg name "$name" '.blocked[$name] // empty' "$MANIFEST")
+    [ -z "$blocked" ] || fail "$name is blocked; the release must publish it"
 done
 
 for arch in amd64 arm64; do
