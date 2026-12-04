@@ -30,6 +30,10 @@ lock_oam=$(jq -r '.apple_dev.oam_sha' "$LOCK")
 lock_rcs=$(jq -r '.apple_dev.rcodesign.version' "$LOCK")
 lock_ipsw=$(jq -r '.apple_dev.ipsw.version' "$LOCK")
 lock_stamp=$(jq -r '.apple_dev.sdk_stamp' "$LOCK")
+mp_xtool=$(jq -r '.apple_dev.multi_platform.xtool_sha' "$LOCK")
+mp_stamp=$(jq -r '.apple_dev.multi_platform.sdk_stamp' "$LOCK")
+mp_tools=$(jq -r '.apple_dev.multi_platform.darwin_tools.version' "$LOCK")
+mp_assetkit=$(jq -r '.apple_dev.multi_platform.assetkit.commit' "$LOCK")
 up_xtool=$(grep '^XTOOL_SHA=' "$SH" | cut -d= -f2-)
 up_oam=$(grep '^OAM_SHA=' "$SH" | cut -d= -f2-)
 up_rcs=$(grep '^RCODESIGN_VERSION=' "$SH" | cut -d= -f2)
@@ -45,6 +49,12 @@ printf '  %-12s %s -> %s\n' oam "$lock_oam" "$up_oam"
 printf '  %-12s %s -> %s\n' rcodesign "$lock_rcs" "$up_rcs"
 printf '  %-12s %s -> %s\n' ipsw "$lock_ipsw" "$up_ipsw"
 printf '  %-12s %s -> %s\n' sdk-stamp "$lock_stamp" "$up_stamp"
+echo
+echo "multi-platform pins (x86sim forks)"
+printf '  %-12s %s\n' xtool "$mp_xtool"
+printf '  %-12s %s\n' sdk-stamp "$mp_stamp"
+printf '  %-12s %s\n' darwin-tools "$mp_tools"
+printf '  %-12s %s\n' assetkit "$mp_assetkit"
 echo
 
 if [ "$PIN" = "$HEAD" ]; then

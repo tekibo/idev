@@ -15,7 +15,9 @@ let package = Package(
         // macosx platform compiles with macOS 26's 13-attribute
         // rendition-key schema so AppKit resolves symbols and images (60).
         // Icon Composer automatic-gradient background fills as actool 27.2 (AssetKit PR #6).
-        .package(url: "https://github.com/joshuaswarren/AssetKit", revision: "d797d6ea3421381115faae85b719cb0f2e1d6359"),
+        // x86sim/AssetKit ef657de adds BrandAssetsCompiler for tvOS .brandassets (the base
+        // d797d6e has no such file).
+        .package(url: "https://github.com/x86sim/AssetKit", revision: "ef657de4db8f395d5510efe997cecec8f94e2cea"),
         .package(url: "https://github.com/tayloraswift/swift-png", from: "4.5.0"),
     ],
     targets: [

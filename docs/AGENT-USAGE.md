@@ -10,7 +10,9 @@ idev doctor --json
 ```
 
 `next` reports the setup state and the next command. `doctor` reports the full
-state, including JSON fields for machine use.
+state, including JSON fields for machine use. `idev build` routes Godot and
+Unity projects to `idev godot build` and `idev unity build`; the Unity editor
+is external and must already be installed.
 
 ## Install and update
 

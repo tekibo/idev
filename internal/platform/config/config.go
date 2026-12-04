@@ -75,13 +75,17 @@ func (c Config) Path(parts ...string) string {
 }
 
 // PayloadPath returns the install root for one release payload. The Rust
-// payload lives beside the private toolchain rather than replacing its root.
+// payload lives beside the private toolchain and the games payload beside the
+// on-demand Godot editor rather than replacing their roots.
 func (c Config) PayloadPath(name string) string {
 	if name == "rust" {
 		return c.RustPayload()
 	}
 	if name == "nativescript" {
 		return c.NativescriptRoot()
+	}
+	if name == "games" {
+		return c.GamesPayload()
 	}
 	return c.Path(name)
 }

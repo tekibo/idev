@@ -19,6 +19,7 @@ func swiftPaths(cfg config.Config) []string {
 // xtoolPaths returns every xtool build root and the manager link.
 func xtoolPaths(cfg config.Config) []string {
 	paths := scanDirs(cfg.Path("lib", "xtool"), "")
+	paths = append(paths, scanDirs(cfg.Path("lib", "xtool-mp"), "")...)
 	return append(paths, cfg.Path("bin", "xtool"))
 }
 

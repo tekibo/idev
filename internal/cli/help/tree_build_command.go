@@ -6,7 +6,7 @@ func buildCommand() *Command {
 		Group:       "Build & Run",
 		Summary:     "Detect the project kind and build it with its arm.",
 		Usage:       "idev build [--json] [--dry-run] [--project DIR] [--] [args...]",
-		Description: "Detects an xtool SwiftUI, Expo, React Native, Flutter, Kotlin Multiplatform, Rust, or Xcode project and runs the matching arm. Unknown kinds are refused with a reason. Arguments after -- are passed to the arm.",
+		Description: "Detects an xtool SwiftUI, Expo, React Native, Flutter, Kotlin Multiplatform, Rust, Godot, Unity, or Xcode project and runs the matching arm. Unknown kinds are refused with a reason. Arguments after -- are passed to the arm.",
 		Options: []Option{
 			opt("--json", "Emit the detected kind and route as JSON without building."),
 			opt("--dry-run", "Print the detected kind and route without building."),

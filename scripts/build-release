@@ -27,6 +27,16 @@ for tool in ns prepare.sh build-metadata-generator.sh fix-project.py; do
         exit 1
     }
 done
+for tool in carthage xcodegen tuist; do
+    [ -x "$ROOT/payloads/xcode-tools/$tool/install.sh" ] || {
+        echo "release: payloads/xcode-tools/$tool/install.sh is not executable" >&2
+        exit 1
+    }
+    [ -x "$ROOT/payloads/xcode-tools/$tool/bin/$tool" ] || {
+        echo "release: payloads/xcode-tools/$tool/bin/$tool is not executable" >&2
+        exit 1
+    }
+done
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
@@ -49,9 +59,12 @@ tar -czf "$OUT/apple-tools-$VERSION.tar.gz" -C "$ROOT/payloads" \
 tar -czf "$OUT/flutter-$VERSION.tar.gz" -C "$ROOT/payloads" flutter
 tar -czf "$OUT/kmp-$VERSION.tar.gz" -C "$ROOT/payloads" kmp
 tar -czf "$OUT/xcode-$VERSION.tar.gz" -C "$ROOT/payloads" xcode
+tar -czf "$OUT/xcode-tools-$VERSION.tar.gz" -C "$ROOT/payloads" xcode-tools
 tar -czf "$OUT/dotnet-$VERSION.tar.gz" -C "$ROOT/payloads" dotnet
 tar -czf "$OUT/rust-$VERSION.tar.gz" -C "$ROOT/payloads" rust
 tar -czf "$OUT/nativescript-$VERSION.tar.gz" -C "$ROOT/payloads/shells" nativescript
+tar -czf "$OUT/games-$VERSION.tar.gz" -C "$ROOT/payloads" games
+tar -czf "$OUT/shells-$VERSION.tar.gz" -C "$ROOT/payloads" shells
 
 "$ROOT/scripts/build-sources" "$OUT" "$CACHE"
 "$ROOT/scripts/write-manifest" "$OUT" "$VERSION"

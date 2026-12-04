@@ -59,7 +59,11 @@ fi
 if [ -d "$ROOT/xcode/bin" ]; then
     SHIMS="$SHIMS:$ROOT/xcode/bin"
 fi
-export PATH="$SHIMS:$ROOT/bin:$LAYER/gems/bin:$LAYER/ruby/bin:$PATH"
+NODE_BIN=
+if [ -x "$ROOT/node/bin/node" ]; then
+    NODE_BIN="$ROOT/node/bin:"
+fi
+export PATH="$SHIMS:$NODE_BIN$ROOT/bin:$LAYER/gems/bin:$LAYER/ruby/bin:$PATH"
 exec "$LAYER/ruby/bin/ruby" "$LAYER/gems/bin/pod" "$@"
 `
 

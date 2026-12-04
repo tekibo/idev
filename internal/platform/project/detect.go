@@ -26,6 +26,9 @@ func Inspect(dir string) Info {
 
 func detectFront(dir string) (Info, bool) {
 	if hasFile(dir, "xtool.yml") {
+		if hasKMPApp(dir) {
+			return inspectKMPApp(dir), true
+		}
 		return inspectXtool(dir), true
 	}
 	if hasFile(dir, "pubspec.yaml") {
@@ -36,6 +39,12 @@ func detectFront(dir string) (Info, bool) {
 	}
 	if path, ok := hasDotnetProject(dir); ok {
 		return inspectDotnet(dir, path), true
+	}
+	if hasFile(dir, "project.godot") {
+		return inspectGodot(dir), true
+	}
+	if hasFile(dir, filepath.Join("ProjectSettings", "ProjectVersion.txt")) {
+		return inspectUnity(dir), true
 	}
 	return Info{}, false
 }

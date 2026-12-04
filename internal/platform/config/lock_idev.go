@@ -1,6 +1,10 @@
 package config
 
-import "errors"
+import (
+	"encoding/hex"
+	"errors"
+	"fmt"
+)
 
 // validateIdevPins checks the private runtime pins owned by idev.
 func validateIdevPins(idev IdevLock) error {
@@ -24,6 +28,28 @@ func validateIdevPins(idev IdevLock) error {
 	nativescript := idev.Nativescript
 	if nativescript.Repo == "" || nativescript.Commit == "" {
 		return errors.New("lock: NativeScript/ios pin is empty")
+	}
+	for _, item := range []struct {
+		name string
+		pin  SourcePin
+	}{
+		{"carthage", idev.XcodeTools.Carthage},
+		{"xcodegen", idev.XcodeTools.Xcodegen},
+		{"tuist", idev.XcodeTools.Tuist},
+	} {
+		if err := validateSourcePin(item.name, item.pin); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func validateSourcePin(name string, pin SourcePin) error {
+	if pin.Repo == "" || pin.Version == "" || len(pin.Commit) != 40 {
+		return fmt.Errorf("lock: xcode-tools %s source pin is incomplete", name)
+	}
+	if _, err := hex.DecodeString(pin.Commit); err != nil {
+		return fmt.Errorf("lock: xcode-tools %s commit is not hexadecimal", name)
 	}
 	return nil
 }
