@@ -11,7 +11,7 @@ func DetectWorkspace(root string) Workspace {
 		root = abs
 	}
 	workspace := Workspace{Dir: root, Name: filepath.Base(root)}
-	if info, ok := detectNonNode(root); ok {
+	if info, ok := workspaceRoot(root); ok {
 		info.WorkspaceDir = root
 		workspace.Apps = []Info{info}
 		return workspace
