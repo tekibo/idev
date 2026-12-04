@@ -13,7 +13,7 @@ import (
 
 // Uninstall prints the report and runs the kill switch after typed confirmation.
 func Uninstall(args []string) int {
-	dryRun, asJSON, latest := false, false, false
+	dryRun, asJSON, latest, purgeAuth := false, false, false, false
 	confirm := ""
 	var keep []string
 	for index := 0; index < len(args); index++ {
@@ -25,6 +25,8 @@ func Uninstall(args []string) int {
 			asJSON = true
 		case arg == "--latest":
 			latest = true
+		case arg == "--purge-auth":
+			purgeAuth = true
 		case arg == "--confirm":
 			index++
 			if index >= len(args) {
@@ -40,7 +42,7 @@ func Uninstall(args []string) int {
 		case strings.HasPrefix(arg, "--keep="):
 			keep = append(keep, splitKeep(strings.TrimPrefix(arg, "--keep="))...)
 		case arg == "-h" || arg == "--help":
-			fmt.Println("Usage: idev uninstall [--dry-run|--latest] [--json] [--keep <id>]... [--confirm \"remove idev\"]")
+			fmt.Println("Usage: idev uninstall [--dry-run|--latest] [--json] [--keep <id>]... [--purge-auth] [--confirm PHRASE]")
 			return 0
 		default:
 			return uninstallUsage("unknown option " + arg)
@@ -59,7 +61,7 @@ func Uninstall(args []string) int {
 		fmt.Println(receipt.Path)
 		return 0
 	}
-	report, err := manager.UninstallReport(keep)
+	report, err := manager.UninstallReport(keep, purgeAuth)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "idev uninstall: %v\n", err)
 		return 2
@@ -75,13 +77,14 @@ func Uninstall(args []string) int {
 		return uninstallUsage("--json applies only to --dry-run and --latest")
 	}
 	printUninstallReport(report)
+	phrase := uninstallConfirm(purgeAuth)
 	if confirm == "" {
-		fmt.Print("Type remove idev to continue: ")
+		fmt.Printf("Type %s to continue: ", phrase)
 		line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
 		confirm = strings.TrimSpace(line)
 	}
-	if confirm != "remove idev" {
-		fmt.Fprintln(os.Stderr, "idev uninstall: confirmation phrase did not match")
+	if confirm != phrase {
+		fmt.Fprintf(os.Stderr, "idev uninstall: confirmation phrase did not match; type %q\n", phrase)
 		return 2
 	}
 	receipt, err := manager.UninstallApply(context.Background(), report)

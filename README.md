@@ -77,6 +77,7 @@ verifies the release SHA-256 and writes `~/.local/bin/idev`; set
 | Setup state | `idev next`, `idev next --json` |
 | Diagnostics | `idev doctor`, `idev doctor --json` |
 | Setup | `idev setup --base`, `idev setup --flow <name>` |
+| Relocate | `idev repair`, `idev doctor` |
 | Host floor | `idev system plan` |
 | Xcode and SDK | `idev xcode import`, `idev sdk install` |
 | Any project | `idev build`, `idev build --json` |
@@ -86,8 +87,9 @@ verifies the release SHA-256 and writes `~/.local/bin/idev`; set
 | React Native | `idev rn run-ios`, `idev rn start` |
 | Flutter | `idev flutter build`, `idev flutter ship` |
 | KMP | `idev kmp`, `idev kmp build-app` |
+| Rust | `idev rust setup`, `idev rust build` |
 | Xcode tools | `idev setup --xcode`, `idev setup --xcode-tools` |
-| Devices | `idev devices`, `idev install-app`, `idev launch-app` |
+| Devices | `idev devices`, `idev install-app`, `idev launch-app`, `idev simctl-remote` |
 | Apple account (read-only) | `idev auth status`, `idev auth migrate`, `idev auth confirm` |
 | iPad viewer | `idev ipad-screen start`, `idev ipad-screen status` |
 | Ship | `idev ship`, `idev ship-mac`, `idev asc`, `idev ips-symbolicate` |
@@ -100,8 +102,8 @@ subcommands.
 ### Build routing
 
 `idev build` detects the current project (or `--project DIR`) and runs the
-matching arm: xtool for SwiftUI, RN for React Native, Expo, Flutter, or KMP. A
-KMP xtool app (`xtool.env` with `KMP_GRADLE_ROOT`) routes to
+matching arm: xtool for SwiftUI, RN for React Native, Expo, Flutter, KMP, or
+Rust. A KMP xtool app (`xtool.env` with `KMP_GRADLE_ROOT`) routes to
 `idev kmp build-app --device`, so the shared framework is linked before the app
 is built; it never falls through to the generic xtool build. Unknown kinds and
 the generic xcode arm are refused with a one-line reason.
@@ -136,7 +138,7 @@ them, and keeps the SDK, auth, config, state, xips, and installed payloads. Use
 
 `idev agents install` writes the embedded skill to `$IDEV_HOME/skills/idev` and
 links it into `~/.claude/skills` and `~/.agents/skills`. The skill covers setup,
-updates, cleanup, SwiftUI, Expo, React Native, Flutter, KMP, the xcode arm,
+updates, cleanup, SwiftUI, Expo, React Native, Flutter, KMP, Rust, the xcode arm,
 devices, shipping, the iPad viewer, and troubleshooting. `idev agents status`
 reports a stale copy.
 
@@ -145,8 +147,10 @@ reports a stale copy.
 - [Install and setup](docs/INSTALL.md)
 - [Components](docs/COMPONENTS.md)
 - [Doctor](docs/DOCTOR.md)
+- [Relocation and repair](docs/RELOCATION.md)
 - [Uninstall](docs/UNINSTALL.md)
 - [Agent usage](docs/AGENT-USAGE.md)
+- [Shipping](docs/SHIPPING.md)
 - [Upstream sync](docs/UPSTREAM.md)
 - [Expo CLI playbook](docs/EXPO-CLI.md)
 - [Coding standards](CODING_STANDARDS.md)

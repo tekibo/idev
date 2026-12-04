@@ -47,6 +47,7 @@ func Build(cfg config.Config, projectDir string) Plan {
 	steps := []Step{
 		hostStep(report),
 		sourceStep(cfg),
+		repairStep(cfg),
 		baseStep(cfg, checks),
 		authStep(checks),
 		sdkStep(checks),

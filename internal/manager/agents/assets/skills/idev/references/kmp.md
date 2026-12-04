@@ -28,7 +28,8 @@ app through `apple-tools/ship.sh`, and copies the Compose resources into
 `compose-resources/` at the root of the `.app`. An xtool app with
 `KMP_GRADLE_ROOT` in `xtool.env` routes here from `idev build` as
 `idev kmp build-app --device`; it never falls through to `idev swift build`.
-`--simulator` needs `idev ship --simulator`; use `--device` until that lands.
+`--simulator` installs only into a booted simulator; with none it keeps the
+`.app` and reports the row as build-only (ship exits 3).
 
 The Gradle init script uses `<target>AggregateResources` and
 `kotlin-multiplatform-resources/aggregated-resources/<target>` so the Compose

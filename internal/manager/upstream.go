@@ -14,23 +14,6 @@ type UpstreamCommand struct {
 	Env  []string
 }
 
-// KMPCommand returns the Kotlin Multiplatform framework or app command in the
-// Swift Build environment: DEVELOPER_DIR would make ship.sh's SwiftPM backend
-// register the SDK platforms twice.
-func (a *App) KMPCommand(args []string) (UpstreamCommand, error) {
-	script := "build-framework.sh"
-	if len(args) > 0 && args[0] == "build-app" {
-		script, args = "build-app.sh", args[1:]
-	}
-	command, err := a.scriptCommand(a.Config.Path("kmp", script), args,
-		"run idev setup --flow kmp")
-	if err != nil {
-		return command, err
-	}
-	command.Env = a.Config.SwiftBuildEnv()
-	return command, nil
-}
-
 // HostManifestsCommand returns the SwiftPM host-manifest command.
 func (a *App) HostManifestsCommand(args []string) (UpstreamCommand, error) {
 	return a.pythonTool("host-manifests.py", args)
@@ -55,6 +38,16 @@ func (a *App) ProvisionDevCommand(args []string) (UpstreamCommand, error) {
 func (a *App) SignDevCommand(args []string) (UpstreamCommand, error) {
 	return a.scriptCommand(a.Config.Path("apple-tools", "tools", "sign-dev.sh"), args,
 		"run idev setup --apple-tools")
+}
+
+// IPSSymbolicateCommand returns the crashed-app .ips symbolication helper.
+func (a *App) IPSSymbolicateCommand(args []string) (UpstreamCommand, error) {
+	return a.pythonTool("ips-symbolicate.py", args)
+}
+
+// TailnetTunnelCommand returns the RemotePairing tailnet tunnel helper.
+func (a *App) TailnetTunnelCommand(args []string) (UpstreamCommand, error) {
+	return a.signedPythonTool("tailnet-tunnel.py", args)
 }
 
 // SDKFreeCommand returns one sdk-free script command.

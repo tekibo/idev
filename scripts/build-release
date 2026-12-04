@@ -34,6 +34,7 @@ tar -czf "$OUT/apple-tools-$VERSION.tar.gz" -C "$ROOT/payloads" \
     --exclude='apple-tools/simview/build' --exclude='apple-tools/machoload/.build' apple-tools
 tar -czf "$OUT/flutter-$VERSION.tar.gz" -C "$ROOT/payloads" flutter
 tar -czf "$OUT/kmp-$VERSION.tar.gz" -C "$ROOT/payloads" kmp
+tar -czf "$OUT/rust-$VERSION.tar.gz" -C "$ROOT/payloads" rust
 
 "$ROOT/scripts/build-sources" "$OUT" "$CACHE"
 "$ROOT/scripts/write-manifest" "$OUT" "$VERSION"

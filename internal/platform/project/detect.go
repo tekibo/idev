@@ -1,15 +1,19 @@
 package project
 
-import (
-	"path/filepath"
-)
+import "path/filepath"
 
 // Detect classifies one project directory.
 func Detect(dir string) Info {
-	if info, ok := detectNonNode(dir); ok {
+	if info, ok := detectFront(dir); ok {
 		return info
 	}
 	if info, ok := inspectNode(dir, dir); ok {
+		return info
+	}
+	if info, ok := detectRust(dir); ok {
+		return info
+	}
+	if info, ok := detectLate(dir); ok {
 		return info
 	}
 	return unknownInfo(dir)
@@ -20,7 +24,7 @@ func Inspect(dir string) Info {
 	return Detect(dir)
 }
 
-func detectNonNode(dir string) (Info, bool) {
+func detectFront(dir string) (Info, bool) {
 	if hasFile(dir, "xtool.yml") {
 		if hasKMPApp(dir) {
 			return inspectKMPApp(dir), true
@@ -33,6 +37,10 @@ func detectNonNode(dir string) (Info, bool) {
 	if hasKMPProject(dir) {
 		return inspectKMP(dir), true
 	}
+	return Info{}, false
+}
+
+func detectLate(dir string) (Info, bool) {
 	if path := hasXcodeProject(dir); path != "" {
 		return inspectXcode(dir, path), true
 	}
@@ -40,6 +48,16 @@ func detectNonNode(dir string) (Info, bool) {
 		return inspectSwiftPackage(dir), true
 	}
 	return Info{}, false
+}
+
+func workspaceRoot(dir string) (Info, bool) {
+	if info, ok := detectFront(dir); ok {
+		return info, true
+	}
+	if info, ok := detectRust(dir); ok {
+		return info, true
+	}
+	return detectLate(dir)
 }
 
 func unknownInfo(dir string) Info {

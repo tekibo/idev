@@ -116,7 +116,7 @@ KMP_FRAMEWORK=Shared    # the framework's base name
 
 ```
 idev kmp build-app --device path/to/iosApp     # an .app for an iPhone
-idev kmp build-app --simulator path/to/iosApp  # needs idev ship --simulator
+idev kmp build-app --simulator path/to/iosApp  # .app; install needs a booted simulator
 idev build --project path/to/iosApp            # routes to the device build
 ```
 

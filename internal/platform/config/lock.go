@@ -36,6 +36,15 @@ type NodePin struct {
 	ARM64   ArchivePin `json:"arm64"`
 }
 
+// RustPin is the private rustup bootstrap and toolchain pin.
+type RustPin struct {
+	Version       string     `json:"version"`
+	RustupVersion string     `json:"rustup_version"`
+	Targets       []string   `json:"targets"`
+	AMD64         ArchivePin `json:"amd64"`
+	ARM64         ArchivePin `json:"arm64"`
+}
+
 // AppleDevLock is the maintainer provenance lock.
 type AppleDevLock struct {
 	Repo      string    `json:"repo"`
@@ -57,6 +66,7 @@ type IdevLock struct {
 	Ruby            BinaryPin     `json:"ruby"`
 	SwiftBuild      SwiftBuildPin `json:"swift_build"`
 	Node            NodePin       `json:"node"`
+	Rust            RustPin       `json:"rust"`
 }
 
 // Lock is the pinned upstream provenance and idev stack.
@@ -99,6 +109,9 @@ func LoadLock() (Lock, error) {
 		node.AMD64.URL == "" || node.AMD64.SHA256 == "" ||
 		node.ARM64.URL == "" || node.ARM64.SHA256 == "" {
 		return Lock{}, errors.New("lock: Node pin is empty")
+	}
+	if err := validateRust(lock.Idev.Rust); err != nil {
+		return Lock{}, err
 	}
 	if err := validateRuntime(lock.Runtime); err != nil {
 		return Lock{}, err

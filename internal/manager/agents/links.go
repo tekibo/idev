@@ -27,7 +27,7 @@ func linkSkill(skillDir string) ([]string, []string, error) {
 		if info, err := os.Lstat(link); err == nil {
 			if info.Mode()&os.ModeSymlink != 0 {
 				target, readErr := os.Readlink(link)
-				if readErr == nil && target == skillDir {
+				if readErr == nil && (target == skillDir || staleSkillLink(target)) {
 					if err := os.Remove(link); err != nil {
 						return nil, nil, err
 					}
@@ -60,7 +60,7 @@ func removeLinks(skillDir string) ([]string, error) {
 			continue
 		}
 		target, err := os.Readlink(link)
-		if err != nil || target != skillDir {
+		if err != nil || (target != skillDir && !staleSkillLink(target)) {
 			continue
 		}
 		if err := os.Remove(link); err != nil {

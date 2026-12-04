@@ -43,18 +43,19 @@ require_files() {
 }
 
 check_dirs internal cli manager platform tools
-check_dirs internal/manager agents auth build components core devices doctor next project setup uninstall update xcode
+check_dirs internal/manager agents auth build components core devices doctor next project repair setup uninstall update xcode
 check_dirs internal/cli help
 check_dirs internal/platform config download execx manifest project redact release system terminal authstate
 check_dirs internal/tools device flutter installers reactnative xtool
-check_dirs internal/tools/installers cocoapods darwin installutil node official pymobile python runtime swift swiftbuild xtool
+check_dirs internal/tools/installers cocoapods darwin installutil node official pymobile python runtime rust swift swiftbuild xtool
 check_dirs internal/tools/installers/cocoapods shims
-check_dirs payloads react-native apple-tools flutter kmp
+check_dirs payloads react-native apple-tools flutter kmp rust
 require_dirs internal/cli/help payloads/react-native
 require_dirs docs/adr docs/agents
 require_files README.md CHANGELOG.md CODING_STANDARDS.md GLOSSARY.md \
     docs/AGENT-USAGE.md docs/COMPONENTS.md docs/DOCTOR.md docs/EXPO-CLI.md \
-    docs/INSTALL.md docs/UNINSTALL.md docs/UPSTREAM.md \
+    docs/INSTALL.md docs/RELOCATION.md docs/SHIPPING.md docs/UNINSTALL.md \
+    docs/UPSTREAM.md docs/VERIFICATION.md \
     docs/adr/0001-self-contained-runtime.md \
     docs/adr/0002-arms-with-shared-apple-tools.md \
     docs/adr/0003-apple-auth-is-xtool-owned-and-path-stable.md \

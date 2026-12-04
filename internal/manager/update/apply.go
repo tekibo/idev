@@ -25,7 +25,7 @@ func (s *Service) UpdateApply(ctx context.Context, component string, stdout, std
 		return err
 	}
 	switch component {
-	case "react-native", "apple-tools", "flutter", "kmp":
+	case "react-native", "apple-tools", "flutter", "kmp", "rust":
 		return s.applyPayload(ctx, manifestFile, component, stdout, stderr)
 	case "xtool":
 		_, err := s.Components.InstallXtool(ctx, true, false, stdout, stderr)
@@ -56,6 +56,9 @@ func (s *Service) UpdateApply(ctx context.Context, component string, stdout, std
 		return err
 	case "cocoapods":
 		_, err := s.Components.InstallCocoaPods(ctx, true, stdout, stderr)
+		return err
+	case "rust-toolchain":
+		_, err := s.Components.InstallRust(ctx, true, stdout)
 		return err
 	case "idev":
 		return s.applyManager(ctx, manifestFile, stdout, stderr)
@@ -105,7 +108,7 @@ func (s *Service) applyPayload(ctx context.Context, manifestFile release.Manifes
 	if !ok {
 		return fmt.Errorf("release: component %s missing", component)
 	}
-	if _, err := release.Fetch(ctx, s.Config.Sources.Release.Manifest, item, s.Config.Path(component), s.Config.Path("cache", "downloads")); err != nil {
+	if _, err := release.Fetch(ctx, s.Config.Sources.Release.Manifest, item, s.Config.PayloadPath(component), s.Config.Path("cache", "downloads")); err != nil {
 		return err
 	}
 	if component == "apple-tools" {

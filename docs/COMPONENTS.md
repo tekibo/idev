@@ -71,6 +71,12 @@ the SDK view the RN arm overlays.
 | `rust` | Rust iOS apps |
 | `shells` | Capacitor, Ionic, Cordova, NativeScript, Godot, Unity |
 
+The Rust arm installs the private rustup bootstrap pinned by URL and SHA-256 for
+`x86_64` and `aarch64` in `sources.lock`. `idev rust setup` adds
+`aarch64-apple-ios-sim` and `aarch64-apple-ios` under `$IDEV_HOME/rust`; cargo
+and rustc never come from the host. Builds use the private Swift clang and the
+Darwin SDK's `ld64.lld`.
+
 ## Build routing
 
 `idev build` detects the project kind and runs the arm that owns it:
@@ -82,6 +88,7 @@ the SDK view the RN arm overlays.
 | `react-native` | `package.json` with `react-native` | `idev rn build-ios` |
 | `flutter` | `pubspec.yaml` | `idev flutter build <dir>` |
 | `kmp` | Gradle settings plus a Kotlin Multiplatform module, or an xtool app whose `xtool.env` sets `KMP_GRADLE_ROOT` | `idev kmp <dir>`, `idev kmp build-app` |
+| `rust` | `Cargo.toml` (or `src-tauri/Cargo.toml`) with a package name | `idev rust build <dir>` |
 
 An Xcode project is refused until the generic xcode arm lands; run
 `idev xcodeproj2xtool` to convert it. Unknown projects fail with a one-line
@@ -108,13 +115,31 @@ Kotlin/Native, its iOS runtime, LLVM and libffi are downloaded by the arm into
 private root. The JDK on `PATH` and the project's Gradle wrapper are the only
 external prerequisites. idev does not install a JDK or Gradle, and `idev
 doctor` reports the JDK it finds or the missing prerequisite. `--simulator`
-needs `idev ship --simulator`; until that flag lands, use `--device`.
+builds the `.app` and installs it only into a booted simulator; with no booted
+simulator the artifact is kept and the row is build-only (ship exits 3).
+
+## .NET arm
+
+`idev setup --flow dotnet` installs the `payloads/dotnet` scripts under
+`$IDEV_HOME/dotnet/payload` and the private SDK under `$IDEV_HOME/dotnet`.
+`idev dotnet setup` installs only the component, for hosts that already have
+the payload. The SDK, iOS workload, startup hook and Xcode.app stand-in live in
+`$IDEV_HOME/dotnet`; the manager link is `$IDEV_HOME/bin/dotnet`. NuGet
+packages are cached in `$IDEV_HOME/cache/nuget`.
+
+The SDK is the exact `10.0.404` tarball pinned per architecture. The default
+workload is `27.2.10000`, matching iOS 27.2; a different Darwin SDK version
+resolves its matching stable manifest from NuGet and verifies NuGet's SHA-512.
+`idev dotnet build [--simulator|--device]` delegates to the payload
+`build.sh`, which uses NativeAOT through the private SDK. The hook and the
+`xcrun` clang mapping use the private Swift clang, never a system compiler.
+`idev dotnet doctor` reports the SDK, workload, hook and stand-in.
 
 ## Shared components
 
 | Component | Purpose |
 |---|---|
-| `apple-tools` | SwiftUI, shipping, device-run, Darwin tools, SDK-free, simview, machoload, iPad viewer, `build-project` |
+| `apple-tools` | SwiftUI, shipping, device-run (LLDB shadow, console, crash symbolication), Darwin tools, SDK-free, simview, machoload, iPad viewer, `build-project` |
 | `asc` | App Store Connect identity, capability grants, offline validation and upload |
 | `host-manifests` | SwiftPM host-manifest rewrite for direct and transitive dependencies |
 | `xtool` | Signing, provisioning, and device install |
@@ -145,9 +170,12 @@ checksums. Refusals roll the package back unchanged.
 
 ## Paths
 
-The paths below are relative to `$IDEV_HOME`, which is relocatable. Wrappers and
-registrations resolve from the root. After a move, `idev repair` re-registers
-them; a bind mount is the fallback for a tool with a hardcoded path.
+The paths below are relative to `$IDEV_HOME`, which is relocatable. The xtool
+shim resolves the root from its own path; Swift, Python, pymobiledevice3 and
+native runtime links are relative; the CocoaPods wrapper is self-relative. The
+Darwin SDK registration and venv are repaired after a move. Run `idev repair`;
+a bind mount is the fallback for a tool with a hardcoded path. See
+[`RELOCATION.md`](RELOCATION.md).
 
 - Swift: `$IDEV_HOME/toolchains/swift-6.4.2`
 - native runtime: `$IDEV_HOME/runtime` (`rootfs/`, `bin/`, `git-core/`, `runtime.json`)
@@ -158,7 +186,8 @@ them; a bind mount is the fallback for a tool with a hardcoded path.
 - RN arm: `$IDEV_HOME/react-native`
 - xcode arm: `$IDEV_HOME/xcode`
 - xcode-tools: `$IDEV_HOME/xcode-tools`
-- Flutter, KMP, dotnet, rust, shells: `$IDEV_HOME/<arm>`
+- Flutter, KMP, dotnet, shells: `$IDEV_HOME/<arm>`
+- Rust: `$IDEV_HOME/rust` (`rustup/`, `cargo/`), with `rustup`, `cargo` and `rustc` wrappers in `$IDEV_HOME/bin`
 - pymobiledevice3: `$IDEV_HOME/pymobile3-venv`
 - CocoaPods: `$IDEV_HOME/cocoapods` (`ruby/`, `gems/`, `hooks/`, `shims/`), with the wrapper at `$IDEV_HOME/bin/pod`
 

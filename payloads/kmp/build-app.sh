@@ -92,15 +92,27 @@ mkdir -p Frameworks
 rm -rf "Frameworks/$KMP_FRAMEWORK.xcframework"
 cp -a "$xc" Frameworks/
 
-# ship.sh prints the .app on its last line ("simulator app ready: <app>" / "device app ready: <app>")
-TRIPLE="$triple" "$ship" "$mode" ${team:+"$team"} | tee .kmp-ship.log
+# ship.sh prints the .app on its last line ("simulator app ready: <app>" / "device app ready: <app>").
+# A simulator build with no booted simulator prints the .app and exits 3:
+# keep the artifact and the build-only status instead of losing both.
+status=0
+TRIPLE="$triple" "$ship" "$mode" ${team:+"$team"} | tee .kmp-ship.log || status=$?
 app="$(sed -n 's/^\(simulator\|device\) app ready: //p' .kmp-ship.log | tail -n 1)"
+if [ -z "$app" ] || [ ! -d "$app" ]; then
+  rm -f .kmp-ship.log
+  echo "kmp: ship.sh wrote no .app" >&2
+  exit 1
+fi
 rm -f .kmp-ship.log
-[ -n "$app" ] && [ -d "$app" ] || { echo "kmp: ship.sh wrote no .app" >&2; exit 1; }
 
 # Compose Multiplatform reads its resources from compose-resources/ at the root of the .app
 if [ -d "$out/compose-resources" ]; then
   rm -rf "$app/compose-resources"
   cp -a "$out/compose-resources" "$app/"
   echo "[kmp] Compose resources copied into $app/compose-resources"
+fi
+
+if [ "$status" -ne 0 ]; then
+  echo "kmp: $app is built; ship.sh exited $status (the simulator row is build-only without a booted simulator)" >&2
+  exit "$status"
 fi

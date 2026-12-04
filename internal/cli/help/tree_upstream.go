@@ -17,6 +17,9 @@ func upstreamExtraCommands() []*Command {
 		provisionDevCommand(),
 		signDevCommand(),
 		sdkFreeCommand(),
+		tomaccoCommand(),
+		ipsSymbolicateCommand(),
+		tailnetTunnelCommand(),
 	}
 }
 
@@ -48,7 +51,7 @@ func kmpBuildAppCommand() *Command {
 		Description: "Reads KMP_GRADLE_ROOT, KMP_MODULE and KMP_FRAMEWORK from xtool.env, links the framework when a Gradle source is newer, ships the app through apple-tools/ship.sh and copies the dependency Compose resources into the .app. KMP_FORCE=1 links again.",
 		Passthrough: true,
 		Options: []Option{
-			opt("--simulator", "Build for the iOS Simulator (the default). Needs ship --simulator."),
+			opt("--simulator", "Build for the iOS Simulator (the default); install needs a booted simulator."),
 			opt("--device [TEAMID]", "Build for an iPhone; optional 10-character team id."),
 		},
 		Env: []Env{
