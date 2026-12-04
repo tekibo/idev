@@ -39,11 +39,12 @@ if [ -f "$APP_ROOT/../app.json" ] || { [ "$(basename -- "$APP_ROOT")" = ios ] &&
     APP_ROOT=$(CDPATH= cd -- "$APP_ROOT/.." && pwd)
 fi
 PATCH="$ROOT/react-native/expo/bin/patch-expo-autolinking.py"
-PYTHON="$ROOT/bin/python3"
-if [ ! -x "$PYTHON" ]; then
-    PYTHON=$(command -v python3 || true)
-fi
-if [ -n "$PYTHON" ] && [ -x "$PATCH" ] && [ -d "$APP_ROOT/node_modules" ]; then
+if [ -x "$PATCH" ] && [ -d "$APP_ROOT/node_modules" ]; then
+    PYTHON="$ROOT/python/bin/python3"
+    if [ ! -x "$PYTHON" ]; then
+        echo "pod: private Python not installed at $PYTHON; run idev setup --python" >&2
+        exit 1
+    fi
     "$PYTHON" "$PATCH" "$APP_ROOT" >/dev/null 2>&1 || true
 fi
 SHIMS="$LAYER/shims"

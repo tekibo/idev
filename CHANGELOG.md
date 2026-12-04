@@ -23,8 +23,10 @@
   `idev doctor` expose the component and both versions.
 - CocoaPods layer: `idev setup --cocoapods` installs portable Ruby 3.4.6,
   CocoaPods 1.16.2 and the pinned gem set under `$IDEV_HOME/cocoapods`, with
-  upstream's `linux.rb`, shims and one Node preload. No system Ruby, `gem` or
-  Bundler is used, and `idev doctor` reports both versions.
+  upstream's `linux.rb`, shims and one Node preload. The Expo autolinking patch
+  runs on the private Python and fails with its path when that is absent. No
+  system Ruby, `gem`, Bundler or `python3` is used, and `idev doctor` reports
+  both versions.
 - Separate arms: the RN arm keeps idev's PIF and Swift Build engine; the xcode
   arm adds sweetpad Swift Build, `xcodebuild`, `xcarchive`, `xcframework`,
   Carthage, XcodeGen and Tuist; .NET, Rust and the shells get their own arms.

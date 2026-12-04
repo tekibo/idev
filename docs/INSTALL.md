@@ -80,7 +80,9 @@ Homebrew portable Ruby 3.4.6, CocoaPods 1.16.2 and the gems pinned in
 `gems.lock` under `$IDEV_HOME/cocoapods`, plus the Linux hooks, shims, one Node
 preload and the `$IDEV_HOME/bin/pod` wrapper. It never calls a system `ruby`,
 `gem` or `bundle`; native gems use the private clang and the private native
-runtime's `make`.
+runtime's `make`. When an Expo project needs the autolinking patch, `pod` runs
+it with the private `$IDEV_HOME/python/bin/python3` and stops with that path if
+the interpreter is absent. It never falls back to a system `python3`.
 
 ## Auth state
 
