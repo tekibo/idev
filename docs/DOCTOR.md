@@ -61,7 +61,10 @@ CocoaPods versions next to the pin.
 reports `$IDEV_HOME/xcode/sdk-view`, the shared SDK it was built from, and
 whether `version.plist` and `Developer/usr/bin/xcodebuild` are present. A host
 with the arm but no Darwin SDK shows the view as missing with the expected path;
-`idev doctor` is read-only and never creates it.
+`idev doctor` is read-only and never creates it. `private.xcode_packaging`
+reports the `xcodebuild` path used for `archive`/`-exportArchive` and the
+`tools/xcframework.py` path; a missing packager is a WARN on an otherwise
+installed arm.
 
 ## Host floor
 

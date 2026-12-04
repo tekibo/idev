@@ -60,6 +60,13 @@
   the per-platform `ibtool` are materialized per view. `idev build` routes
   `.xcodeproj` and `.xcworkspace` projects to the arm; RN and Expo are refused.
   `idev doctor` reports the arm, its sweetpad pin and the view source.
+- Xcode arm packaging: `idev xcodebuild ... archive` and
+  `idev xcodebuild -exportArchive` run through sweetpad's Swift Build archive
+  path, `idev xcarchive` builds a project or workspace through the arm while
+  keeping the #12 `.app`/dSYM packager, and `idev xcframework` wraps prebuilt
+  slices with Xcode's `Info.plist`, per-platform identifiers and dSYMs/headers.
+  A CocoaPods workspace built after `idev pod install` uses the shared layer and
+  builds its `Pods` targets; a signed export remains credential-gated.
 - Device debugging: `idev device-run --lldb` builds a cached LLDB shadow with
   the SDK's Swift resource dir and sets `target.sdk-path`, so Swift `p`, `po`
   and `expression` work; `LLDB_PLAIN=1` keeps the plain toolchain. Console

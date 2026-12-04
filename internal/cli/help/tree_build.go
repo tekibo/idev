@@ -5,6 +5,7 @@ func buildCommands() []*Command {
 		buildCommand(),
 		xcodeBuildCommand(),
 		xcbuildCommand(),
+		xcframeworkCommand(),
 		expoCommand(),
 		rnCommand(),
 		iosCommand(),
