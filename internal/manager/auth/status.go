@@ -76,12 +76,3 @@ func (s *Service) statusSnapshot() (authstate.Status, error) {
 		Parsed:    status.Parsed,
 	}, nil
 }
-
-// AuthText returns the redacted raw status for the text command.
-func (s *Service) AuthText() (string, error) {
-	status, err := s.AuthStatus()
-	if err != nil {
-		return "", err
-	}
-	return status.Raw, nil
-}

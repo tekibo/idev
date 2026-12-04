@@ -95,10 +95,18 @@ func (l Layout) RequireLink(link, state string) error {
 
 // MountCommands returns the host shim for a filesystem without symlinks.
 func (l Layout) MountCommands() []string {
-	return []string{
-		"mkdir -p " + l.XtoolLink,
-		"mount --bind " + l.XtoolState + " " + l.XtoolLink,
-		"mkdir -p " + l.PymobileLink,
-		"mount --bind " + l.PymobileState + " " + l.PymobileLink,
+	commands := []string{}
+	if exists(l.XtoolState) {
+		commands = append(commands,
+			"mkdir -p "+l.XtoolLink,
+			"mount --bind "+l.XtoolState+" "+l.XtoolLink,
+		)
 	}
+	if exists(l.PymobileState) {
+		commands = append(commands,
+			"mkdir -p "+l.PymobileLink,
+			"mount --bind "+l.PymobileState+" "+l.PymobileLink,
+		)
+	}
+	return commands
 }

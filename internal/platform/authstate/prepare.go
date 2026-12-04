@@ -64,6 +64,27 @@ func prepareItems(l Layout, items []*item) error {
 	return nil
 }
 
+func refreshItems(items []*item) error {
+	for _, entry := range items {
+		tree, err := HashTree(entry.state)
+		if err != nil {
+			return err
+		}
+		entry.tree = tree
+		if entry.name == "xtool" {
+			token := filepath.Join(entry.state, "data", "XTLAuthToken")
+			if isRealFile(token) {
+				hash, err := HashFile(token)
+				if err != nil {
+					return err
+				}
+				entry.token = hash
+			}
+		}
+	}
+	return nil
+}
+
 func backupItems(l Layout, items []*item) (string, error) {
 	needed := false
 	for _, entry := range items {

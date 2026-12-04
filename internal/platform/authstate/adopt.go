@@ -37,6 +37,18 @@ func adopt(l Layout, manifest Manifest, opts Options) (Result, error) {
 		}
 		manifest.Status = status
 	}
+	items := []*item{{name: "xtool", state: l.XtoolState}}
+	if exists(l.PymobileState) {
+		items = append(items, &item{name: "pymobiledevice3", state: l.PymobileState})
+	}
+	if err := refreshItems(items); err != nil {
+		return Result{}, err
+	}
+	manifest.Xtool = items[0].tree
+	manifest.Token = items[0].token
+	if len(items) > 1 {
+		manifest.Pymobile = items[1].tree
+	}
 	manifest.MigratedAt = time.Now().UTC().Format(time.RFC3339)
 	if err := SaveManifest(l.ManifestPath, manifest); err != nil {
 		return Result{}, err

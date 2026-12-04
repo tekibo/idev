@@ -63,6 +63,10 @@ func Migrate(l Layout, opts Options) (Result, error) {
 		}
 		return Result{}, fmt.Errorf("%w: account status changed during the migration", ErrConflict)
 	}
+	if err := refreshItems(items); err != nil {
+		rollback(l, items, backup)
+		return Result{}, err
+	}
 	manifest = buildManifest(l, items, backup, after)
 	if err := SaveManifest(l.ManifestPath, manifest); err != nil {
 		rollback(l, items, backup)
