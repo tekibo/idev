@@ -27,8 +27,6 @@ VERSION_MIN = {0x24: "macos", 0x25: "ios", 0x2F: "tvos", 0x30: "watchos"}
 PLATFORMS = {1: ("macos", None), 2: ("ios", None), 3: ("tvos", None), 4: ("watchos", None), 6: ("ios", "maccatalyst"),
              7: ("ios", "simulator"), 8: ("tvos", "simulator"), 9: ("watchos", "simulator"), 11: ("xros", None),
              12: ("xros", "simulator")}
-CPU_ABI64 = 0x01000000
-CPU_ARCH_ABI64_32 = 0x02000000
 CPU_TYPES = {7: "x86", 0x01000007: "x86_64", 12: "arm", 0x0100000C: "arm64", 0x0200000C: "arm64_32"}
 ARM_SUBTYPES = {6: "armv6", 9: "armv7", 11: "armv7s", 12: "armv7k"}
 X86_SUBTYPES = {8: "x86_64h"}
@@ -52,7 +50,7 @@ def arch_name(cputype, cpusubtype):
 
 
 def macho_slice(data, offset, size):
-    """(architectures, platform, variant) for one thin Mach-O image at offset."""
+    """(architecture, platform, variant) for one thin Mach-O image at offset."""
     if size < 28:
         return None
     magic = struct.unpack_from("<I", data, offset)[0]
