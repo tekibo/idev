@@ -87,7 +87,7 @@ verifies the release SHA-256 and writes `~/.local/bin/idev`; set
 | Flutter | `idev flutter build`, `idev flutter ship` |
 | KMP | `idev kmp` |
 | Xcode tools | `idev setup --xcode`, `idev setup --xcode-tools` |
-| Devices | `idev devices`, `idev install-app`, `idev launch-app` |
+| Devices | `idev devices`, `idev install-app`, `idev launch-app`, `idev simctl-remote` |
 | Apple account (read-only) | `idev auth status`, `idev auth migrate`, `idev auth confirm` |
 | iPad viewer | `idev ipad-screen start`, `idev ipad-screen status` |
 | Ship | `idev ship`, `idev ship-mac`, `idev asc`, `idev ips-symbolicate` |
@@ -144,6 +144,7 @@ reports a stale copy.
 - [Doctor](docs/DOCTOR.md)
 - [Uninstall](docs/UNINSTALL.md)
 - [Agent usage](docs/AGENT-USAGE.md)
+- [Shipping](docs/SHIPPING.md)
 - [Upstream sync](docs/UPSTREAM.md)
 - [Expo CLI playbook](docs/EXPO-CLI.md)
 - [Coding standards](CODING_STANDARDS.md)

@@ -20,10 +20,11 @@ func DeviceRun(args []string) int {
 // Ship runs the apple-dev ship script.
 func Ship(args []string) int {
 	script := []string{}
+	env := map[string]string{}
 	for index := 0; index < len(args); index++ {
 		switch args[index] {
 		case "-h", "--help":
-			fmt.Println("Usage: idev ship [--upload] [--device [TEAMID]] [--xcode-version V] [--xcode-build B]")
+			fmt.Println("Usage: idev ship [--upload] [--xcarchive [PATH]] | [--device [TEAMID]] | [--simulator] [--xcode-version V] [--xcode-build B]")
 			return 0
 		case "--xcode-version":
 			index++
@@ -31,19 +32,21 @@ func Ship(args []string) int {
 				fmt.Fprintln(os.Stderr, "idev ship: --xcode-version needs a value")
 				return 2
 			}
-			_ = os.Setenv("XCODE_VERSION", args[index])
+			env["XCODE_VERSION"] = args[index]
 		case "--xcode-build":
 			index++
 			if index >= len(args) {
 				fmt.Fprintln(os.Stderr, "idev ship: --xcode-build needs a value")
 				return 2
 			}
-			_ = os.Setenv("XCODE_BUILD", args[index])
+			env["XCODE_BUILD"] = args[index]
 		default:
 			script = append(script, args[index])
 		}
 	}
-	return runApple("ship.sh", "ship", script)
+	manager := manager.New()
+	command, err := manager.ShipCommand(script, env)
+	return runUpstream("ship", manager, command, err)
 }
 
 func wantsHelp(args []string) bool {

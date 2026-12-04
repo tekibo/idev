@@ -54,7 +54,7 @@ require_dirs internal/cli/help payloads/react-native
 require_dirs docs/adr docs/agents
 require_files README.md CHANGELOG.md CODING_STANDARDS.md GLOSSARY.md \
     docs/AGENT-USAGE.md docs/COMPONENTS.md docs/DOCTOR.md docs/EXPO-CLI.md \
-    docs/INSTALL.md docs/UNINSTALL.md docs/UPSTREAM.md \
+    docs/INSTALL.md docs/SHIPPING.md docs/UNINSTALL.md docs/UPSTREAM.md \
     docs/adr/0001-self-contained-runtime.md \
     docs/adr/0002-arms-with-shared-apple-tools.md \
     docs/adr/0003-apple-auth-is-xtool-owned-and-path-stable.md \

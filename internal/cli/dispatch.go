@@ -68,6 +68,14 @@ func dispatch(args []string) int {
 		return DeviceRun(args[1:])
 	case "ship":
 		return Ship(args[1:])
+	case "xcarchive":
+		return XCArchive(args[1:])
+	case "ship-mac":
+		return ShipMac(args[1:])
+	case "simctl-remote":
+		return SimctlRemote(args[1:])
+	case "tomacco":
+		return Tomacco(args[1:])
 	case "lsp":
 		return LSP(args[1:])
 	case "update":

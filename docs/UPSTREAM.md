@@ -182,7 +182,10 @@ port.
 
 | File | Adaptation |
 |---|---|
-| `payloads/apple-tools/ship.sh` | Resolve the SDK from `DARWIN_SDK_BUNDLE`; fail loudly when it is absent. Keep `--simulator`, `--xcarchive` and `TRIPLE`. |
+| `payloads/apple-tools/ship.sh` | Resolve the SDK from `DARWIN_SDK_BUNDLE`; fail loudly when it is absent. Keep `--simulator`, `--xcarchive`, `TRIPLE` and the device `asc.py stamp-sdk` call. `--simulator` installs only into a booted simulator (local `xcrun` or `SIM_MAC`) and otherwise fails with the build-only reason. |
+| `payloads/apple-tools/ship-mac.sh` | Resolve the SDK from `DARWIN_SDK_BUNDLE`; run the stdlib helpers on `$IDEV_HOME/bin/python3`; use `$IDEV_HOME/bin` for `rcodesign`. |
+| `payloads/apple-tools/tools/xcarchive` | Keep upstream unchanged; run it through the private Python from `idev xcarchive` and `ship.sh --xcarchive`. |
+| `payloads/apple-tools/tools/simctl-remote.sh` | Default `SIM_SDK_BUNDLE` from `DARWIN_SDK_BUNDLE`; allow `ARCHROOT`; keep the remote-Mac prerequisite explicit. |
 | `payloads/apple-tools/tools/compile-app-icon.sh` | Resolve the SDK from `DARWIN_SDK_BUNDLE`; take the platform from the app; handle `.brandassets`. |
 | `payloads/apple-tools/device-run.sh` | Keep the upstream build, icon, install order. Use the apple-tools root for `tools/compile-app-icon.sh` and `tools/lldb-ios-shadow.sh`. |
 | `payloads/apple-tools/tools/host-manifests.py` | Keep the transitive build-host rewrite. |
@@ -259,13 +262,13 @@ port.
 | sdk-free | `idev sdk-free ...` | exists |
 | any project | `idev build ...` | exists |
 | generic xcodebuild | `idev xcodebuild ...` | new |
-| xcarchive | `idev xcarchive ...` | new |
+| xcarchive | `idev xcarchive ...` | exists |
 | xcframework | `idev xcframework ...` | new |
-| macOS shipping | `idev ship-mac ...` | new |
+| macOS shipping | `idev ship-mac ...` | exists |
 | crash symbolication | `idev ips-symbolicate ...` | new |
-| remote simulator | `idev simctl-remote ...` | new |
+| remote simulator | `idev simctl-remote ...` | exists |
 | tailnet tunnel | `idev tailnet-tunnel ...` | new |
-| Tomacco registration | `idev tomacco ...` | optional passthrough |
+| Tomacco registration | `idev tomacco ...` | optional passthrough; exists |
 
 `compat-suite.py`, `push-demo.sh`, `m5-install`, `car_check`, `macho-lint`,
 `mkapp`, `appintentsmeta` and `provision-mac` are not commands unless a
