@@ -27,9 +27,6 @@ func printDoctor(report manager.DoctorReport) {
 		}
 		fmt.Printf("  %-4s %s\n", status, label)
 		if status == "ok" {
-			if check.Version != "" {
-				fmt.Printf("       version %s\n", check.Version)
-			}
 			continue
 		}
 		detail := check.Detail
