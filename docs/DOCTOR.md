@@ -75,6 +75,16 @@ from the `sources.lock` pin is also a WARN.
 iOS Build Support. A missing editor is a WARN with the external prerequisite;
 idev never installs or licenses Unity.
 
+`private.pymobiledevice3` runs the private venv CLI and reports its version.
+`private.tvos_tunnel` checks the same venv for the no-root `--remotepairing`
+userspace transport, probes `IDEV_TUNNELD` (default `127.0.0.1:49151`) and
+counts the private RemotePairing records. A missing venv is `missing` with the
+expected path and the `idev setup --pymobile` hint; an older CLI without the
+userspace flags is `missing` with the pin. `private.tvos_device` performs a
+one-second bonjour browse and is `ok` when a RemotePairing identifier answers,
+else `WARN` with the pairing/tunneld options. Neither check starts a tunnel or
+a daemon, and neither changes pairing state.
+
 `private.pod` runs the private wrapper and reports the installed Ruby and
 CocoaPods versions next to the pin.
 

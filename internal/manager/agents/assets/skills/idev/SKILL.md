@@ -65,6 +65,7 @@ idev doctor        # the full diagnostic report
 | Unity (external editor) | `idev unity doctor`, `idev unity build` | [games](references/games.md) |
 | Capacitor, Ionic, Cordova | `idev capacitor build`, `idev cordova build` | [shells](references/shells.md) |
 | Devices, install, launch, auth | `idev devices`, `idev auth status` | [devices](references/devices.md) |
+| Apple TV install and tunnel | `idev tvos status`, `idev tvos install` | [devices](references/devices.md) |
 | TestFlight, App Store Connect | `idev ship`, `idev asc` | [ship](references/ship.md) |
 | iPad screen and control | `idev ipad-screen` | [ipad-screen](references/ipad-screen.md) |
 | Updates and cleanup | `idev update apply --all`, `idev update clean` | [setup](references/setup.md) |

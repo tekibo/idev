@@ -91,6 +91,8 @@ The remote paths are deliberately limited:
   remote address for them.
 
 The tailnet pairing and tunnel flags are in [OVER-TAILNET.md](OVER-TAILNET.md).
+Apple TV install and launch over the root-free userspace tunnel are in
+[TVOS.md](TVOS.md).
 
 ## Device gate
 

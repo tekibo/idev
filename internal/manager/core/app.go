@@ -77,7 +77,7 @@ func (s *Services) ExitCode(err error) int {
 	if err == nil {
 		return 0
 	}
-	if errors.Is(err, device.ErrNoDeviceTool) || errors.Is(err, xtool.ErrMissing) {
+	if errors.Is(err, device.ErrNoDeviceTool) || errors.Is(err, device.ErrNoTunnelTool) || errors.Is(err, xtool.ErrMissing) {
 		return 127
 	}
 	return execx.ExitCode(err)

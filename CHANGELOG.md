@@ -23,8 +23,16 @@
   ship path and `compile-app-icon.sh` handles `.brandassets` for tvOS. Watch
   apps carry `WKWatchOnly` or the companion keys; arm64_32 links with the
   toolset's chained-fixup `ld64.lld`. The base xtool pin and the RN arm are
-  unchanged. tvOS install/launch stays device-gated; watchOS and visionOS stay
-  build and sign only.
+  unchanged. watchOS and visionOS stay build and sign only.
+- Apple TV install: `idev tvos pair|install|launch|status` installs and
+  launches a signed tvOS app over pymobiledevice3's in-process userspace
+  RemotePairing tunnel (`--remotepairing`): no TUN device, no root and no
+  daemon. `--tunnel UDID@HOST:PORT` uses an existing tunneld, and
+  `idev doctor` reports `private.tvos_tunnel` and `private.tvos_device` with
+  the expected private paths. The privileged kernel tunneld stays a manual
+  exception (payload template only); idev never starts it. A real Apple TV
+  install is blocked on hardware and pairing; the fixture proof covers the
+  exact command construction. Wireless iOS 26 installs remain out of scope.
 - Shell arm: `idev setup --flow shells` installs the locked Capacitor 8.6.3
   and Cordova 13.0.0 CLIs into the private npm prefix at `$IDEV_HOME/shells`.
   `idev capacitor`, `idev ionic` and `idev cordova` run the shell CLI on the

@@ -31,7 +31,9 @@ port it, update the lock, reapply the idev adaptations, then test.
 `idev setup` is the one idev-owned flow. It does not run
 `install-toolchain.sh`. It installs the same upstream components into the
 private `$IDEV_HOME` prefix with pinned tarballs and pinned artifacts. There
-is no package manager, no AUR, no `sudo`, and no systemd unit.
+is no package manager, no AUR, no `sudo`, and idev installs no systemd unit.
+The apple-tools payload carries the tunneld unit template for the manual
+privileged exception; idev never writes or starts it.
 
 Every post-setup capability is a passthrough to the real script or CLI.
 `idev system plan` is a host-floor report, not an installer.
@@ -133,7 +135,7 @@ when it is absent.
 | `tools/xcbuild.py`, `tools/xcframework.py`, `tools/xcodeproj2xtool.py` | `payloads/xcode/tools/` |
 | `tools/xcarchive` | `payloads/apple-tools/tools/` |
 | `tools/lldb-ios-shadow.sh` | `payloads/apple-tools/tools/` |
-| `tools/systemd/pymobiledevice3-tunneld.service.in` | payload; userspace path only by default |
+| `tools/systemd/pymobiledevice3-tunneld.service.in` | `payloads/apple-tools/tools/systemd/`; template/documentation only for the explicit privileged TUN exception |
 | `tools/ipad-screen.py`, `tools/ipad-screen.sh`, `tools/ipad-screen@.service` | `payloads/apple-tools/tools/`; Tailscale is userspace |
 | `tools/m5-install/m5_als_cal_extract.py` | `payloads/apple-tools/tools/m5-install/` |
 | `tools/darwin-tools/` | `payloads/apple-tools/darwin-tools/` |
@@ -234,6 +236,7 @@ port.
 | `payloads/apple-tools/tools/simctl-remote.sh` | Default `SIM_SDK_BUNDLE` from `DARWIN_SDK_BUNDLE`; allow `ARCHROOT`; keep the remote-Mac prerequisite explicit. |
 | `payloads/apple-tools/tools/compile-app-icon.sh` | Resolve the SDK from `DARWIN_SDK_BUNDLE`; take the platform from the app; handle `.brandassets`. |
 | `payloads/apple-tools/device-run.sh` | Keep the upstream build, icon, install order. Use the apple-tools root for `tools/compile-app-icon.sh` and `tools/lldb-ios-shadow.sh`; cache the DDI, DeviceSupport and shadow under `$IDEV_HOME/cache/lldb-ios`. Userspace LLDB is the default; the kernel tunnel is the explicit privileged exception. |
+| `payloads/apple-tools/tools/systemd/pymobiledevice3-tunneld.service.in` | Keep upstream placeholders, but it is a manual template only; idev never installs or starts it, and `idev tvos` uses the userspace transport by default. |
 | `payloads/apple-tools/tools/lldb-ios-shadow.sh` | Read the SDK from `DARWIN_SDK_BUNDLE` (fall back to the SwiftPM location under `IDEV_HOME/.config`), cache under `$IDEV_HOME/cache/lldb-ios`, and use the private Swift on `PATH`. |
 | `payloads/apple-tools/tools/host-manifests.py` | Keep the transitive build-host rewrite. |
 | `payloads/apple-tools/tools/asc.py` | Prefer `DARWIN_SDK` for sdk-free, else `DARWIN_SDK_BUNDLE`; run through the private pymobiledevice3 venv. Keep the capability grants and `stamp-sdk`; `stamp-sdk` selects the SDK from the app's `CFBundleSupportedPlatforms` (AppleTVOS/WatchOS/XROS) and patches that Mach-O platform, not iPhoneOS. |
@@ -325,6 +328,7 @@ port.
 | crash symbolication | `idev ips-symbolicate ...` | exists |
 | remote simulator | `idev simctl-remote ...` | exists |
 | tailnet tunnel | `idev tailnet-tunnel ...` | exists |
+| Apple TV tunnel | `idev tvos <pair|install|launch|status> ...` | exists; userspace default, no root |
 | Tomacco registration | `idev tomacco ...` | optional passthrough; exists |
 
 `compat-suite.py`, `push-demo.sh`, `m5-install`, `car_check`, `macho-lint`,
@@ -352,6 +356,7 @@ product surface needs them.
 | KMP | link one framework with a JDK and a real project; dependency Compose resources from `<target>AggregateResources` reach the framework and the `.app`; `idev kmp build-app --device` and `idev build`; simulator `.app` builds, install is build-only without a booted simulator |
 | External arms | .NET, Rust, shells: setup, build, run where upstream verified |
 | Multi-platform | tvOS device if available; watchOS/visionOS build + sign; simulators |
+| tvOS install | userspace RemotePairing command/fixture proof plus `idev doctor`; real install/launch device-gated |
 | simview | `simview/build.sh` when its source changes |
 | machoload | `machoload/build.sh` when its source changes |
 | iPad viewer | `idev ipad-screen install` under a temporary `IDEV_HOME`; start/status needs Tailscale and an iPad |

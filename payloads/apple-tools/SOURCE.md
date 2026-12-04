@@ -17,5 +17,9 @@ only by `idev setup --multi-platform` and `idev sdk build`; the base xtool pin
 is unchanged. License texts for the prebuilt archives and the built tools are
 in `licenses/`.
 
+`tools/systemd/pymobiledevice3-tunneld.service.in` is the upstream tunneld
+template, kept for the explicit privileged TUN exception. idev never installs,
+enables or starts the unit.
+
 Follow `docs/UPSTREAM.md` to port upstream changes. The user-facing surface
 does not show these upstream names.

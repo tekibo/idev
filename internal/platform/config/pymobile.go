@@ -26,3 +26,8 @@ func (c Config) PymobileLink() string {
 func (c Config) PymobileCache() string {
 	return c.Path("cache", "pip")
 }
+
+// PymobileRecords returns the private RemotePairing record directory.
+func (c Config) PymobileRecords() string {
+	return c.Path("state", "pymobiledevice3")
+}

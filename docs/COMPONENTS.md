@@ -280,11 +280,30 @@ prerequisites.
 | `asc` | App Store Connect identity, capability grants, offline validation and upload |
 | `host-manifests` | SwiftPM host-manifest rewrite for direct and transitive dependencies |
 | `xtool` | Signing, provisioning, and device install |
-| `pymobiledevice3` | Device transport and the iPad viewer, in a venv made by the private Python |
+| `pymobiledevice3` | Device transport, the Apple TV userspace RemotePairing tunnel, and the iPad viewer, in a venv made by the private Python |
 | `rcodesign` | Code signing helper |
 | `ipsw` | IPSW downloads and inspection |
 | `CocoaPods` | Portable Ruby, pinned gems, `linux.rb`, shims, one Node preload, the private-Python Expo patch and the `pod` wrapper |
 | `Agent skill` | Embedded `idev` skill in `$IDEV_HOME/skills/idev` |
+
+## Apple TV tunnel
+
+`idev tvos` builds on the same private pymobiledevice3 venv. The default
+transport is the in-process userspace RemotePairing tunnel
+(`--remotepairing`): no TUN device, no root and no daemon, so install and
+launch each open and close the tunnel around the pymobiledevice3 command they
+run.
+`--tunnel UDID@HOST:PORT` connects to a tunneld that already exists elsewhere
+and bridges device connections through its WebSocket, still without root on
+this host. `idev tvos status` and `idev doctor` probe the venv, the
+`IDEV_TUNNELD` endpoint (default `127.0.0.1:49151`) and a bonjour browse for
+RemotePairing devices; neither starts a tunnel.
+
+The payload carries
+`tools/systemd/pymobiledevice3-tunneld.service.in` for the privileged
+kernel-TUN exception, but it is a template only. idev never installs, enables,
+starts or stops that unit. The pairing record lives with the other auth state
+and is never committed or printed. Wireless iOS 26 installs are out of scope.
 
 ## App Store Connect signing
 
