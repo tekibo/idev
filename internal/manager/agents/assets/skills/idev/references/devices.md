@@ -29,6 +29,24 @@ idev uninstall-app --bundle-id com.example.app --udid <udid>
 the initial dev-server URL for a dev client. `launch-app` resolves the signed
 installed identifier; `XTL-<team>.<id>` is that value, not a new App ID.
 
+## Apple TV over a userspace tunnel
+
+```bash
+idev tvos pair
+idev tvos status --json
+idev tvos install --bundle App.app --bundle-id com.example.app --udid <remote-id>
+idev tvos launch --bundle-id com.example.app --udid <remote-id>
+```
+
+The default is pymobiledevice3's in-process userspace RemotePairing tunnel
+(`--remotepairing`): no TUN, no root, no daemon. `--udid` is the identifier of
+the `remote_<id>.plist` pairing record, not the hardware UDID. Use
+`--tunnel UDID@HOST:PORT` for a tunneld that already exists elsewhere. A
+privileged kernel tunneld is a manual exception; idev never installs or starts
+its unit. Wireless iOS 26 installs are out of scope. Real install/launch needs
+a paired Apple TV with Developer Mode; this host has none, so only the command
+and fixture rows are verified. See `docs/TVOS.md`.
+
 ## Device run
 
 ```bash

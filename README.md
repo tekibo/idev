@@ -33,7 +33,8 @@ come from one command.
   the xcode arm never mutates the SDK view the RN arm overlays.
 - **Know the next step.** `idev next` reads the host and prints what to run next.
   `idev doctor` shows the full report, including the host floor and the auth gate.
-- **Real devices.** Build, sign, install, and launch on a USB iPhone or iPad.
+- **Real devices.** Build, sign, install, and launch on a USB iPhone or iPad;
+  Apple TV install and launch use the root-free userspace tunnel.
 - **Project-native.** Expo, React Native, Flutter, KMP, .NET, Rust, Godot,
   Unity, shells and SwiftUI projects stay ordinary apps; idev adds no project
   dependency. The Godot editor is installed on demand from Godot's pinned
@@ -95,7 +96,7 @@ verifies the release SHA-256 and writes `~/.local/bin/idev`; set
 | Unity (external editor) | `idev unity doctor`, `idev unity build` |
 | Capacitor, Ionic, Cordova | `idev capacitor build`, `idev ionic build`, `idev cordova build` |
 | Xcode tools | `idev setup --xcode`, `idev setup --xcode-tools`, `idev carthage`, `idev xcodegen`, `idev tuist` |
-| Devices | `idev devices`, `idev install-app`, `idev launch-app`, `idev simctl-remote` |
+| Devices | `idev devices`, `idev install-app`, `idev launch-app`, `idev tvos`, `idev simctl-remote` |
 | Apple account (read-only) | `idev auth status`, `idev auth migrate`, `idev auth confirm` |
 | iPad viewer | `idev ipad-screen start`, `idev ipad-screen status` |
 | Ship | `idev ship`, `idev ship-mac`, `idev asc`, `idev ips-symbolicate` |

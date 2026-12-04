@@ -40,6 +40,8 @@ func dispatchExtra(args []string) int {
 		return IPSSymbolicate(args[1:])
 	case "tailnet-tunnel":
 		return TailnetTunnel(args[1:])
+	case "tvos":
+		return Tvos(args[1:])
 	case "xcodeproj2xtool":
 		return XcodeProject(args[1:])
 	case "asc":

@@ -132,7 +132,14 @@ SDK rows. The base xtool pin and the RN arm are unchanged.
 | watchOS and visionOS sign | blocked | `idev xtool-mp sign <watchOS.app>`, `<visionOS.app>` | `.../sign-arm64_32-apple-watchos.log`, `.../sign-arm64-apple-xros.log`: not signed in; idev never logs in |
 | watch companion keys (build side) | build-only | `idev xtool dev build -c release --triple arm64_32-apple-watchos` with a companion `Info.plist` | `.../build-watch-companion.log`: `WKCompanionAppBundleIdentifier` kept, `WKRunsIndependentlyOfCompanionApp=true`, no `WKWatchOnly`; the signed bundle is blocked by auth |
 | watch-only keys | verified | `idev xtool dev build -c release --triple arm64_32-apple-watchos` without a companion | `WKWatchOnly=true`, no `WKRunsIndependentlyOfCompanionApp`, `WKApplication=true` (`.../evidence/arm64_32-apple-watchos.plist`) |
-| tvOS install and launch | blocked | needs a paired Apple TV, Developer Mode and a root `pymobiledevice3` tunnel | no Apple USB device and no UDID on this host; idev never starts a privileged `tunneld` (#28 owns the userspace tunnel) |
 | visionOS device install | refused | out of scope | spec and upstream: visionOS is build and sign only |
 | Auth gate around the pin/SDK change | verified (signed out) | `idev auth status --json` before and after | `/var/tmp/idev-verify-27/auth-before-json.txt` and `auth-after-json.txt` are identical (`signed_in: false`, `Logged out`); the real `~/.config/xtool` is a symlink to another sandbox (`/tmp/opencode/verify-26/home/state/xtool`) with no token and is unchanged; no login/logout |
 | RN arm and base xtool pin unchanged | verified | `git diff 56116ee -- payloads/react-native` | `/var/tmp/idev-verify-27/diff-base.txt`: no RN change; `apple_dev.xtool_sha` stays `7cc56c3` and `sdk_stamp` stays `epoch=4`; the multi-platform set lives under `apple_dev.multi_platform` |
+
+## Apple TV
+
+| Feature | State | Command | Evidence |
+|---|---|---|---|
+| tvOS userspace tunnel command construction | verified | `idev tvos install/launch/status` with a fixture private venv | `/tmp/opencode/verify-28/evidence/install-userspace.log`, `launch-userspace.log`, `install-tunneld.log`, `pmd-args.log`, `status.json`, `help.log`; exact `--remotepairing`/`--tunnel` args, no privileged path (2026-12-05) |
+| tvOS tunnel doctor state and fail-closed path | verified | `idev doctor --private --json` with and without the fixture venv | `.../doctor-fixture.json` (`private.tvos_tunnel` ok, `private.tvos_device` ok), `.../doctor-missing.json` (both missing with the venv path and `idev setup --pymobile`), `.../install-missing.log`, `.../status-missing.json` (status exit 1) (2026-12-05) |
+| tvOS install and launch on a real Apple TV | blocked | `idev tvos install --bundle <tvOS.app> --bundle-id <id> --udid <remote-id>` | no Apple TV, no paired RemotePairing record and no Developer Mode device on this host. The default userspace transport needs a paired tvOS device on the same network, or `--tunnel` to a reachable tunneld. The fixture runs only prove argument construction; no install was performed and no privileged tunneld was started (#28) (2026-12-05) |

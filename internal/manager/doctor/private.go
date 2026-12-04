@@ -54,6 +54,7 @@ func privateChecks(cfg config.Config, projectDir string, runner execx.Runner) []
 		godotCheck(cfg),
 		unityCheck(cfg, projectDir),
 	}
+	checks = append(checks, tvosChecks(cfg, runner)...)
 	if config.IsFile(cfg.Path("bin", "ipad-screen")) {
 		checks = append(checks, tailscaleCheck(cfg), ipadScreenCheck(cfg))
 	}

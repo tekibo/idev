@@ -197,8 +197,19 @@ idev xtool dev build -c release --triple arm64-apple-tvos-simulator
 ```
 
 Signing needs the account token; `idev auth status` only reads it. Install and
-launch on an Apple TV stay device-gated. watchOS and visionOS are build and
-sign only.
+launch use the userspace RemotePairing tunnel by default:
+
+```bash
+idev tvos pair
+idev tvos status --json
+idev tvos install --bundle App.app --bundle-id com.example.app --udid <remote-id>
+idev tvos launch --bundle-id com.example.app --udid <remote-id>
+```
+
+No TUN device, root or daemon is involved; `--tunnel UDID@HOST:PORT` uses an
+existing tunneld. A privileged tunneld is an explicit manual exception and
+idev never starts it. See [TVOS.md](TVOS.md). watchOS and visionOS are build
+and sign only.
 
 ## Flows
 
