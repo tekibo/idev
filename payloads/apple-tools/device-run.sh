@@ -78,13 +78,13 @@ set -euo pipefail
 PATH="$(dirname "$(readlink -f "$(command -v swift)")"):$PATH"
 export PATH
 
-# install-toolchain.sh puts these in ~/.local/bin and ~/pymobile3-venv. A
-# toolchain from a package manager (for example Nix) has them on PATH instead.
-XT="$HOME/.local/bin/xtool"
+# The private toolchain keeps these under $IDEV_HOME. A toolchain from a
+# package manager (for example Nix) has them on PATH instead.
+XT="${IDEV_HOME:-$HOME}/bin/xtool"
 [ -x "$XT" ] || XT=$(command -v xtool || echo "$XT")
-PMD3="$HOME/pymobile3-venv/bin/pymobiledevice3"
+PMD3="${IDEV_HOME:-$HOME}/pymobile3-venv/bin/pymobiledevice3"
 [ -x "$PMD3" ] || PMD3=$(command -v pymobiledevice3 || echo "$PMD3")
-IPSW="$HOME/.local/bin/ipsw"
+IPSW="${IDEV_HOME:-$HOME}/bin/ipsw"
 [ -x "$IPSW" ] || IPSW=$(command -v ipsw || echo "$IPSW")
 
 MODE=usb; UDID=; RSD_HOST=; RSD_PORT=; PKG=; LLDB=0; SUDO=0; ATTACH=0; TAILNET_HOST=

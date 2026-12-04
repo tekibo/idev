@@ -41,6 +41,11 @@ idev doctor        # the full diagnostic report
   in a loop.
 - **No AUR and no package manager.** Swift, Python, Node, Ruby and the helper
   binaries come from `$IDEV_HOME`.
+- **The root is relocatable.** After a move, run `idev repair`; use a bind mount
+  only when a tool still needs the old hardcoded path.
+- **The RN arm is protected.** Never route Expo or React Native through the
+  generic `xcodebuild`, `xcbuild` or sweetpad path. Use `idev expo`, `idev rn`
+  or `idev build`.
 - Secrets stay out of commands, logs, docs, tests, and chat.
 
 ## Command map
@@ -48,7 +53,7 @@ idev doctor        # the full diagnostic report
 | Task | Start with | Reference |
 |---|---|---|
 | Install or repair the toolchain | `idev next`, then `idev setup --base` | [setup](references/setup.md) |
-| Any project | `idev build [DIR]` | [setup](references/setup.md) |
+| Any project | `idev build`, `idev build --json` | [setup](references/setup.md) |
 | Generic Xcode or CocoaPods | `idev xcodebuild`, `idev xcarchive`, `idev xcframework` | [setup](references/setup.md) |
 | SwiftUI project | `idev swift run`, `idev device-run`, `idev ship` | [swiftui](references/swiftui.md) |
 | Expo or bare React Native | `idev expo run:ios`, `idev rn run-ios` | [expo](references/expo.md) |
@@ -89,8 +94,10 @@ sequence blindly after a failure.
 - **Flutter:** `idev flutter build`; `idev flutter ship`.
 - **KMP:** `idev kmp` links the framework from Gradle's klibs.
 
-A project is detected by `xtool.yml`, `app.json`, `pubspec.yaml`, or an Xcode
-project. `idev project info --json` prints the typed descriptor.
+A project is detected by `xtool.yml`, `app.json`, `pubspec.yaml`, a Gradle
+Kotlin Multiplatform module, or an Xcode project. `idev build` routes a
+detected project to its arm; `idev build --json` reports the kind and route
+without building. `idev project info --json` prints the typed descriptor.
 
 ## Device and signing rules
 
@@ -99,9 +106,10 @@ project. `idev project info --json` prints the typed descriptor.
 - `idev launch-app --bundle-id <id>` launches an installed app.
 - The installed identifier may be `XTL-<team>.<id>`; that is the signed installed
   value, not a new App ID.
-- `idev auth status --json` reads the xtool account. `idev auth migrate` moves the
-  token and pairing records under `$IDEV_HOME/state`; `idev auth confirm` removes
-  the backup. idev never signs in or out.
+- `idev auth status --json` reads the xtool account. idev auth is read-only:
+  `idev auth migrate` moves the token and pairing records under
+  `$IDEV_HOME/state`; `idev auth confirm` removes the backup. The user signs in
+  through xtool directly only when needed; idev never signs in or out.
 
 ## When something fails
 

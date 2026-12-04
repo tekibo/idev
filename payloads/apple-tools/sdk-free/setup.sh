@@ -24,9 +24,10 @@ HERE=$(dirname "$(readlink -f "$0")")
 REPO=$(dirname "$HERE")
 SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-apple-dev/sdk-free}
 SR=$SDKFREE_HOME/iPhoneOS.sdk
-VENV=${VENV:-$HOME/pymobile3-venv}
+VENV=${VENV:-${IDEV_HOME:-$HOME}/pymobile3-venv}
 PMD3=$VENV/bin/pymobiledevice3
-IPSW=$HOME/.local/bin/ipsw
+IPSW=${IDEV_HOME:-$HOME}/bin/ipsw
+[ -x "$IPSW" ] || IPSW=$(command -v ipsw || echo "$IPSW")
 IPSW_SRC=${SDKFREE_IPSW:-}
 DEVICE=${SDKFREE_DEVICE:-iPhone16,2}
 while [ $# -gt 0 ]; do

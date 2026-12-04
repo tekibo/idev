@@ -24,7 +24,7 @@ func setupCommand() *Command {
 			opt("--no-expo", "Disable the Expo arm for the setup flow."),
 			opt("--force", "Reinstall the selected components."),
 			opt("--install-self", "Install the manager itself."),
-			opt("--base", "Install the base system packages."),
+			opt("--base", "Install the self-contained base."),
 			opt("--swift", "Install private Swift."),
 			opt("--xtool", "Install xtool."),
 			opt("--apple-tools", "Install the Darwin tools and OAM."),
@@ -39,7 +39,7 @@ func setupCommand() *Command {
 		},
 		Examples: []Example{
 			example("Preview Swift", "idev setup --swift --dry-run"),
-			example("Install the base system", "idev setup --base"),
+			example("Install the base toolchain", "idev setup --base"),
 		},
 	}
 }
@@ -62,19 +62,14 @@ func systemCommand() *Command {
 	return &Command{
 		Name:    "system",
 		Group:   "System",
-		Summary: "Plan or install the missing system packages.",
-		Usage:   "idev system <plan|apply> [--all] [--json]",
+		Summary: "Report the host floor.",
+		Usage:   "idev system plan [--json]",
 		Options: []Option{
-			opt("--all", "Include optional packages."),
-			opt("--json", "Emit JSON. plan only."),
+			opt("--json", "Emit the host-floor report as JSON."),
 		},
 		Children: []*Command{
-			{Name: "plan", Summary: "Show the exact package command.", Usage: "idev system plan [--all] [--json]", Options: []Option{
-				opt("--all", "Include optional packages."),
-				opt("--json", "Emit the plan as JSON."),
-			}},
-			{Name: "apply", Summary: "Install the exact package command.", Usage: "idev system apply [--all]", Options: []Option{
-				opt("--all", "Include optional packages."),
+			{Name: "plan", Summary: "Report the host floor; it never installs anything.", Usage: "idev system plan [--json]", Options: []Option{
+				opt("--json", "Emit the report as JSON."),
 			}},
 		},
 	}

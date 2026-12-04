@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -9,19 +8,17 @@ import (
 	"github.com/tekibo/idev/internal/manager"
 )
 
-// System handles the system plan and apply commands.
+// System reports the host floor.
 func System(args []string) int {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "Usage: idev system <plan|apply> [--all]")
+		fmt.Fprintln(os.Stderr, "Usage: idev system plan [--json]")
 		return 2
 	}
 	switch args[0] {
 	case "plan":
 		return systemPlan(args[1:])
-	case "apply":
-		return systemApply(args[1:])
 	case "-h", "--help":
-		fmt.Println("Usage: idev system <plan|apply> [--all]")
+		fmt.Println("Usage: idev system plan [--json]")
 		return 0
 	default:
 		fmt.Fprintf(os.Stderr, "idev system: unknown command %q\n", args[0])
@@ -31,65 +28,58 @@ func System(args []string) int {
 
 func systemPlan(args []string) int {
 	asJSON := false
-	filtered := make([]string, 0, len(args))
 	for _, arg := range args {
-		if arg == "--json" {
+		switch arg {
+		case "--json":
 			asJSON = true
-			continue
+		case "-h", "--help":
+			fmt.Println("Usage: idev system plan [--json]")
+			return 0
+		default:
+			fmt.Fprintf(os.Stderr, "idev system: unknown option %q\n", arg)
+			return 2
 		}
-		filtered = append(filtered, arg)
 	}
-	all, status := systemOptions(filtered)
-	if status >= 0 {
-		return status
-	}
-	plan := manager.New().SystemPlan(all)
+	floor := manager.New().HostFloor()
 	if asJSON {
-		data, err := json.MarshalIndent(plan, "", "  ")
+		data, err := json.MarshalIndent(floor, "", "  ")
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "idev system: %v\n", err)
 			return 2
 		}
 		fmt.Println(string(data))
-		if plan.Blocked != "" {
+		if !floor.OK {
 			return 1
 		}
 		return 0
 	}
-	if len(plan.Packages) == 0 && plan.Blocked == "" {
-		fmt.Println("No missing system packages.")
-		return 0
-	}
-	printSystemPlan(plan)
-	if plan.Blocked != "" {
+	printHostFloor(floor)
+	if !floor.OK {
 		return 1
 	}
 	return 0
 }
 
-func systemApply(args []string) int {
-	all, status := systemOptions(args)
-	if status >= 0 {
-		return status
+func printHostFloor(floor manager.HostFloor) {
+	fmt.Printf("host:   %s\n", floor.Host)
+	fmt.Printf("distro: %s\n", floor.Distro)
+	if floor.OK {
+		fmt.Println("floor:  ok")
+	} else {
+		fmt.Println("floor:  incomplete")
 	}
-	manager := manager.New()
-	plan := manager.SystemPlan(all)
-	if len(plan.Packages) == 0 && plan.Blocked == "" {
-		fmt.Println("No missing system packages.")
-		return 0
+	for _, check := range floor.Checks {
+		status := "ok"
+		if !check.OK() {
+			status = "missing"
+		}
+		fmt.Printf("  %-7s %s", status, check.ID)
+		if check.Detail != "" {
+			fmt.Printf(": %s", check.Detail)
+		}
+		fmt.Println()
 	}
-	printSystemPlan(plan)
-	if plan.Blocked != "" {
-		return 1
+	if !floor.OK {
+		fmt.Println("\nThe host floor is a host requirement, not an idev setup step.")
 	}
-	provider := manager.TerminalPasswordProvider(os.Stdin, os.Stderr)
-	if JSON {
-		provider = stdinPassword{}
-	}
-	if err := manager.ApplySystemPlan(context.Background(), plan, provider, os.Stdout, os.Stderr); err != nil {
-		fmt.Fprintf(os.Stderr, "idev system: %v\n", err)
-		return 1
-	}
-	fmt.Println("System packages installed.")
-	return 0
 }

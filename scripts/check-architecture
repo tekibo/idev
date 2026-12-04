@@ -38,6 +38,12 @@ check_aur() {
     [ -z "$hits" ] || fail "AUR command and upgrade command: $hits"
 }
 
+check_system_install() {
+    local hits
+    hits=$(grep -RInE --include='*.go' '\bsudo\b|\b(pacman|apt|apt-get|dnf|yum|zypper|apk)\b' internal cmd 2>/dev/null || true)
+    [ -z "$hits" ] || fail "system install or sudo path: $hits"
+}
+
 check_bundle() {
     local hits
     hits=$(grep -RInE 'com\.tekibo\.(healthbox|growpad)' internal cmd payloads/react-native 2>/dev/null || true)
@@ -70,6 +76,7 @@ check_paths
 check_exec
 check_tests
 check_aur
+check_system_install
 check_bundle
 check_shape
 check_format

@@ -6,7 +6,7 @@ import (
 )
 
 // migrateBind prepares the private copy and prints the privileged host shim.
-// idev never mounts and never runs sudo; the mount is a host-admin step.
+// idev never mounts or elevates; the mount is a host-admin step.
 func migrateBind(l Layout, opts Options) (Result, error) {
 	manifest, err := LoadManifest(l.ManifestPath)
 	if err == nil {

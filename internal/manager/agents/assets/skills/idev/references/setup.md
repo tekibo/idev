@@ -20,7 +20,7 @@ idev next --json
 Darwin SDK, Darwin tools/OAM, flows, and the project. It never changes anything.
 
 `idev doctor --json` is the full report. Each check has `id`, `class`,
-`status`, `detail`, `hint`, `package`, and `critical`.
+`status`, `detail`, `hint`, `fixable_by`, and `critical`.
 
 ## Host floor
 
@@ -62,6 +62,19 @@ idev setup --swift-build
 ```
 
 Each step is independent. `--dry-run` prints the command without running it.
+
+## External storage
+
+`$IDEV_HOME` is relocatable. Move it, then run:
+
+```bash
+idev repair
+idev doctor
+```
+
+`repair` re-registers the SDK and rewrites the private wrappers. If a tool still
+needs the old hardcoded path, use a bind mount there. The auth state uses the
+same shim. idev fails closed when the target is absent.
 
 ## Auth state
 

@@ -5,8 +5,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-
-	"github.com/tekibo/idev/internal/platform/config"
 )
 
 func (s *Services) InstallSelf() (string, bool, error) {
@@ -14,7 +12,7 @@ func (s *Services) InstallSelf() (string, bool, error) {
 	if err != nil {
 		return "", false, err
 	}
-	destination := filepath.Join(config.UserHome(), ".local", "bin", "idev")
+	destination := filepath.Join(s.Config.Home, "bin", "idev")
 	if err := os.MkdirAll(filepath.Dir(destination), 0755); err != nil {
 		return "", false, err
 	}

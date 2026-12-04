@@ -1,7 +1,7 @@
 //go:build linux
 
 // Package terminal provides the minimal Linux pseudo-terminal, termios,
-// terminal-text, and password primitives used by the CLI and privileged runner.
+// terminal-text, and prompt primitives used by the CLI.
 package terminal
 
 import (

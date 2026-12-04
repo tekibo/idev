@@ -240,7 +240,7 @@ port.
 | development profile | `idev provision-dev ...` | exists |
 | development signing | `idev sign-dev ...` | exists |
 | sdk-free | `idev sdk-free ...` | exists |
-| any project | `idev build ...` | new |
+| any project | `idev build ...` | exists |
 | generic xcodebuild | `idev xcodebuild ...` | new |
 | xcarchive | `idev xcarchive ...` | new |
 | xcframework | `idev xcframework ...` | new |

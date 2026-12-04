@@ -43,6 +43,8 @@ SYSTEM_COLORS = {  # name -> built-in spec, preferred over document resources
     # synthesized table/clear colors (oracle: selectionStyle="none" cells)
     "tableCellPlainBackgroundColor": ("white", 1.0, 1.0),
     "clearColor": ("white", 0.0, 0.0),
+    # calibratedWhite white 1 (dotnet new ios LaunchScreen) and opaque gamma 2.2 white (golden RDVTabBar LaunchScreen)
+    "whiteColor": ("white", 1.0, 1.0),
     "systemBackgroundColor": ("white", 1.0, 1.0),
     "labelColor": ("white", 0.0, 1.0),
     # not in document resources (gold Inspector tableView background)
@@ -353,10 +355,19 @@ def build_color_el(b, el, where, resources, named):
     if (el.get("white") == "0.0" and el.get("alpha") == "0.0"
             and el.get("customColorSpace") == "genericGamma22GrayColorSpace"):
         return build_color(b, "clearColor", where)
+    # opaque white in the gamma 2.2 gray space is UIColor.whiteColor (golden RDVTabBar LaunchScreen)
+    if (el.get("white") == "1" and el.get("alpha") == "1"
+            and el.get("customColorSpace") == "genericGamma22GrayColorSpace"):
+        return build_color(b, "whiteColor", where)
     if el.get("red") is not None:
         return build_rgb_color(b, el, where)
     if el.get("white") is not None and el.get("customColorSpace") == "calibratedWhite":
         return build_calibrated_white_color(b, el, where)
+    if (el.get("colorSpace") == "calibratedWhite" and el.get("customColorSpace") is None
+            and el.get("white") == "1" and el.get("alpha") == "1"):
+        # The older spelling (the LaunchScreen.storyboard of `dotnet new ios`): Apple's ibtool 27.2 compiles
+        # white 1 / alpha 1 to the cached system whiteColor, not to the RGB of the custom-space form
+        return build_color(b, "whiteColor", where)
     raise XibError(f"unsupported color element {el.attrib} ({where})")
 
 
@@ -377,17 +388,19 @@ def build_calibrated_white_color(b, color, where):
 
 
 def build_rgb_color(b, color, where):
-    """An inline sRGB <color red= green= blue= alpha=>. Only components exact in float32 are
-    supported: Apple's golden (MainInterface.storyboard, all zero) stores no -Double values for them."""
+    """An inline sRGB <color red= green= blue= alpha=>. Each component is a float32, followed by
+    a <key>-Double with the document's double when the float32 loses precision (golden MAUI
+    MauiSplash: red 0.31764707 -> UIRed 0.31764707f, UIRed-Double 0.31764707); components
+    exact in float32 have none (MainInterface.storyboard, all zero)."""
     if color.get("colorSpace") != "custom" or color.get("customColorSpace") != "sRGB":
         raise XibError(f"<color> {dict(color.attrib)} is not an sRGB color ({where})")
     comps = [float(_attr(color, k, where)) for k in ("red", "green", "blue", "alpha")]
-    if any(struct.unpack("<f", struct.pack("<f", v))[0] != v for v in comps):
-        raise XibError(f"<color> {comps} needs -Double components, not derived yet ({where})")
     c = b.new("UIColor")
     c.add("UIColorComponentCount", *b.int8(4))
     for k, v in zip(("UIRed", "UIGreen", "UIBlue", "UIAlpha"), comps):
         c.add(k, *b.float32(v))
+        if struct.unpack("<f", struct.pack("<f", v))[0] != v:
+            c.add(k + "-Double", *b.float64(v))
     # NSRGB drops the alpha when the color is opaque, as for system and named
     # colors (Runner LaunchScreen golden: 1 1 1 1 -> "1 1 1").
     if comps[3] == 1.0:
@@ -500,7 +513,8 @@ ALLOWED_ATTRS = {
               "userLabel",
               # React Native's template LaunchScreen labels
               "clipsSubviews", "minimumFontSize"},
-    "placeholder": {"placeholderIdentifier", "id", "userLabel", "customClass"},
+    "placeholder": {"placeholderIdentifier", "id", "userLabel", "customClass", "customModule",
+                    "customModuleProvider"},
     "tableViewCell": {"clipsSubviews", "contentMode",
                       "preservesSuperviewLayoutMargins", "selectionStyle",
                       "accessoryType", "indentationWidth", "reuseIdentifier",
@@ -1189,7 +1203,8 @@ def _parse_color_resources(doc, path):
 
 def _compile_xib_objects_element(doc, path):
     """The <objects> element of an iOS xib; refuse anything else."""
-    if doc.get("targetRuntime") != "iOS.CocoaTouch":
+    # iOS.CocoaTouch.iPad: an iPad-only document from before universal storyboards; same objects, same output
+    if doc.get("targetRuntime") not in ("iOS.CocoaTouch", "iOS.CocoaTouch.iPad"):
         raise XibError(f"{path}: targetRuntime {doc.get('targetRuntime')!r} is not iOS.CocoaTouch")
     objects = doc.find("objects")
     if objects is None:
@@ -2428,6 +2443,11 @@ def _scene_image_view(sb, el, where, resources, named, id_map):
     o.add("UIBounds", *b.geom(bx, by, bw, bh))
     o.add("UICenter", *b.geom(cx, cy))
     o.add("UIDeepDrawRect", *b.boolean(False))
+    # A frame-based image view (fixedFrame="YES", MAUI's MauiSplash golden) stores UIOpaque=false and no
+    # UIViewDoesNotTranslateAutoresizingMaskIntoConstraints, whatever translatesAutoresizing... says
+    fixed = el.get("fixedFrame") == "YES"
+    if fixed and el.get("opaque") != "NO":
+        o.add("UIOpaque", *b.boolean(False))
     if el.get("userInteractionEnabled") is not None:
         o.add("UIUserInteractionDisabled", *b.boolean(el.get("userInteractionEnabled") != "NO"))
     if el.get("multipleTouchEnabled") is not None:
@@ -2449,7 +2469,7 @@ def _scene_image_view(sb, el, where, resources, named, id_map):
     if tint is not None:
         o.add("UITintColor", *b.ref(build_color_el(b, tint, where, resources, named)))
     tr = el.get("translatesAutoresizingMaskIntoConstraints")
-    if tr is not None:
+    if tr is not None and not fixed:
         o.add("UIViewDoesNotTranslateAutoresizingMaskIntoConstraints",
               *b.boolean(tr != "NO"))
     group = []
@@ -4188,8 +4208,8 @@ def _scroll_common(b, o, el, where, delegate_first=False):
 
 
 DEVICE_SIZES = {"retina4": (320, 568), "retina4_0": (320, 480), "retina4_7": (375, 667),
-                "retina5_5": (414, 736), "retina5_9": (320, 568), "retina6_1": (414, 896), "retina6_3": (393, 852),
-                "retina6_5": (414, 896)}
+                "retina5_5": (414, 736), "retina5_9": (320, 568), "retina6_1": (414, 896),
+                "retina6_3": (393, 852), "retina6_5": (414, 896), "retina6_12": (393, 852)}
 
 
 def _scroll_view_base(b, o, el, where, resources, device=None):
@@ -4835,7 +4855,8 @@ def compile_storyboard(path, compilation_dir):
     is localized; the shipped app's bundle-root Settings/Inspector are not)."""
     tree = ET.parse(path)
     doc = tree.getroot()
-    if doc.get("targetRuntime") != "iOS.CocoaTouch":
+    # iOS.CocoaTouch.iPad: an iPad-only document from before universal storyboards; same objects, same output
+    if doc.get("targetRuntime") not in ("iOS.CocoaTouch", "iOS.CocoaTouch.iPad"):
         raise XibError(f"{path}: targetRuntime {doc.get('targetRuntime')!r} is not iOS.CocoaTouch")
     name = os.path.splitext(os.path.basename(path))[0]
     global LOCALIZE

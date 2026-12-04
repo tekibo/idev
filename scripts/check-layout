@@ -35,15 +35,34 @@ require_dirs() {
     done
 }
 
+require_files() {
+    local path
+    for path in "$@"; do
+        [ -f "$path" ] || report "missing file $path"
+    done
+}
+
 check_dirs internal cli manager platform tools
-check_dirs internal/manager agents auth components core devices doctor next project setup uninstall update xcode
+check_dirs internal/manager agents auth build components core devices doctor next project setup uninstall update xcode
 check_dirs internal/cli help
-check_dirs internal/platform config download execx manifest project redact release security system terminal authstate
-check_dirs internal/platform/security changeset privileged
+check_dirs internal/platform config download execx manifest project redact release system terminal authstate
 check_dirs internal/tools device flutter installers reactnative xtool
 check_dirs internal/tools/installers cocoapods darwin installutil official pymobile swift swiftbuild xtool
 check_dirs payloads react-native apple-tools flutter kmp
 require_dirs internal/cli/help payloads/react-native
+require_dirs docs/adr docs/agents
+require_files README.md CHANGELOG.md CODING_STANDARDS.md GLOSSARY.md \
+    docs/AGENT-USAGE.md docs/COMPONENTS.md docs/DOCTOR.md docs/EXPO-CLI.md \
+    docs/INSTALL.md docs/UNINSTALL.md docs/UPSTREAM.md \
+    docs/adr/0001-self-contained-runtime.md \
+    docs/adr/0002-arms-with-shared-apple-tools.md \
+    docs/adr/0003-apple-auth-is-xtool-owned-and-path-stable.md \
+    docs/adr/0004-cocoapods-shared-layer.md \
+    docs/adr/0005-swift-build-front-ends.md \
+    docs/adr/0006-multi-platform-pins.md \
+    docs/adr/0007-phased-releases-and-verification.md \
+    docs/adr/0008-public-engineering-docs.md \
+    docs/agents/domain.md docs/agents/issue-tracker.md docs/agents/triage-labels.md
 
 [ -e gui ] && report "obsolete gui directory"
 [ -e mygo.json ] && report "obsolete mygo.json"

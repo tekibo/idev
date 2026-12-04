@@ -97,8 +97,8 @@ func (l Layout) RequireLink(link, state string) error {
 func (l Layout) MountCommands() []string {
 	return []string{
 		"mkdir -p " + l.XtoolLink,
-		"sudo mount --bind " + l.XtoolState + " " + l.XtoolLink,
+		"mount --bind " + l.XtoolState + " " + l.XtoolLink,
 		"mkdir -p " + l.PymobileLink,
-		"sudo mount --bind " + l.PymobileState + " " + l.PymobileLink,
+		"mount --bind " + l.PymobileState + " " + l.PymobileLink,
 	}
 }

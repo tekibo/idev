@@ -19,29 +19,12 @@ func swiftPaths(cfg config.Config) []string {
 // xtoolPaths returns every xtool build root and the manager link.
 func xtoolPaths(cfg config.Config) []string {
 	paths := scanDirs(cfg.Path("lib", "xtool"), "")
-	return append(paths,
-		cfg.Path("bin", "xtool"),
-		filepath.Join(config.UserHome(), ".local", "bin", "xtool"),
-	)
+	return append(paths, cfg.Path("bin", "xtool"))
 }
 
-// pymobilePaths returns the private venv, its link, and the compat link.
+// pymobilePaths returns the private venv and its manager link.
 func pymobilePaths(cfg config.Config) []string {
-	paths := []string{cfg.PymobileRoot(), cfg.Path("bin", "pymobiledevice3")}
-	if compat := pymobileCompat(cfg); compat != "" {
-		paths = append(paths, compat)
-	}
-	return paths
-}
-
-// pymobileCompat returns the apple-dev venv link when idev owns it.
-func pymobileCompat(cfg config.Config) string {
-	link := filepath.Join(config.UserHome(), "pymobile3-venv")
-	target, err := os.Readlink(link)
-	if err != nil || target != cfg.PymobileRoot() {
-		return ""
-	}
-	return link
+	return []string{cfg.PymobileRoot(), cfg.Path("bin", "pymobiledevice3")}
 }
 
 // cocoapodsPaths returns the private gem tree and its wrapper.
