@@ -60,5 +60,8 @@ func SDKBuild(args []string) int {
 	if result.Installed {
 		fmt.Println("Installed: yes")
 	}
+	if result.AppleDoubleRemoved > 0 {
+		fmt.Printf("AppleDouble: %d macOS ._ files removed\n", result.AppleDoubleRemoved)
+	}
 	return 0
 }

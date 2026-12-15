@@ -10,6 +10,7 @@ import (
 	"github.com/tekibo/idev/internal/platform/config"
 	"github.com/tekibo/idev/internal/platform/download"
 	"github.com/tekibo/idev/internal/platform/execx"
+	"github.com/tekibo/idev/internal/tools/installers/darwin"
 )
 
 // SDKBuildOptions selects the pinned multi-platform SDK build.
@@ -26,6 +27,8 @@ type SDKBuildResult struct {
 	Platforms []string `json:"platforms"`
 	Missing   []string `json:"missing_platforms,omitempty"`
 	Installed bool     `json:"installed"`
+	// AppleDoubleRemoved counts macOS ._ files deleted from an Xcode.app input.
+	AppleDoubleRemoved int `json:"apple_double_removed,omitempty"`
 }
 
 // BuildSDK builds the SDK from Xcode with the pinned archives and asserts its stamp.
@@ -42,8 +45,16 @@ func (a *App) BuildSDK(ctx context.Context, opts SDKBuildOptions, stdout, stderr
 	if opts.XIP == "" || opts.Out == "" {
 		return result, fmt.Errorf("usage: idev sdk build <Xcode.xip|Xcode.app> <outdir> [--install]")
 	}
-	if _, err := os.Stat(opts.XIP); err != nil {
+	info, err := os.Stat(opts.XIP)
+	if err != nil {
 		return result, fmt.Errorf("Xcode input not found: %s", opts.XIP)
+	}
+	if info.IsDir() {
+		removed, err := darwin.RemoveAppleDouble(opts.XIP)
+		if err != nil {
+			return result, fmt.Errorf("Xcode tree: %w (make it readable and writable, or copy it with COPYFILE_DISABLE=1)", err)
+		}
+		result.AppleDoubleRemoved = removed
 	}
 	toolset, err := a.fetchSDKArchive(ctx, "toolset", plan.Toolset)
 	if err != nil {

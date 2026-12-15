@@ -3,7 +3,7 @@
 The Flutter scripts in this directory are vendored from the pinned upstream
 commit in `internal/platform/config/sources.lock`.
 
-- apple-dev commit: `32ec8dcbdf4c91f8145fa3cf987e0aed4e2bb1f8`
+- apple-dev commit: `7ca15300e5e27f6b60cf9b811f9899731edac7b2`
 - `build.sh` packages the Runner target's Copy Bundle Resources phase (beyond
   storyboards and asset catalogs), builds pod-only plugins through the shared
   CocoaPods layer and the xcode arm, downgrades chained-fixups symbol imports

@@ -2,7 +2,7 @@
 
 Ported from apple-dev `shells/godot/export.sh` and `shells/unity/{build.sh,
 X86SimBuild.cs,fix-project.py,libtool}` at commit
-`32ec8dcbdf4c91f8145fa3cf987e0aed4e2bb1f8`.
+`7ca15300e5e27f6b60cf9b811f9899731edac7b2`.
 
 The Godot script no longer downloads anything: idev installs the pinned Linux
 editor and iOS export template under `$IDEV_HOME/games` and passes their paths

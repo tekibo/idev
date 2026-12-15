@@ -1,7 +1,7 @@
 {
   "apple_dev": {
     "repo": "https://github.com/joshuaswarren/omarchy-apple-dev",
-    "commit": "32ec8dcbdf4c91f8145fa3cf987e0aed4e2bb1f8",
+    "commit": "7ca15300e5e27f6b60cf9b811f9899731edac7b2",
     "xtool_repo": "https://github.com/joshuaswarren/xtool",
     "xtool_sha": "7cc56c391a67652e86d164eddbbd62065a26599f",
     "oam_repo": "https://github.com/joshuaswarren/OpenAppleMacros",

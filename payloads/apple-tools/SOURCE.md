@@ -3,7 +3,7 @@
 The files in this directory are vendored from the pinned upstream commit in
 `internal/platform/config/sources.lock`.
 
-- apple-dev commit: `32ec8dcbdf4c91f8145fa3cf987e0aed4e2bb1f8`
+- apple-dev commit: `7ca15300e5e27f6b60cf9b811f9899731edac7b2`
 - xtool base: `https://github.com/joshuaswarren/xtool` `7cc56c391a67652e86d164eddbbd62065a26599f`
 - xtool multi-platform: `https://github.com/x86sim/xtool` `0a2b5d077d44daf97789573602e8858d2c0e9024`
 - OAM: `https://github.com/joshuaswarren/OpenAppleMacros` `cb003a1763b08947dd37376ed8240cbfb4745c32`

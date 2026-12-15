@@ -7,7 +7,7 @@ func xcodeBuildCommand() *Command {
 		Summary:     "Run xcodebuild on the generic Xcode arm (Swift Build).",
 		Usage:       "idev xcodebuild [-project PATH | -workspace PATH] [xcodebuild arguments...]",
 		Passthrough: true,
-		Description: "Builds an .xcodeproj or .xcworkspace with sweetpad's Linux CLI on Apple's Swift Build, using the arm's own Darwin SDK view. Supports build, clean, archive, -exportArchive, -showBuildSettings, -list, -version, -showsdks, -showdestinations and -create-xcframework. Tests are refused on Linux. React Native and Expo projects are refused before a build starts; use idev rn or idev expo.",
+		Description: "Builds an .xcodeproj or .xcworkspace with sweetpad's Linux CLI on Apple's Swift Build, using the arm's own Darwin SDK view. Supports build, clean, archive, -exportArchive, -showBuildSettings, -list, -version, -showsdks, -showdestinations and -create-xcframework. Tests run on an x86Sim phone when x86Sim is installed; without one Linux has no simulator to run them. React Native and Expo projects are refused before a build starts; use idev rn or idev expo.",
 		Options: []Option{
 			opt("-project PATH", "Build an .xcodeproj."),
 			opt("-workspace PATH", "Build an .xcworkspace, including a CocoaPods workspace after pod install."),

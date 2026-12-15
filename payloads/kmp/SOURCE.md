@@ -3,7 +3,7 @@
 The Kotlin Multiplatform scripts in this directory are vendored from the
 pinned apple-dev commit in `internal/platform/config/sources.lock`.
 
-- apple-dev commit: `32ec8dcbdf4c91f8145fa3cf987e0aed4e2bb1f8`
+- apple-dev commit: `7ca15300e5e27f6b60cf9b811f9899731edac7b2`
 - `ios-kmp.init.gradle` reads `<target>AggregateResources` for the Compose
   resources of dependency modules, with `assemble<Target>MainResources` as the
   fallback.

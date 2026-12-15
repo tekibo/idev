@@ -1,6 +1,6 @@
 # Source
 
-Ported from the frozen apple-dev tree at `32ec8dcbdf4c91f8145fa3cf987e0aed4e2bb1f8`
+Ported from the frozen apple-dev tree at `7ca15300e5e27f6b60cf9b811f9899731edac7b2`
 (the `carthage/`, `xcodegen/` and `tuist/` directories added in `dd4a4aa`).
 
 | Tool | Upstream | Version | Commit |

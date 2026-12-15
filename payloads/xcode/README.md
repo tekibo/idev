@@ -10,6 +10,9 @@ This tree is the private generic Xcode arm. It is installed at
 - `linux-bin/xcode-select`, `linux-bin/xcrun`: small Linux stand-ins kept for
   scripts that ask Xcode where it is.
 - `swiftbuild/bin/ld`: clang's Darwin linker dispatcher.
+- `swiftbuild/`: the Swift Build helper modules `xcodebuild` runs: build
+  events, the build log, `.xctestrun` rewriting, package builds, Apple tool
+  lines and provisioning answers.
 - `tools/xcbuild.py`: the older ninja builder, used for Swift package
   directories and `XCODEBUILD_ENGINE=xcbuild`.
 - `tools/xcframework.py`: `xcodebuild -create-xcframework`.

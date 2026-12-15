@@ -49,7 +49,7 @@ back on any difference; the backup stays until `idev auth confirm`.
 ## Source of truth
 
 The port target is upstream HEAD. For this release it is frozen at
-`32ec8dcbdf4c91f8145fa3cf987e0aed4e2bb1f8`. Review the whole delta before
+`7ca15300e5e27f6b60cf9b811f9899731edac7b2`. Review the whole delta before
 pinning it; never cherry-pick commits. The pinned upstream commit and every
 artifact pin live in `internal/platform/config/sources.lock`. User installs
 read idev releases only.
@@ -63,7 +63,7 @@ from `x86sim/x86sim` `tools/dev/pins.toml`; the exact values live in
 
 | Pin | Value |
 |---|---|
-| apple-dev commit | `32ec8dcbdf4c91f8145fa3cf987e0aed4e2bb1f8` for this release |
+| apple-dev commit | `7ca15300e5e27f6b60cf9b811f9899731edac7b2` for this release |
 | xtool base | `7cc56c391a67652e86d164eddbbd62065a26599f` |
 | xtool multi-platform | `x86sim/xtool` `0a2b5d077d44daf97789573602e8858d2c0e9024` after the auth gate |
 | OAM | `cb003a1763b08947dd37376ed8240cbfb4745c32` |

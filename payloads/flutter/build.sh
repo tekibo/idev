@@ -246,12 +246,14 @@ while IFS= read -r rel; do
   [ -n "$rel" ] || continue
   case $rel in
     *.storyboard | *.xcassets) continue ;;
-    */*.lproj/*) dst=${rel#*/} ;;
-    */*) dst=${rel##*/} ;;
-    *) dst=$rel ;;
   esac
   src="$app/ios/$rel"
   [ -e "$src" ] || continue
+  # Xcode copies a resource to the bundle root, keeping only its X.lproj directory
+  # (Runner/GoogleService-Info.plist -> Runner.app/GoogleService-Info.plist, not a
+  # Runner/ directory where the Runner executable goes)
+  dir=$(basename "$(dirname "$rel")")
+  case $dir in *.lproj) dst="$dir/$(basename "$rel")" ;; *) dst=$(basename "$rel") ;; esac
   mkdir -p "$bundle/$(dirname "$dst")"
   cp -R "$src" "$bundle/$dst"
 done <<<"$resources"

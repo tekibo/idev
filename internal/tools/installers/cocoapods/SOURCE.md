@@ -1,7 +1,7 @@
 # CocoaPods layer provenance
 
 The Linux hooks and shims are ported from `omarchy-apple-dev` at the port target
-`32ec8dcbdf4c91f8145fa3cf987e0aed4e2bb1f8`:
+`7ca15300e5e27f6b60cf9b811f9899731edac7b2`:
 
 - `cocoapods/linux.rb` and `cocoapods/node-linux.js`
 - `cocoapods/shims/{codesign,command,ditto,plutil}`

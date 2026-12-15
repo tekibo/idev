@@ -1,6 +1,6 @@
 # Source
 
-Ported from `omarchy-apple-dev` `32ec8dcbdf4c91f8145fa3cf987e0aed4e2bb1f8`
+Ported from `omarchy-apple-dev` `7ca15300e5e27f6b60cf9b811f9899731edac7b2`
 (`dd4a4aa` introduced the NativeScript shell):
 
 | Upstream | idev |
