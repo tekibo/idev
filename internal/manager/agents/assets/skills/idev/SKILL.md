@@ -1,12 +1,13 @@
 ---
 name: idev
-description: Build, run, sign, ship, and debug iOS apps on Linux with idev and xtool. Use for SwiftUI, Expo, React Native, NativeScript, Flutter, Kotlin Multiplatform, .NET for iOS, Rust, Capacitor, Ionic, or Cordova on a Linux host; for idev setup, doctor, next, update, config, devices, signing, TestFlight, App Store Connect, app icons, or the iPad screen viewer. Triggers on "idev", "xtool", "iOS on Linux", "run on my iPhone", "ship to TestFlight", "build the IPA", "Flutter iOS", "KMP framework", ".NET for iOS", "dotnet ios", "Rust iOS", "NativeScript", "Capacitor", "Cordova", "Ionic", "iPad screen", or a project containing xtool.yml, Cargo.toml, app.json, pubspec.yaml, a net*-ios .csproj, or an Xcode project.
+description: Build, run, sign, ship, and debug iOS apps on Linux with idev and xtool. Use for SwiftUI, Expo, React Native, NativeScript, Flutter, Kotlin Multiplatform, .NET for iOS, Rust, Capacitor, Ionic, or Cordova on a Linux host; for generic Xcode and CocoaPods projects; for idev setup, doctor, next, runtime, update, config, repair, or uninstall; for devices, Apple TV, iPad screen, signing, provisioning, TestFlight, or App Store Connect; and for xtool, the Darwin SDK, simview, machoload, or the sdk-free scripts. Triggers on "idev", "xtool", "iOS on Linux", "run on my iPhone", "ship to TestFlight", "build the IPA", "Flutter iOS", "KMP framework", ".NET for iOS", "dotnet ios", "Rust iOS", "NativeScript", "Capacitor", "Cordova", "Ionic", "iPad screen", "Apple TV app", or a project containing xtool.yml, Cargo.toml, app.json, pubspec.yaml, project.godot, a net*-ios .csproj, a Capacitor/Cordova config, or an Xcode project.
 ---
 
 # idev
 
 idev is the native iOS build manager for Linux. It wraps xtool, the Darwin SDK,
-description: Build, run, sign, ship, and debug iOS apps on Linux with idev and xtool. Use for SwiftUI, Expo, React Native, NativeScript, Flutter, Kotlin Multiplatform, .NET for iOS, Rust, Capacitor, Ionic, or Cordova on a Linux host; for idev setup, doctor, next, update, config, devices, signing, TestFlight, App Store Connect, app icons, or the iPad screen viewer. Triggers on "idev", "xtool", "iOS on Linux", "run on my iPhone", "ship to TestFlight", "build the IPA", "Flutter iOS", "KMP framework", ".NET for iOS", "dotnet ios", "Rust iOS", "NativeScript", "Capacitor", "Cordova", "Ionic", "iPad screen", or a project containing xtool.yml, Cargo.toml, app.json, pubspec.yaml, a net*-ios .csproj, or an Xcode project.
+the private toolchains, and each framework arm behind one CLI, and keeps every
+runtime dependency under `$IDEV_HOME` (default `~/.local/share/idev`).
 
 If `idev` is not installed:
 
@@ -35,11 +36,11 @@ idev doctor        # the full diagnostic report
 - **Xcode.xip is user-supplied.** idev never downloads it.
 - **Never add ad-hoc signing.** xtool is the only signer and provisioner.
 - **Do not create a new bundle ID without explicit approval.** The project's
-  `ios.bundleIdentifier` is the App ID slot.
+  bundle identifier is the App ID slot.
 - **Long builds and tests run in the background.** Report progress; do not sleep
   in a loop.
 - **No AUR and no package manager.** Swift, Python, Node, Ruby and the helper
-  binaries come from `$IDEV_HOME`.
+  binaries come from `$IDEV_HOME` or an adequate host tool.
 - **The root is relocatable.** After a move, run `idev repair`; use a bind mount
   only when a tool still needs the old hardcoded path.
 - **The RN arm is protected.** Never route Expo or React Native through the
@@ -49,30 +50,47 @@ idev doctor        # the full diagnostic report
 
 ## Command map
 
-| Task | Start with | Reference |
+| Area | Commands | Reference |
 |---|---|---|
-| Install or repair the toolchain | `idev next`, then the suggested `idev setup --base` or `idev repair` | [setup](references/setup.md) |
-| Any project | `idev build`, `idev build --json` | [setup](references/setup.md) |
-| Generic Xcode or CocoaPods | `idev xcodebuild`, `idev xcarchive`, `idev xcframework` | [setup](references/setup.md) |
-| SwiftUI project | `idev swift run`, `idev device-run`, `idev ship` | [swiftui](references/swiftui.md) |
-| Expo or bare React Native | `idev expo run:ios`, `idev rn run-ios` | [expo](references/expo.md) |
-| Flutter | `idev flutter build`, `idev flutter ship` | [flutter](references/flutter.md) |
-| NativeScript | `idev nativescript prepare`, `idev nativescript build` | [nativescript](references/nativescript.md) |
-| Kotlin Multiplatform | `idev kmp` | [kmp](references/kmp.md) |
-| .NET for iOS | `idev dotnet build`, `idev dotnet doctor` | [dotnet](references/dotnet.md) |
-| Rust | `idev rust setup`, `idev rust build` | [rust](references/rust.md) |
-| Godot | `idev godot setup`, `idev godot build` | [games](references/games.md) |
-| Unity (external editor) | `idev unity doctor`, `idev unity build` | [games](references/games.md) |
-| Capacitor, Ionic, Cordova | `idev capacitor build`, `idev cordova build` | [shells](references/shells.md) |
-| Devices, install, launch, auth | `idev devices`, `idev auth status` | [devices](references/devices.md) |
-| Apple TV install and tunnel | `idev tvos status`, `idev tvos install` | [devices](references/devices.md) |
-| TestFlight, App Store Connect | `idev ship`, `idev asc` | [ship](references/ship.md) |
-| iPad screen and control | `idev ipad-screen` | [ipad-screen](references/ipad-screen.md) |
-| Updates and cleanup | `idev update apply --all`, `idev update clean` | [setup](references/setup.md) |
+| Install, setup, updates | `setup`, `next`, `doctor`, `system plan`, `runtime`, `config`, `repair`, `update`, `uninstall`, `agents`, `xcode`, `sdk`, `auth` | [setup](references/setup.md) |
+| Build routing | `build`, `project`, `new` | [setup](references/setup.md) |
+| Generic Xcode arm | `xcodebuild`, `xcbuild`, `pod`, `lsp`, `xcarchive`, `xcframework`, `carthage`, `xcodegen`, `tuist` | [xcode](references/xcode.md) |
+| SwiftUI and xtool | `swift`, `ship`, `ship-mac`, `device-run`, `compile-app-icon`, `xcodeproj2xtool` | [swiftui](references/swiftui.md) |
+| Expo and React Native | `expo`, `rn`, `ios`, `start` | [expo](references/expo.md) |
+| Flutter | `flutter` | [flutter](references/flutter.md) |
+| Kotlin Multiplatform | `kmp` | [kmp](references/kmp.md) |
+| .NET for iOS | `dotnet` | [dotnet](references/dotnet.md) |
+| Rust | `rust` | [rust](references/rust.md) |
+| Godot and Unity | `godot`, `unity` | [games](references/games.md) |
+| Capacitor, Ionic, Cordova | `capacitor`, `ionic`, `cordova` | [shells](references/shells.md) |
+| NativeScript | `nativescript` | [nativescript](references/nativescript.md) |
+| Devices and tunnels | `devices`, `install-app`, `launch-app`, `uninstall-app`, `tvos`, `device-run`, `tailnet-tunnel` | [devices](references/devices.md) |
+| iPad screen | `ipad-screen` | [ipad-screen](references/ipad-screen.md) |
+| Delivery and signing | `ship`, `ship-mac`, `asc`, `provision-dev`, `sign-dev` | [ship](references/ship.md) |
+| Remaining tools | `xtool`, `xtool-mp`, `ds`, `sdk`, `simview`, `machoload`, `sdk-free`, `tomacco`, `host-manifests`, `ips-symbolicate` | [tools](references/tools.md) |
 | Failures | `idev doctor`, `idev next` | [troubleshooting](references/troubleshooting.md) |
 
 Do not guess a flag. Run `idev help <command>` or `idev <command> --help`;
 the help tree documents every subcommand.
+
+## Project detection
+
+`idev build` detects the project kind and routes it to its arm:
+
+- `xtool.yml` -> SwiftUI/xtool, or KMP when `xtool.env` sets `KMP_GRADLE_ROOT`
+- `package.json` with `expo` -> Expo; with `react-native` -> React Native
+- `package.json` with `@nativescript/core` -> NativeScript
+- `package.json` with Capacitor/Cordova markers -> shell arm
+- `pubspec.yaml` -> Flutter
+- Gradle settings plus a KMP module -> Kotlin Multiplatform
+- `net*-ios` `.csproj` -> .NET for iOS
+- `Cargo.toml` (or `src-tauri/Cargo.toml`) -> Rust
+- `project.godot` -> Godot; `ProjectSettings/ProjectVersion.txt` -> Unity
+- `.xcodeproj` or `.xcworkspace` -> generic Xcode arm
+
+`idev build --json` or `--dry-run` reports the kind and route without
+building. `idev project info --json` prints the typed descriptor.
+React Native and Expo projects never route to the xcode arm.
 
 ## Setup in one pass
 
@@ -80,64 +98,36 @@ the help tree documents every subcommand.
 idev next
 idev system plan          # host-floor report; no packages, no sudo
 idev setup --base         # private runtime and shared components
-idev setup --runtime      # git, OpenSSL, libimobiledevice, usbmuxd, helpers
-idev setup --xtool        # prebuilt xtool; --source for a maintainer build
-idev runtime status       # private runtime components and versions
-# put Xcode.xip somewhere, then:
+idev setup --xtool        # prebuilt xtool
+idev xcode import /path/to/Xcode.xip
 idev sdk install /path/to/Xcode.xip
 idev setup --apple-tools
-idev setup --flow reactnative    # or flutter, kmp, dotnet, nativescript
-idev setup --xcode               # generic Xcode and CocoaPods
+idev setup --flow reactnative    # or flutter, kmp, dotnet, rust, nativescript, games, shells
+idev setup --xcode               # generic Xcode arm and CocoaPods
 idev doctor
 ```
 
 `idev next` prints the one step that is actually missing. Do not run the whole
 sequence blindly after a failure.
 
-## Project workflows
-
-- **SwiftUI:** `idev swift run` builds, installs, and launches. `idev ship
-  --device` ships; `idev xcodeproj2xtool` converts an Xcode project.
-- **Expo:** `idev expo run:ios` builds and launches. `idev expo start` runs Metro.
-- **Bare React Native:** `idev rn run-ios`; `idev rn start` runs Metro.
-- **Flutter:** `idev flutter build`; `idev flutter ship`.
-- **NativeScript:** `idev nativescript prepare`, then `idev nativescript build`
-  with the xcode arm; `idev nativescript doctor` reports the generator.
-- **KMP:** `idev kmp` links the framework from Gradle's klibs.
-- **.NET for iOS:** `idev dotnet build` builds NativeAOT for the simulator or
-  device with the private SDK; `idev dotnet doctor` reports the workload.
-- **Rust:** `idev rust setup` installs the private toolchain; `idev rust build`
-  produces the simulator or device `.app`.
-- **Capacitor, Ionic, Cordova:** `idev setup --flow shells`; `idev capacitor
-  build`, `idev ionic build` or `idev cordova build` writes the iOS project and
-  builds it with the xcode arm.
-
-A project is detected by `xtool.yml`, `Cargo.toml`, `app.json`, `package.json`
-with `@nativescript/core`, `pubspec.yaml`,
-a Gradle Kotlin Multiplatform module, a `net*-ios` `.csproj`, or an Xcode
-project. `idev build` routes a detected project to its arm; `idev build --json`
-reports the kind and route without building. `idev project info --json` prints
-the typed descriptor.
-
 ## Device and signing rules
 
 - `idev devices --json` lists connected devices.
 - `idev install-app --bundle <app> --bundle-id <id>` signs, installs, and launches.
 - `idev launch-app --bundle-id <id>` launches an installed app.
-- The installed identifier may be `XTL-<team>.<id>`; that is the signed installed
-  value, not a new App ID.
-- `idev auth status --json` reads the xtool account. idev auth is read-only:
-  `idev auth migrate` moves the token and pairing records under
-  `$IDEV_HOME/state`; `idev auth confirm` removes the backup. The user signs in
-  through xtool directly only when needed; idev never signs in or out.
+- The installed identifier may be `XTL-<team>.<id>`; that is the signed
+  installed value, not a new App ID.
+- `idev auth status --json` reads the xtool account. `idev auth migrate` moves
+  the token and pairing records under `$IDEV_HOME/state`; `idev auth confirm`
+  removes the backup.
 
 ## When something fails
 
 Run `idev next` first, then `idev doctor`. If the report names a host-floor item,
-tell the user; idev does not install system packages. If the report names a
-missing private component, run its `idev setup --<component>` step. For
-source-pin conflicts, run `idev config migrate`. For a stale or unsupported
-component, run `idev update check`.
+tell the user; idev does not install system packages. If it names a missing
+private component, run its `idev setup --<component>` step. For source-pin
+conflicts, run `idev config migrate`. For a stale component, run
+`idev update check`.
 
 Read [troubleshooting](references/troubleshooting.md) before retrying a command
 that already failed twice.

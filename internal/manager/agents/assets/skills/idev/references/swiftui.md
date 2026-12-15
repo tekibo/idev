@@ -4,6 +4,7 @@
 
 ```bash
 idev new MyApp --bundle-id com.example.myapp
+idev new MyApp --skip-setup
 ```
 
 `--skip-setup` passes xtool's non-interactive setup flag. Without a bundle ID,
@@ -14,7 +15,8 @@ the project is created unset; set it before the first signed build.
 ```bash
 idev project type
 idev project info --json
-idev project set-bundle-id --bundle-id com.example.myapp
+idev project apps --json
+idev project set-bundle-id --value com.example.myapp
 idev project clean
 ```
 
@@ -46,11 +48,8 @@ idev device-run --rsd HOST PORT App.ipa --symbolicate ./crashes
 idev ips-symbolicate ./crashes/Report.ips --binary Payload/App.app/App
 ```
 
-The helper uses the apple-tools payload and the Darwin SDK. It is the same
-device-run path used by the SwiftUI project surface. `--lldb` uses a cached
-LLDB shadow for Swift `p`, `po` and `expression`; the USB default and
-userspace tunnel need no root. `--sudo` and `--over-tailnet` are explicit
-privileged exceptions.
+The helper uses the apple-tools payload and the Darwin SDK. See
+[devices](devices.md) for the tunnel and privilege rules.
 
 ## Ship
 
@@ -60,10 +59,9 @@ idev ship --device TEAMID
 idev ship --upload
 ```
 
-`--device` builds for a device. `--upload` uploads after signing. The App Store
-record must already exist for the bundle ID. Use `idev asc` for the post-upload
-release steps and `idev ship --upload` only after the user confirms the build and
-signing are correct.
+`--device` builds for a device. `--upload` uploads after signing; the App Store
+record must already exist for the bundle ID. See [ship](ship.md) for the full
+option set and the App Store Connect steps.
 
 ## App icon
 
@@ -82,9 +80,11 @@ idev xcodeproj2xtool /path/to/App.xcodeproj --out omarchy-xtool
 idev xcodeproj2xtool --self-test
 ```
 
-The converter preserves Swift package pins, exact versions, revisions, and
-branch requirements. A branch pin warns when `Package.resolved` holds a commit
-the build does not follow.
+Options: `--target NAME` for a multi-target project, `--configuration NAME`,
+and `--bundle-id ID` (sets the app ID and rebases extension IDs). The converter
+preserves Swift package pins, exact versions, revisions, and branch
+requirements. A branch pin warns when `Package.resolved` holds a commit the
+build does not follow.
 
 ## Rules
 

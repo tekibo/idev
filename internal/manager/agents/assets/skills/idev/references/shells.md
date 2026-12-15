@@ -2,14 +2,19 @@
 
 ```bash
 idev setup --flow shells   # payload and pinned CLIs in the private npm prefix
-idev capacitor build       # add/sync ios and build with the xcode arm
-idev capacitor sync        # copy web assets and plugins only
 idev capacitor add         # write ios/App only
+idev capacitor sync        # copy web assets and plugins only
+idev capacitor build       # sync and build with the xcode arm
 idev ionic build           # same engine; requires the Ionic markers
-idev cordova build         # prepare platforms/ios and build
-idev cordova prepare       # prepare only
-idev build                 # detects capacitor/cordova and routes here
+idev cordova add
+idev cordova prepare       # prepare platforms/ios only
+idev cordova build         # prepare and build
+idev build                 # detects Capacitor/Cordova and routes here
 ```
+
+Every subcommand accepts `--dry-run` (print the CLI and private prefix),
+`--json` (emit the plan), `--release`, and `--device` (`build` also takes them).
+The default build is the simulator layout.
 
 The Capacitor and Cordova CLIs run as `$IDEV_HOME/node/bin/node <cli>`. A
 project-local CLI under `node_modules` wins; otherwise the pinned private

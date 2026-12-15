@@ -9,15 +9,16 @@ idev kmp build-app --device /path/to/iosApp
 idev build --project /path/to/iosApp
 ```
 
-`idev kmp` links the iOS framework from the klibs Gradle builds on Linux. Options:
+`idev kmp` links the iOS framework from the klibs Gradle builds on Linux.
+Options:
 
 | Option | Meaning |
 |---|---|
-| `--module :path` | One Gradle module. Default: every project declaring a framework. |
+| `--module :path` | One Gradle module. Default: every framework project. |
 | `--target ios_arm64` | Device slice. Default. |
 | `--target ios_simulator_arm64` | Simulator slice. |
 | `--out DIR` | Output. Default: `<module>/build/omarchy-kmp/<target>`. |
-| `--dynamic` | Dynamic framework. |
+| `--dynamic` | Link a dynamic framework. |
 | `--xcframework` | Wrap the result as an xcframework. |
 
 `idev kmp build-app [--simulator | --device [TEAMID]] [app]` reads
@@ -25,15 +26,17 @@ idev build --project /path/to/iosApp
 links the framework when a Gradle source or Compose resource is newer
 (`KMP_FORCE=1` always links), copies the xcframework to `Frameworks/`, ships the
 app through `apple-tools/ship.sh`, and copies the Compose resources into
-`compose-resources/` at the root of the `.app`. An xtool app with
-`KMP_GRADLE_ROOT` in `xtool.env` routes here from `idev build` as
-`idev kmp build-app --device`; it never falls through to `idev swift build`.
-`--simulator` installs only into a booted simulator; with none it keeps the
-`.app` and reports the row as build-only (ship exits 3).
+`compose-resources/` at the root of the `.app`. `--simulator` is the default;
+it installs only into a booted simulator, and with none it keeps the `.app` and
+reports the row as build-only (ship exits 3).
+
+An xtool app with `KMP_GRADLE_ROOT` in `xtool.env` routes here from
+`idev build` as `idev kmp build-app --device`; it never falls through to
+`idev swift build`.
 
 The Gradle init script uses `<target>AggregateResources` and
-`kotlin-multiplatform-resources/aggregated-resources/<target>` so the Compose
-resources of dependency modules are bundled; it falls back to the project's own
+`kotlin-multiplatform-resources/aggregated-resources/<target>` so Compose
+resources of dependency modules are bundled; it falls back to the project's
 `assemble<Target>MainResources` when the aggregate task is absent.
 
 The first run downloads the Kotlin/Native iOS runtime from Maven Central (about
@@ -55,4 +58,4 @@ by `idev sign-dev`/xtool.
   or the missing prerequisite. For a build with Android targets, point the
   Android SDK `sdk.dir` at the SDK.
 - Do not skip the cache; do not delete another agent's cache mid-link.
-- `idev kmp` is a passthrough; use `idev help kmp` for the current flags.
+- `idev kmp` is a passthrough for unusual flags; use `idev help kmp`.

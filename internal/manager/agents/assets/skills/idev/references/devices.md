@@ -1,4 +1,4 @@
-# Devices and signing
+# Devices, tunnels and signing
 
 ## List
 
@@ -13,8 +13,8 @@ The JSON form is:
 [{"name":"iPad","connection":"usb","udid":"00008103-..."}]
 ```
 
-Use the UDID explicitly when more than one device is connected. Do not assume the
-first device is the user's target.
+Use the UDID explicitly when more than one device is connected. Do not assume
+the first device is the user's target.
 
 ## Install, launch, remove
 
@@ -38,14 +38,12 @@ idev tvos install --bundle App.app --bundle-id com.example.app --udid <remote-id
 idev tvos launch --bundle-id com.example.app --udid <remote-id>
 ```
 
-The default is pymobiledevice3's in-process userspace RemotePairing tunnel
-(`--remotepairing`): no TUN, no root, no daemon. `--udid` is the identifier of
-the `remote_<id>.plist` pairing record, not the hardware UDID. Use
-`--tunnel UDID@HOST:PORT` for a tunneld that already exists elsewhere. A
-privileged kernel tunneld is a manual exception; idev never installs or starts
-its unit. Wireless iOS 26 installs are out of scope. Real install/launch needs
-a paired Apple TV with Developer Mode; this host has none, so only the command
-and fixture rows are verified. See `docs/TVOS.md`.
+The default is pymobiledevice3's in-process userspace RemotePairing tunnel: no
+TUN, no root, no daemon. `--udid` (alias `--pairing-id`) is the identifier of the
+`remote_<id>.plist` pairing record, not the hardware UDID. Use
+`--tunnel UDID` or `--tunnel UDID@HOST:PORT` for a tunneld that already exists.
+A privileged kernel tunneld is a manual exception; idev never installs or starts
+its unit. Real install/launch needs a paired Apple TV with Developer Mode.
 
 ## Device run
 
@@ -56,17 +54,27 @@ idev device-run --attach
 idev device-run --rsd HOST PORT App.ipa --console 30
 idev device-run --rsd HOST PORT App.ipa --symbolicate ./crashes
 idev ips-symbolicate ./crashes/Report.ips --binary Payload/App.app/App
-idev tailnet-tunnel pair
-idev tailnet-tunnel 100.x.y.z --hold 600
 ```
 
-`device-run` is the apple-tools helper. It needs the Darwin SDK and the private
+`device-run` is the apple-tools helper and needs the Darwin SDK and the private
 pymobiledevice3 venv. The USB default and the `--lldb` userspace tunnel need no
 root. `--lldb` runs a cached LLDB shadow so Swift `p`, `po` and `expression`
-work; `LLDB_PLAIN=1` opts out. Console and symbolication need `--rsd` or
-`--over-tailnet`. `--sudo` and the tailnet TUN tunnel are explicit privileged
-exceptions, never the default. Real install/launch/attach needs a device; the
-limits are in `docs/DEVICE-RUN.md` and `docs/OVER-TAILNET.md`.
+work; `LLDB_PLAIN=1` opts out. `--attach` implies `--lldb` and skips
+build/install. Console and symbolication need `--rsd` or `--over-tailnet`.
+`--sudo` and the tailnet TUN tunnel are explicit privileged exceptions, never
+the default.
+
+## Tailnet tunnel
+
+```bash
+idev tailnet-tunnel pair
+idev tailnet-tunnel 100.x.y.z --hold 600
+idev tailnet-tunnel 100.x.y.z --port 49152 --udid <udid>
+```
+
+`pair` writes a host-independent pairing record over USB. The second form opens
+a RemotePairing tunnel to the phone's tailnet address, scanning the default
+port range unless `--port` is given, and holds it for `--hold` seconds.
 
 ## Account
 
@@ -74,12 +82,12 @@ limits are in `docs/DEVICE-RUN.md` and `docs/OVER-TAILNET.md`.
 idev auth status --json
 ```
 
-`status` prints the parsed account state; the token never displays. idev auth is
-read-only: never run `xtool auth` login or logout, and never rotate or rewrite
-the token. `idev auth migrate` moves the token and pairing records under
-`$IDEV_HOME/state`; `idev auth confirm` removes the backup. The user signs in
-through xtool directly only when needed. Never ask the user for their Apple ID
-password or 2FA code in chat.
+`status` prints the parsed account state; the token never displays. idev auth
+is read-only: never run `xtool auth` login or logout, and never rotate or
+rewrite the token. `idev auth migrate` moves the token and pairing records
+under `$IDEV_HOME/state`; `idev auth confirm` removes the backup. The user
+signs in through xtool directly only when needed. Never ask the user for their
+Apple ID password or 2FA code in chat.
 
 ## Rules
 

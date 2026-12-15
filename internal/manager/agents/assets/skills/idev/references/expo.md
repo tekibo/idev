@@ -4,22 +4,26 @@
 
 ```bash
 idev expo run:ios
-idev expo run:ios --configuration Release
-idev expo run:ios --device generic --output ./build
+idev expo run:ios --configuration Release --device generic --output ./build
 idev expo start
 idev expo prebuild
 idev expo export
+idev ios                 # shorthand for expo run:ios
+idev start               # shorthand for expo start
 ```
 
-`idev expo run:ios` builds, installs, and launches. `--device generic` builds
-without installing. `--no-bundler` skips Metro; `--binary` installs an existing
-`.app` or `.ipa`.
+`run:ios` builds, installs, and launches. Options: `--configuration`,
+`--device` (name, UDID, or `generic` for build-only), `--output`, `--binary`
+(install an existing `.app`/`.ipa`), `--no-bundler`, `--no-build-cache`,
+`--no-install`, `--scheme`, `--port`.
 
-`idev expo start` runs Metro with the idev adapter. The Expo CLI is the project's
-own local CLI, not a global install. The adapter sets the private Swift, Node,
-Darwin SDK, CocoaPods, and React Native environment. `idev expo` and `idev rn`
-run the project CLI with `$IDEV_HOME/node/bin/node`; a missing private Node
-fails with that path.
+`start` runs Metro with the idev adapter: `--go`, `--dev-client`, `--host`,
+`--port`, `--scheme`, `--clear`, `--tunnel`, `--offline`, `--no-dev`, `--minify`.
+`prebuild` takes `--no-install`, `--no-clean`, `--npm`/`--yarn`/`--pnpm`/`--bun`,
+and `--platform`. `export` takes `--output-dir`, `--platform`, `--clear`,
+`--no-minify`.
+
+The Expo CLI is the project's own local CLI, not a global install.
 
 ## Bare React Native
 
@@ -30,14 +34,18 @@ idev rn start
 idev rn log-ios
 ```
 
-`idev rn run-ios` accepts `--mode Debug|Release`, `--scheme`, `--device`,
-`--udid`, `--binary-path`, `--no-packager`, `--port`, `--buildFolder`,
-`--only-pods`, and `--force-pods`.
+`run-ios` accepts `--mode Debug|Release`, `--scheme`, `--device`, `--udid`,
+`--binary-path`, `--no-packager`, `--port`, `--buildFolder`, `--only-pods`,
+`--force-pods`. `build-ios` accepts `--mode`, `--scheme`, `--device`,
+`--buildFolder`, `--only-pods`, `--force-pods`, `--simulator`, and
+`--xcarchive [PATH]` (default `ios/build/<App>.xcarchive`). `start` takes
+`--port` and `--reset-cache`.
 
-## Direct Expo/RN commands
+## Passthroughs and environment
 
-`idev expo ...` and `idev rn ...` are passthroughs. Use `idev help expo` and
-`idev help rn` for the current flags. The manager sets:
+`idev expo ...` and `idev rn ...` run the project CLI with
+`$IDEV_HOME/node/bin/node`; a missing private Node fails with that path. The
+manager sets:
 
 - `IDEV_HOME`
 - `IDEV_NODE`
@@ -45,6 +53,8 @@ idev rn log-ios
 - `IDEV_SWIFT_BIN`
 - `DARWIN_SDK_BUNDLE`
 - `PATH` with the private tools and project CLIs
+
+Use `idev help expo` and `idev help rn` for the current flags.
 
 ## CocoaPods
 
@@ -63,6 +73,8 @@ stops `pod` with that path. No system Ruby, gem, Bundler or `python3` is used.
 - Keep the project an ordinary Expo/React Native app. No per-project dev
   dependency, no `postinstall`, no patched `node_modules`.
 - `idev setup --flow reactnative` installs the arm. `--no-expo` keeps bare RN.
+- The RN arm is protected: never route these projects through the generic
+  `xcodebuild`, `xcbuild` or sweetpad path.
 - After a native dependency or config-plugin change, rebuild; Fast Refresh only
   covers JavaScript.
 - `idev devices` before a device run; `idev launch-app --bundle-id <id>` for an

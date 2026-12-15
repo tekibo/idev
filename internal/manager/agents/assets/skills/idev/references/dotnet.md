@@ -6,13 +6,15 @@ workload. No system .NET SDK is used after setup.
 ```bash
 idev setup --flow dotnet      # payload + SDK + workload
 idev dotnet setup             # component only, when the payload is installed
-idev dotnet doctor            # SDK, workload, hook, Xcode stand-in
+idev dotnet setup --force     # reinstall SDK, workload, hook and Xcode stand-in
+idev dotnet doctor --json     # SDK, workload, hook, Xcode stand-in
 idev dotnet build --simulator # iossimulator-arm64, ad-hoc signed
 idev dotnet build --device -c Release  # ios-arm64, unsigned
 ```
 
-`idev build` detects a `.csproj` whose `TargetFramework` or `TargetFrameworks`
-contains `net*-ios` and routes it to `idev dotnet build`.
+`idev dotnet build [--simulator|--device] [-c Debug|Release] [project] [-- msbuild args...]`
+defaults to the simulator. `idev build` detects a `.csproj` whose
+`TargetFramework` or `TargetFrameworks` contains `net*-ios` and routes it here.
 
 ## Layout
 

@@ -3,17 +3,19 @@
 ```bash
 idev setup --flow flutter
 idev setup --xcode            # pod-only plugins
+idev setup --cocoapods
 idev flutter setup
 idev flutter build
 idev flutter ship
+idev flutter build --dry-run  # print the exact command
 ```
 
 `idev flutter setup` builds the Linux-hosted iOS `gen_snapshot` from the Dart
 revision the installed Flutter SDK pins. idev does not bundle Flutter: install
 the SDK and put `flutter` on `PATH`, or set `FLUTTER`. `build` runs the Flutter
-build with the Darwin SDK, the private runtime, Python and the shared
-CocoaPods layer. `ship` signs and ships the app. Simulator builds are refused;
-the arm is device-only.
+build with the Darwin SDK, the private runtime, Python and the shared CocoaPods
+layer. `ship` signs and ships the app. Simulator builds are refused; the arm is
+device-only. `--dry-run` works on `setup`, `build` and `ship`.
 
 Useful environment:
 
@@ -26,7 +28,8 @@ Useful environment:
 Pod-only plugins need the shared CocoaPods layer (`idev setup --cocoapods`)
 and the xcode arm (`idev setup --xcode`); they never use the RN arm or a
 system `pod`. Runner resources and app extensions are packaged from the Xcode
-project's own phases.
+project's own phases; resources go to the bundle root and keep only their
+`X.lproj` directory.
 
 For the no-Xcode path:
 
@@ -37,9 +40,6 @@ idev sdk-free ship /path/to/app
 ```
 
 `sdk-free` is experimental. Its sysroot lives under `$IDEV_HOME/sdk-free`.
-`idev sdk-free flutter-build` uses the Flutter parser at
-`apple-tools/../flutter/tools/gen-info-plist.py` and passes `IOS_DIR` plus the
-build configuration.
 
 ## Rules
 
