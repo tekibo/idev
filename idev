@@ -31,6 +31,8 @@ export OAD_SWIFTBUILD_DIR="${OAD_SWIFTBUILD_DIR:-$IDEV_HOME}"
 entries=(
   "setup|install-toolchain.sh|Install or update the contained Apple toolchain"
   "next|next.sh|Show the installation state and the exact next command"
+  "doctor|doctor.sh|Check the installed toolchain, SDK, auth and project"
+  "tvos|tvos.sh|Pair, install, launch and inspect an Apple TV over a tunnel"
   "uninstall|uninstall.sh|Remove the contained root (Apple auth is kept)"
   "build|tools/build-project|Build any project this tree knows"
   "ship|ship.sh|Build, sign and optionally upload a SwiftUI app"
