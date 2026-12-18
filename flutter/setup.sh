@@ -27,7 +27,16 @@ set -euo pipefail
 here=$(dirname "$(readlink -f "$0")")
 FLUTTER=${FLUTTER:-$(command -v flutter)} || { echo "flutter is not on PATH; set FLUTTER=/path/to/flutter/bin/flutter" >&2; exit 1; }
 flutter_root=$(dirname "$(dirname "$(readlink -f "$FLUTTER")")")
-work=${FLUTTER_IOS_WORK:-$HOME/.cache/omarchy-apple-dev/flutter}
+# Contained mode (OMARCHY_HOME or IDEV_HOME set): the work tree stays under that
+# root. Explicit FLUTTER_IOS_WORK always wins; unset keeps the legacy $HOME layout.
+work=${FLUTTER_IOS_WORK:-}
+if [ -z "$work" ]; then
+  if [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
+    work="${OMARCHY_HOME:-$IDEV_HOME}/.cache/omarchy-apple-dev/flutter"
+  else
+    work="$HOME/.cache/omarchy-apple-dev/flutter"
+  fi
+fi
 mkdir -p "$work"
 
 case "$(uname -m)" in

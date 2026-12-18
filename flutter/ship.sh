@@ -31,9 +31,16 @@ set -euo pipefail
 
 here=$(dirname "$(readlink -f "$0")")
 repo=$(dirname "$here")
+# Contained mode (OMARCHY_HOME or IDEV_HOME set): the venv and bin dir live
+# under that root (see install-toolchain.sh); unset keeps the legacy $HOME layout.
 PY="$HOME/pymobile3-venv/bin/python"
+OBIN="$HOME/.local/bin"
+if [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
+  PY="${OMARCHY_HOME:-$IDEV_HOME}/pymobile3-venv/bin/python"
+  OBIN="${OMARCHY_HOME:-$IDEV_HOME}/bin"
+fi
 ASC="$repo/tools/asc.py"
-PATH="$HOME/.local/bin:$PATH"
+PATH="$OBIN:$PATH"
 export PATH
 
 upload=0

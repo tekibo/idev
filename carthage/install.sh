@@ -13,7 +13,18 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 VERSION=0.40.0
 COMMIT=e33e133a5427129b38bfb1ae18d8f56b29a93204
-root=${OAD_CARTHAGE_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-apple-dev/carthage}
+# Contained mode (OMARCHY_HOME or IDEV_HOME set): the build stays under that
+# root. Explicit OAD_CARTHAGE_DIR always wins; unset keeps the legacy $HOME layout.
+root=${OAD_CARTHAGE_DIR:-}
+if [ -z "$root" ]; then
+  if [ -n "${XDG_DATA_HOME:-}" ]; then
+    root="$XDG_DATA_HOME/omarchy-apple-dev/carthage"
+  elif [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
+    root="${OMARCHY_HOME:-$IDEV_HOME}/carthage"
+  else
+    root="$HOME/.local/share/omarchy-apple-dev/carthage"
+  fi
+fi
 dest=$root/carthage-$VERSION
 
 if [ "${1:-}" = --check ]; then

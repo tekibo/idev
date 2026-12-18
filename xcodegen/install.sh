@@ -10,7 +10,18 @@
 set -euo pipefail
 VERSION=2.49.0
 COMMIT=45ad520d50c26f42b0f4e823e8dd5e18e3ae27c9
-root=${OAD_XCODEGEN_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-apple-dev/xcodegen}
+# Contained mode (OMARCHY_HOME or IDEV_HOME set): the build stays under that
+# root. Explicit OAD_XCODEGEN_DIR always wins; unset keeps the legacy $HOME layout.
+root=${OAD_XCODEGEN_DIR:-}
+if [ -z "$root" ]; then
+  if [ -n "${XDG_DATA_HOME:-}" ]; then
+    root="$XDG_DATA_HOME/omarchy-apple-dev/xcodegen"
+  elif [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
+    root="${OMARCHY_HOME:-$IDEV_HOME}/xcodegen"
+  else
+    root="$HOME/.local/share/omarchy-apple-dev/xcodegen"
+  fi
+fi
 dest=$root/xcodegen-$VERSION
 
 if [ "${1:-}" = --check ]; then

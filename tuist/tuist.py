@@ -22,6 +22,7 @@ import glob
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
@@ -59,9 +60,19 @@ def die(msg, code=1):
     sys.exit(code)
 
 
+def omarchy_home():
+    """The contained root: OMARCHY_HOME, else IDEV_HOME, else the real home (legacy layout)"""
+    return os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or str(Path.home())
+
+
 def data_root():
-    return os.environ.get("OAD_TUIST_DIR") or os.path.join(
-        os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "omarchy-apple-dev/tuist")
+    if os.environ.get("OAD_TUIST_DIR"):
+        return os.environ["OAD_TUIST_DIR"]
+    if os.environ.get("XDG_DATA_HOME"):
+        return os.path.join(os.environ["XDG_DATA_HOME"], "omarchy-apple-dev/tuist")
+    if os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME"):
+        return os.path.join(omarchy_home(), "tuist")
+    return os.path.join(omarchy_home(), ".local/share/omarchy-apple-dev/tuist")
 
 
 def pd_dir():

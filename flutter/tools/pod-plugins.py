@@ -14,6 +14,7 @@ Nothing to do (no such plugins): {"swift_args": [], "embed": [], "bundles": []}.
 """
 import json
 import os
+from pathlib import Path
 import shlex
 import shutil
 import subprocess
@@ -27,6 +28,11 @@ empty = {"swift_args": [], "embed": [], "bundles": []}
 if not spec["plugins"]:
     print(json.dumps(empty))
     sys.exit(0)
+
+
+def omarchy_home():
+    """The contained root: OMARCHY_HOME, else IDEV_HOME, else the real home (legacy layout)"""
+    return os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or str(Path.home())
 
 
 def log(msg):
@@ -70,7 +76,18 @@ podfile = "\n".join(lines)
 pf = os.path.join(pods, "Podfile")
 if not (os.path.exists(pf) and open(pf).read() == podfile):
     open(pf, "w").write(podfile)
-pod = shutil.which("pod") or os.path.expanduser("~/.local/share/omarchy-apple-dev/cocoapods/bin/pod")
+pod = shutil.which("pod")
+if not pod:
+    # Where cocoapods/install.sh put it: explicit POD_HOME, else XDG data home, else the
+    # contained root, else the legacy ~/.local/share layout.
+    if os.environ.get("POD_HOME"):
+        pod = os.path.join(os.environ["POD_HOME"], "bin/pod")
+    elif os.environ.get("XDG_DATA_HOME"):
+        pod = os.path.join(os.environ["XDG_DATA_HOME"], "omarchy-apple-dev/cocoapods/bin/pod")
+    elif os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME"):
+        pod = os.path.join(omarchy_home(), "cocoapods/bin/pod")
+    else:
+        pod = os.path.join(omarchy_home(), ".local/share/omarchy-apple-dev/cocoapods/bin/pod")
 if not os.path.exists(pod):
     sys.exit("CocoaPods-only plugins need CocoaPods: ./install-toolchain.sh --cocoapods")
 lock, manifest = os.path.join(pods, "Podfile.lock"), os.path.join(pods, "Pods/Manifest.lock")

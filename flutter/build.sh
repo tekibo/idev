@@ -24,7 +24,18 @@ here=$(dirname "$(readlink -f "$0")")
 FLUTTER=${FLUTTER:-$(command -v flutter)} || { echo "flutter is not on PATH; set FLUTTER" >&2; exit 1; }
 flutter_root=$(dirname "$(dirname "$(readlink -f "$FLUTTER")")")
 
-sdkb=${DARWIN_SDK_BUNDLE:-${XDG_CONFIG_HOME:-$HOME/.config}/swiftpm/swift-sdks/darwin.artifactbundle}
+# SwiftPM keeps Swift SDKs under $XDG_CONFIG_HOME/swiftpm when set, else ~/.config, else ~/.swiftpm;
+# contained mode (no XDG_CONFIG_HOME) puts the bundle under the contained root instead.
+sdkb=${DARWIN_SDK_BUNDLE:-}
+if [ -z "$sdkb" ]; then
+  if [ -n "${XDG_CONFIG_HOME:-}" ]; then
+    sdkb="$XDG_CONFIG_HOME/swiftpm/swift-sdks/darwin.artifactbundle"
+  elif [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
+    sdkb="${OMARCHY_HOME:-$IDEV_HOME}/.config/swiftpm/swift-sdks/darwin.artifactbundle"
+  else
+    sdkb="$HOME/.config/swiftpm/swift-sdks/darwin.artifactbundle"
+  fi
+fi
 [ -d "$sdkb" ] || sdkb=$HOME/.swiftpm/swift-sdks/darwin.artifactbundle
 [ -d "$sdkb" ] || { echo "no darwin SDK bundle; run install-toolchain.sh first" >&2; exit 1; }
 ios_sdk=$sdkb/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk
@@ -457,7 +468,14 @@ if [ -n "$split_dir" ]; then echo "Dart symbols in $split_dir"; fi
 echo "Built $out/Runner.ipa ($BUNDLE_ID $BUILD_NAME+$BUILD_NUMBER, iOS $MIN_IOS+${FLAVOR:+, $configuration})"
 
 if [ -n "$install" ]; then
-  xt=${XTOOL:-$HOME/.local/bin/xtool}
+  xt=${XTOOL:-}
+  if [ -z "$xt" ]; then
+    if [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
+      xt="${OMARCHY_HOME:-$IDEV_HOME}/bin/xtool"
+    else
+      xt="$HOME/.local/bin/xtool"
+    fi
+  fi
   [ -x "$xt" ] || xt=$(command -v xtool || echo "$xt") # on PATH with a packaged toolchain
   "$xt" install --usb "$out/Runner.ipa"
 fi

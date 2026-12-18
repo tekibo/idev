@@ -9,7 +9,18 @@
 set -euo pipefail
 
 here=$(dirname "$(readlink -f "$0")")
-OAD_DOTNET="${OAD_DOTNET:-${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-apple-dev/dotnet}"
+# Contained mode (OMARCHY_HOME or IDEV_HOME set): the SDK stays under that
+# root. Explicit OAD_DOTNET always wins; unset keeps the legacy $HOME layout.
+OAD_DOTNET="${OAD_DOTNET:-}"
+if [ -z "$OAD_DOTNET" ]; then
+  if [ -n "${XDG_DATA_HOME:-}" ]; then
+    OAD_DOTNET="$XDG_DATA_HOME/omarchy-apple-dev/dotnet"
+  elif [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
+    OAD_DOTNET="${OMARCHY_HOME:-$IDEV_HOME}/dotnet"
+  else
+    OAD_DOTNET="$HOME/.local/share/omarchy-apple-dev/dotnet"
+  fi
+fi
 mode=simulator config=Debug project=. extra=()
 while [ $# -gt 0 ]; do
   case "$1" in

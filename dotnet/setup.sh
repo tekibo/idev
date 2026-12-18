@@ -23,9 +23,31 @@
 set -euo pipefail
 
 here=$(dirname "$(readlink -f "$0")")
-OAD_DOTNET="${OAD_DOTNET:-${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-apple-dev/dotnet}"
+# Contained mode (OMARCHY_HOME or IDEV_HOME set): the SDK stays under that
+# root. Explicit OAD_DOTNET always wins; unset keeps the legacy $HOME layout.
+OAD_DOTNET="${OAD_DOTNET:-}"
+if [ -z "$OAD_DOTNET" ]; then
+  if [ -n "${XDG_DATA_HOME:-}" ]; then
+    OAD_DOTNET="$XDG_DATA_HOME/omarchy-apple-dev/dotnet"
+  elif [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
+    OAD_DOTNET="${OMARCHY_HOME:-$IDEV_HOME}/dotnet"
+  else
+    OAD_DOTNET="$HOME/.local/share/omarchy-apple-dev/dotnet"
+  fi
+fi
 DOTNET_CHANNEL="${DOTNET_CHANNEL:-10.0}"
-B="${DARWIN_BUNDLE:-${XDG_CONFIG_HOME:-$HOME/.config}/swiftpm/swift-sdks/darwin.artifactbundle}"
+# SwiftPM keeps Swift SDKs under $XDG_CONFIG_HOME/swiftpm when set, else ~/.config;
+# contained mode (no XDG_CONFIG_HOME) puts the bundle under the contained root instead.
+B="${DARWIN_BUNDLE:-}"
+if [ -z "$B" ]; then
+  if [ -n "${XDG_CONFIG_HOME:-}" ]; then
+    B="$XDG_CONFIG_HOME/swiftpm/swift-sdks/darwin.artifactbundle"
+  elif [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
+    B="${OMARCHY_HOME:-$IDEV_HOME}/.config/swiftpm/swift-sdks/darwin.artifactbundle"
+  else
+    B="$HOME/.config/swiftpm/swift-sdks/darwin.artifactbundle"
+  fi
+fi
 log() { printf '\033[1m[dotnet]\033[0m %s\n' "$*"; }
 die() { echo "dotnet: $*" >&2; exit 1; }
 

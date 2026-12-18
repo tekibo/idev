@@ -11,11 +11,17 @@ stamps on a device build.
 """
 import json
 import os
+from pathlib import Path
 import plistlib
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from xcode_settings import Settings, expand  # noqa: E402
+
+
+def omarchy_home():
+    """The contained root: OMARCHY_HOME, else IDEV_HOME, else the real home (legacy layout)"""
+    return os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or str(Path.home())
 
 src, icon, out, bundle_id, build_name, build_number, min_ios, sdk, families = sys.argv[1:10]
 configuration = sys.argv[10] if len(sys.argv) > 10 else "Release"
@@ -80,7 +86,7 @@ info.update({
 # DTXcode / DTXcodeBuild name the Xcode the SDK was built from; install-toolchain.sh
 # keeps that Xcode's version.plist beside the SDK cache (the file asc.py reads).
 import glob
-candidates = sorted(glob.glob(os.path.expanduser("~/.cache/xtool/darwin-*.xtoolsdk.version.plist")))
+candidates = sorted(glob.glob(os.path.join(omarchy_home(), ".cache/xtool/darwin-*.xtoolsdk.version.plist")))
 if candidates:
     v = plistlib.load(open(candidates[-1], "rb"))
     parts = (v["CFBundleShortVersionString"].split(".") + ["0", "0"])[:3]
