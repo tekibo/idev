@@ -7,6 +7,12 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+from pathlib import Path
+
+
+def omarchy_home():
+    """Contained root ($OMARCHY_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
+    return Path(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or Path.home())
 
 MH64, FAT = 0xFEEDFACF, 0xCAFEBABE
 LC_SYMTAB, LC_SEGMENT_64, LC_CODE_SIGNATURE, LC_BUILD_VERSION = 0x2, 0x19, 0x1D, 0x32
@@ -45,7 +51,7 @@ def lint(path):
 
 
 ipa = sys.argv[1]
-tmp = tempfile.mkdtemp(prefix="macholint-", dir=os.path.expanduser("~/tmp"))
+tmp = tempfile.mkdtemp(prefix="macholint-", dir=str(omarchy_home() / "tmp"))
 zipfile.ZipFile(ipa).extractall(tmp)
 bad = total = 0
 for base, _dirs, files in os.walk(tmp):

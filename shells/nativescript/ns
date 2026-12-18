@@ -13,7 +13,11 @@
 set -uo pipefail
 here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 fork=$(cd "$here/../.." && pwd)
-POD_HOME=${POD_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-apple-dev/cocoapods}
+if [ -z "${POD_HOME:-}" ]; then
+  if [ -n "${XDG_DATA_HOME:-}" ]; then POD_HOME="$XDG_DATA_HOME/omarchy-apple-dev/cocoapods"
+  elif [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then POD_HOME="${OMARCHY_HOME:-$IDEV_HOME}/cocoapods"
+  else POD_HOME="$HOME/.local/share/omarchy-apple-dev/cocoapods"; fi
+fi
 if [ -x "$POD_HOME/ruby/bin/ruby" ]; then
   export GEM_HOME="$POD_HOME/gems" GEM_PATH="$POD_HOME/gems"
   PATH="$POD_HOME/bin:$POD_HOME/gems/bin:$POD_HOME/ruby/bin:$PATH"

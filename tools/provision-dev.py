@@ -9,12 +9,13 @@ Apple for an iOS Development certificate, registers the device (or, without --ud
 ENABLED iOS device in the team), registers each bundle id, and deletes and recreates the
 IOS_APP_DEVELOPMENT profiles that hold both — delete-and-recreate is how a profile picks up a
 capability (e.g. App Groups) configured in the portal after the profile was made. Output in DIR
-(default ~/.config/omarchy-apple-dev/development):
+(default ~/.config/omarchy-apple-dev/development, under $OMARCHY_HOME/$IDEV_HOME when set):
 key.pem (mode 600, never printed), cert.der, cert.pem, certificate-id, <bundle id>.mobileprovision.
 Run again to reuse the key and certificate and refresh the profiles. With --expect-group, exit
 nonzero unless every recreated profile's Entitlements contain that application group."""
 import argparse
 import base64
+import os
 import sys
 from pathlib import Path
 
@@ -25,6 +26,11 @@ from cryptography.x509.oid import NameOID
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asc  # noqa: E402
+
+
+def omarchy_home():
+    """Contained root ($OMARCHY_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
+    return Path(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or Path.home())
 
 
 def certificate(out):
@@ -86,7 +92,7 @@ def main():
     ap.add_argument("--bundle-id", required=True, nargs="+")
     ap.add_argument("--udid", nargs="+")
     ap.add_argument("--name", default="iPhone")
-    ap.add_argument("--out", default=str(Path.home() / ".config/omarchy-apple-dev/development"))
+    ap.add_argument("--out", default=str(omarchy_home() / ".config/omarchy-apple-dev/development"))
     ap.add_argument("--expect-group")
     a = ap.parse_args()
     out = Path(a.out)

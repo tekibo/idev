@@ -21,7 +21,7 @@
 #   BUNDLE_ID overrides the app's bundleID (the project's
 #   ORGANIZATION_IDENTIFIER placeholder resolves to com.ranchero).
 #   then, with the darwin Swift SDK registered:
-#     S=$HOME/.swiftpm/swift-sdks/darwin.artifactbundle
+#     S=$HOME/.swiftpm/swift-sdks/darwin.artifactbundle  (contained: $OMARCHY_HOME/.config/swiftpm/swift-sdks/darwin.artifactbundle)
 #     cd DIR/omarchy-xtool && ulimit -n 65536
 #     XCODE_EXTRA_PLATFORM_FOLDERS=$S/Developer/Platforms PATH=$S/toolset/bin:$PATH \
 #       swift build -c release --build-system swiftbuild \

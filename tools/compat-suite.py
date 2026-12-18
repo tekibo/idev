@@ -18,10 +18,16 @@ import shutil
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 APPLE_VENDOR = "05ac"
 ERROR_LINE = re.compile(r"error|fatal|failed|no such|not found", re.I)
 SHIP_MARKER = re.compile(r"^== (\d+)\. ", re.M)
+
+
+def omarchy_home():
+    """Contained root ($OMARCHY_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
+    return Path(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or Path.home())
 
 
 def read_text(path):
@@ -62,7 +68,9 @@ def run_stage(command, cwd, log_path, timeout):
         rc, log = done.returncode, done.stdout + done.stderr
     except subprocess.TimeoutExpired as err:
         rc, log = 124, f"timeout after {timeout}s\n{(err.stdout or b'').decode(errors='replace')}"
-    log = log.replace(os.path.expanduser("~"), "~")
+    for root in sorted({os.path.expanduser("~"), str(omarchy_home())}, key=len, reverse=True):
+        if root:
+            log = log.replace(root, "~")
     with open(log_path, "w") as handle:
         handle.write(log)
     return rc, log, round(time.monotonic() - start)

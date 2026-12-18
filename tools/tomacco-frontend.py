@@ -15,9 +15,14 @@ BINARIES = {
 }
 
 
+def omarchy_home():
+    """Contained root ($OMARCHY_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
+    return Path(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or Path.home())
+
+
 def locations():
-    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or omarchy_home() / ".config")
+    data = Path(os.environ.get("XDG_DATA_HOME") or omarchy_home() / ".local/share")
     return (config / "omarchy-apple-dev/tomacco.json",
             data / "applications/omarchy-apple-dev-tomacco.desktop")
 

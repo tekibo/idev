@@ -9,6 +9,11 @@ from . import detect
 from .common import FORK, env_with, fail, pod, say, setup_hint, step, stream
 
 
+def omarchy_home():
+    """Contained root ($OMARCHY_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
+    return Path(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or Path.home())
+
+
 def package_manager(d):
     """The JavaScript package manager the app uses (its lock file)"""
     d = Path(d)
@@ -78,8 +83,8 @@ def _sdk_bundle():
     if b:
         return b
     cands = []
-    if os.environ.get("OMARCHY_HOME"):
-        cands.append(Path(os.environ["OMARCHY_HOME"]) / ".config/swiftpm/swift-sdks/darwin.artifactbundle")
+    if os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME"):
+        cands.append(omarchy_home() / ".config/swiftpm/swift-sdks/darwin.artifactbundle")
     if os.environ.get("XDG_CONFIG_HOME"):
         cands.append(Path(os.environ["XDG_CONFIG_HOME"]) / "swiftpm/swift-sdks/darwin.artifactbundle")
     cands.append(Path.home() / ".swiftpm/swift-sdks/darwin.artifactbundle")

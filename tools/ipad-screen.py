@@ -20,8 +20,13 @@ import subprocess
 import sys
 import time
 
-CONFIG = Path.home() / '.config/omarchy-apple-dev/ipad-screen'
-STATE = Path.home() / '.local/state/omarchy-apple-dev/ipad-screen'
+def omarchy_home():
+    """Contained root ($OMARCHY_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
+    return Path(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or Path.home())
+
+
+CONFIG = omarchy_home() / '.config/omarchy-apple-dev/ipad-screen'
+STATE = omarchy_home() / '.local/state/omarchy-apple-dev/ipad-screen'
 PASSWORD = CONFIG / 'password'
 SELF = Path(__file__).resolve()
 SERVE_LOCK = threading.RLock()
@@ -81,7 +86,9 @@ def ensure_version(upgrade):
         return
     if not upgrade:
         raise RuntimeError('pymobiledevice3 >=11.55,<12 required; run start --upgrade to upgrade this venv')
-    if sys.prefix == sys.base_prefix or not Path(sys.prefix).resolve().is_relative_to(Path.home().resolve()):
+    prefix = Path(sys.prefix).resolve()
+    roots = [omarchy_home().resolve(), Path.home().resolve()]
+    if sys.prefix == sys.base_prefix or not any(prefix.is_relative_to(root) for root in roots):
         raise RuntimeError('refusing upgrade outside a user-owned virtual environment')
     subprocess.run([sys.executable, '-m', 'pip', 'install', '--upgrade', 'pymobiledevice3>=11.55,<12'], check=True)
     if not version_ok():
@@ -306,6 +313,10 @@ def worker(args):
             for key in list(os.environ):
                 if key.startswith('PYMOBILEDEVICE3_') and key != 'PYMOBILEDEVICE3_UDID':
                     del os.environ[key]
+            # pymobiledevice3 keeps its records in $XDG_DATA_HOME/pymobiledevice3
+            # (or the real homedir's); contained runs point it at the contained folder.
+            if os.environ.get('OMARCHY_HOME') or os.environ.get('IDEV_HOME'):
+                os.environ['XDG_DATA_HOME'] = str(omarchy_home() / '.local' / 'share')
             pmd = [sys.executable, '-m', 'pymobiledevice3']
             print('Checking USB trust and Developer Mode', flush=True)
             if run(pmd + ['amfi', 'developer-mode-status', '--udid', args.udid]).strip() != 'true':
@@ -341,9 +352,13 @@ def main():
     if args.command == 'install':
         password()
         private_dir(STATE)
-        for upstream in (Path.home() / '.local/share/pymobiledevice3', Path.home() / '.cache/pymobiledevice3'):
+        for upstream in (omarchy_home() / '.local/share/pymobiledevice3', omarchy_home() / '.cache/pymobiledevice3'):
             upstream.mkdir(parents=True, exist_ok=True, mode=0o700)
-        binary = Path.home() / '.local/bin/ipad-screen'
+        # Contained installs put commands in $OMARCHY_HOME/bin (see install-toolchain.sh's O_BIN).
+        if os.environ.get('OMARCHY_HOME') or os.environ.get('IDEV_HOME'):
+            binary = omarchy_home() / 'bin/ipad-screen'
+        else:
+            binary = Path.home() / '.local/bin/ipad-screen'
         binary.parent.mkdir(parents=True, exist_ok=True)
         if binary.exists() and not binary.is_symlink():
             raise RuntimeError('refusing to replace an existing non-symlink ipad-screen')

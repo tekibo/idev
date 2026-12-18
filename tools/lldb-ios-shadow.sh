@@ -30,8 +30,10 @@ STAMP_VERSION=1
 command -v swift >/dev/null || { echo "lldb-ios-shadow: no swift on PATH" >&2; exit 1; }
 real=$(dirname "$(dirname "$(readlink -f "$(command -v swift)")")") # the toolchain's usr
 # Where install-toolchain.sh registers the SDK (SwiftPM's location for Swift SDKs).
-bundle="${XDG_CONFIG_HOME:+$XDG_CONFIG_HOME/swiftpm}"
-bundle="${bundle:-$HOME/.swiftpm}/swift-sdks/darwin.artifactbundle"
+if [ -n "${XDG_CONFIG_HOME:-}" ]; then bundle="$XDG_CONFIG_HOME/swiftpm"
+elif [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then bundle="${OMARCHY_HOME:-$IDEV_HOME}/.config/swiftpm"
+else bundle="$HOME/.swiftpm"; fi
+bundle="$bundle/swift-sdks/darwin.artifactbundle"
 darwin_rd="$bundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift"
 ios_sdk="$bundle/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk"
 [ -d "$darwin_rd" ] || { echo "lldb-ios-shadow: no SDK resource dir at $darwin_rd" >&2; exit 1; }
@@ -52,7 +54,7 @@ while IFS= read -r init; do
 done < <(cd "$real" && find . -maxdepth 6 -path ./lib/swift -prune -o \
   -path '*-packages/lldb/__init__.py' -print 2>/dev/null | sed 's|^\./||' | sort)
 
-cache="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy-apple-dev/lldb-ios"
+cache="${XDG_CACHE_HOME:-${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}/.cache}/omarchy-apple-dev/lldb-ios"
 key=$(printf '%s' "$real" | sha256sum | cut -c1-12)
 shadow="$cache/$key"
 stamp=$(printf '%s\n' "version $STAMP_VERSION" "toolchain $real" "resources $darwin_rd" \

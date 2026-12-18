@@ -38,7 +38,7 @@ fi
 
 # a link check: C through the wrapper, for both platforms (rustc links the same way)
 . "$here/ios-sdk.sh"
-work=$(mktemp -d "${XDG_CACHE_HOME:-$HOME/.cache}/rust-ios-check.XXXXXX")
+work=$(mktemp -d "${XDG_CACHE_HOME:-${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}/.cache}/rust-ios-check.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 printf 'int main(void){return 0;}\n' >"$work/t.c"
 for k in sim device; do

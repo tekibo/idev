@@ -2,7 +2,7 @@
 # Stand-in for Apple's xcrun for the SDK-free mode: every SDK query answers with the SDK-free sysroot, tool
 # invocations go to LLVM equivalents. Set XCRUN_SHIM_LOG to record calls.
 here=$(dirname "$(readlink -f "$0")")
-SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-apple-dev/sdk-free}
+SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}/.local/share}/omarchy-apple-dev/sdk-free}
 SR=${NOSDK_SYSROOT:-$SDKFREE_HOME/iPhoneOS.sdk}
 [ -z "${XCRUN_SHIM_LOG:-}" ] || echo "xcrun $*" >>"$XCRUN_SHIM_LOG"
 

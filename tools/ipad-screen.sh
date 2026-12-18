@@ -4,8 +4,8 @@ set -euo pipefail
 root=$(cd -- "$(dirname -- "$(readlink -f -- "$0")")" && pwd)
 if [[ -n ${IPAD_SCREEN_PYTHON:-} ]]; then
   py=$IPAD_SCREEN_PYTHON
-elif [[ -x $HOME/pymobile3-venv/bin/python ]]; then
-  py=$HOME/pymobile3-venv/bin/python
+elif [[ -x ${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}/pymobile3-venv/bin/python ]]; then
+  py=${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}/pymobile3-venv/bin/python
 elif [[ -x $HOME/.local/share/pipx/venvs/pymobiledevice3/bin/python ]]; then
   py=$HOME/.local/share/pipx/venvs/pymobiledevice3/bin/python
 else

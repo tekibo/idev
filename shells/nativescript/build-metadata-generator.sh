@@ -9,13 +9,14 @@
 #   shells/nativescript/build-metadata-generator.sh --check    exit 0 when it is built
 #
 # Needs: git, clang++ and the clang / LLVM development files (Arch: clang, llvm; Debian/Ubuntu: libclang-dev,
-# llvm-dev), libxml2. Where: $OAD_NATIVESCRIPT_DIR (default ~/.local/share/omarchy-apple-dev/nativescript)/
+# llvm-dev), libxml2. Where: $OAD_NATIVESCRIPT_DIR (default ~/.local/share/omarchy-apple-dev/nativescript;
+# contained: $OMARCHY_HOME/.local/share/omarchy-apple-dev/nativescript)/
 # metadata-generator-<commit>/bin, next to lib/clang/<version> (the system clang's built-in headers, which clang's
 # libraries look for beside the binary).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 COMMIT=1947334ef7400d05eba37982ac21c50cda5e1688 # NativeScript/ios main, 2026-11-25 (runtime 9.1)
-root=${OAD_NATIVESCRIPT_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-apple-dev/nativescript}
+root=${OAD_NATIVESCRIPT_DIR:-${XDG_DATA_HOME:-${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}/.local/share}/omarchy-apple-dev/nativescript}
 dest=$root/metadata-generator-${COMMIT:0:12}
 if [ -x "$dest/bin/objc-metadata-generator" ]; then
   echo "$dest/bin"

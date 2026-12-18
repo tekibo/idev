@@ -54,7 +54,12 @@ def sdk_bundle():
     b = os.environ.get("DARWIN_SDK_BUNDLE")
     if b:
         return b
-    for base in (os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), os.path.expanduser("~")):
+    bases = [os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")]
+    contained = os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME")
+    if contained:
+        bases.insert(0, os.path.join(contained, ".config"))
+    bases.append(os.path.expanduser("~"))
+    for base in bases:
         for sub in ("swiftpm/swift-sdks/darwin.artifactbundle", ".swiftpm/swift-sdks/darwin.artifactbundle"):
             p = os.path.join(base, sub)
             if os.path.isdir(p):

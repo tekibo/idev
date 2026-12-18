@@ -7,7 +7,7 @@
 #   shells/godot/export.sh --install                        only download the editor and the iOS template
 #
 # The editor and templates are Godot's own release files (no account), checked against the release's SHA512-SUMS:
-# $OAD_GODOT_DIR (default ~/.local/share/omarchy-apple-dev/godot)/<version>/: the editor in self-contained mode
+# $OAD_GODOT_DIR (default ~/.local/share/omarchy-apple-dev/godot; contained: $OMARCHY_HOME/.local/share/omarchy-apple-dev/godot)/<version>/: the editor in self-contained mode
 # (its settings stay there) and templates/ios.zip only (the 1.2 GB template archive is deleted after). GODOT_VERSION
 # picks the release (default below); it must match the project's 4.x minor closely enough to open it.
 #
@@ -18,7 +18,7 @@
 # renderer (rendering/renderer/rendering_method.mobile="gl_compatibility") for simulator runs.
 set -euo pipefail
 VERSION=${GODOT_VERSION:-4.7.2}
-root=${OAD_GODOT_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-apple-dev/godot}/$VERSION
+root=${OAD_GODOT_DIR:-${XDG_DATA_HOME:-${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}/.local/share}/omarchy-apple-dev/godot}/$VERSION
 case $(uname -m) in x86_64) arch=x86_64 ;; arm64 | aarch64) arch=arm64 ;; *) echo "godot: no Linux editor for $(uname -m)" >&2; exit 1 ;; esac
 editor=$root/Godot_v$VERSION-stable_linux.$arch
 templates=$root/editor_data/export_templates/$VERSION.stable

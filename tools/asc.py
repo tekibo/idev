@@ -4,7 +4,7 @@ upload, publish.
 
 Runs with the pymobiledevice3 venv's python, which already has `cryptography`.
 API key: ASC_KEY_ID, ASC_ISSUER_ID, and ASC_KEY_PATH (default
-~/.appstoreconnect/AuthKey_<ASC_KEY_ID>.p8). The key needs the App Manager role
+~/.appstoreconnect/AuthKey_<ASC_KEY_ID>.p8, under $OMARCHY_HOME/$IDEV_HOME first when set and present). The key needs the App Manager role
 with access to Certificates, Identifiers & Profiles, or Admin.
 ASC_EXPORT_OPTIONS: an Xcode ExportOptions.plist for `identity` (see export_options()).
 `given-identity` needs no API key: ASC_SIGNING_KEY (the path of the PEM private key file),
@@ -41,14 +41,36 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import car_check  # noqa: E402
 
 API = "https://api.appstoreconnect.apple.com"
-IDENTITY_DIR = Path(os.environ.get("ASC_IDENTITY_DIR", Path.home() / ".config/omarchy-apple-dev/distribution"))
-TEST_IDENTITY_DIR = Path.home() / ".config/omarchy-apple-dev/test-identity"
+
+
+def omarchy_home():
+    """Contained root ($OMARCHY_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
+    return Path(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or Path.home())
+
+
+def _contained():
+    return bool(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME"))
+
+
+IDENTITY_DIR = Path(os.environ.get("ASC_IDENTITY_DIR", omarchy_home() / ".config/omarchy-apple-dev/distribution"))
+TEST_IDENTITY_DIR = omarchy_home() / ".config/omarchy-apple-dev/test-identity"
 TEST_TEAM = "TEST000000"
-# SwiftPM keeps Swift SDKs under $XDG_CONFIG_HOME/swiftpm when that is set, else ~/.swiftpm.
-SWIFTPM_DIR = (Path(os.environ["XDG_CONFIG_HOME"], "swiftpm") if os.environ.get("XDG_CONFIG_HOME")
-               else Path.home() / ".swiftpm")
+# SwiftPM keeps Swift SDKs under $XDG_CONFIG_HOME/swiftpm when that is set, else ~/.swiftpm;
+# install-toolchain.sh registers the contained bundle under $OMARCHY_HOME/.config/swiftpm instead.
+def _swiftpm_dir():
+    if os.environ.get("XDG_CONFIG_HOME"):
+        return Path(os.environ["XDG_CONFIG_HOME"], "swiftpm")
+    if _contained():
+        return omarchy_home() / ".config/swiftpm"
+    base = os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME")
+    return Path(base) / ".config/swiftpm" if base else Path.home() / ".swiftpm"
+
+
+SWIFTPM_DIR = _swiftpm_dir()
 SDK = Path(os.environ.get("DARWIN_SDK", SWIFTPM_DIR / "swift-sdks/darwin.artifactbundle"))
-XCODE_VERSION_PLISTS = sorted(Path.home().glob(".cache/xtool/darwin-*.xtoolsdk.version.plist"))
+XCODE_VERSION_PLISTS = sorted(omarchy_home().glob(".cache/xtool/darwin-*.xtoolsdk.version.plist"))
+if not XCODE_VERSION_PLISTS and _contained():
+    XCODE_VERSION_PLISTS = sorted(Path(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or Path.home()).glob(".cache/xtool/darwin-*.xtoolsdk.version.plist"))
 APP_GROUPS = [g for g in os.environ.get("APP_GROUPS", "").split(",") if g]
 
 
@@ -70,11 +92,20 @@ def b64url(data):
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
 
 
+def _key_path(key_id):
+    if os.environ.get("ASC_KEY_PATH"):
+        return Path(os.environ["ASC_KEY_PATH"])
+    contained = omarchy_home() / f".appstoreconnect/AuthKey_{key_id}.p8"
+    if _contained() and contained.is_file():
+        return contained
+    return Path(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or Path.home()) / f".appstoreconnect/AuthKey_{key_id}.p8"
+
+
 def token():
     key_id, issuer = os.environ.get("ASC_KEY_ID"), os.environ.get("ASC_ISSUER_ID")
     if not key_id or not issuer:
         die("set ASC_KEY_ID and ASC_ISSUER_ID (App Store Connect > Users and Access > Integrations)")
-    path = Path(os.environ.get("ASC_KEY_PATH", Path.home() / f".appstoreconnect/AuthKey_{key_id}.p8"))
+    path = _key_path(key_id)
     key = serialization.load_pem_private_key(path.read_bytes(), password=None)
     now = int(time.time())
     header = b64url(json.dumps({"alg": "ES256", "kid": key_id, "typ": "JWT"}).encode())
@@ -1339,7 +1370,9 @@ def validate(ipa):
         print(f"{'ok  ' if ok else 'FAIL'} {msg}")
         return ok
 
-    rcodesign = (shutil.which("rcodesign", path=f"{os.environ.get('PATH', '')}:{Path.home() / '.local/bin'}")
+    _bins = ":".join(dict.fromkeys(
+        [str(omarchy_home() / "bin"), str(omarchy_home() / ".local/bin"), str(Path.home() / ".local/bin")]))
+    rcodesign = (shutil.which("rcodesign", path=f"{os.environ.get('PATH', '')}:{_bins}")
                  or die("rcodesign not on PATH (install-toolchain.sh installs it)"))
     with zipfile.ZipFile(ipa) as z, tempfile.TemporaryDirectory() as tmp:
         names = z.namelist()

@@ -41,12 +41,25 @@ case "${1:-}" in
 esac
 
 repo=$(dirname "$(readlink -f "$0")")
-PATH="$(dirname "$(readlink -f "$(command -v swift)")"):$HOME/.local/bin:$PATH"
+# Contained root (see install-toolchain.sh): OMARCHY_HOME/IDEV_HOME set means
+# the toolchain binaries and Swift SDK live under it instead of $HOME.
+if [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then OMARCHY_CONTAINED=1; fi
+OMARCHY_HOME="${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}"
+O_BIN="$HOME/.local/bin"
+if [ -n "${OMARCHY_CONTAINED:-}" ]; then O_BIN="$OMARCHY_HOME/bin"; fi
+PATH="$(dirname "$(readlink -f "$(command -v swift)")"):$O_BIN:$PATH"
 ulimit -n 65536 2>/dev/null || true
 # SwiftPM keeps Swift SDKs under $XDG_CONFIG_HOME/swiftpm when that is set, else ~/.swiftpm.
-sdk="${XDG_CONFIG_HOME:+$XDG_CONFIG_HOME/swiftpm}"
-sdk="${sdk:-$HOME/.swiftpm}/swift-sdks/darwin.artifactbundle"
-idir="${DEVELOPER_ID_DIR:-$HOME/.config/omarchy-apple-dev/developer-id}"
+# Contained runs use $OMARCHY_HOME/.config/swiftpm instead.
+if [ -n "${XDG_CONFIG_HOME:-}" ]; then
+  sdk="$XDG_CONFIG_HOME/swiftpm"
+elif [ -n "${OMARCHY_CONTAINED:-}" ]; then
+  sdk="$OMARCHY_HOME/.config/swiftpm"
+else
+  sdk="$HOME/.swiftpm"
+fi
+sdk="$sdk/swift-sdks/darwin.artifactbundle"
+idir="${DEVELOPER_ID_DIR:-$OMARCHY_HOME/.config/omarchy-apple-dev/developer-id}"
 product="${PRODUCT:-$(swift package describe --type json | python3 -c '
 import json, sys
 exe = [p["name"] for p in json.load(sys.stdin)["products"] if "executable" in p["type"]]

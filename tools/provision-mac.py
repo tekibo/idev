@@ -30,6 +30,11 @@ sys.path.insert(0, str(Path(__file__).parent))
 import asc  # noqa: E402
 
 
+def omarchy_home():
+    """Contained root ($OMARCHY_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
+    return Path(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or Path.home())
+
+
 def yml_entries():
     """(product, bundle_id, info_path) for the app then each extension."""
     rows, in_ext = [], False
@@ -76,7 +81,7 @@ def cert_id():
     cid = os.environ.get("DEVELOPER_ID_CERT_ID")
     if cid:
         return cid
-    d = Path(os.environ.get("DEVELOPER_ID_DIR", Path.home() / ".config/omarchy-apple-dev/developer-id"))
+    d = Path(os.environ.get("DEVELOPER_ID_DIR", omarchy_home() / ".config/omarchy-apple-dev/developer-id"))
     return (d / "certificate-id").read_text().strip()
 
 

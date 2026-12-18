@@ -8,7 +8,7 @@
 set -euo pipefail
 app=${1:?usage: sign-dev.sh APP.app OUT.ipa [DEV_DIR]}
 ipa=${2:?usage: sign-dev.sh APP.app OUT.ipa [DEV_DIR]}
-dev=${3:-$HOME/.config/omarchy-apple-dev/development}
+dev=${3:-${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}/.config/omarchy-apple-dev/development}
 [ -d "$app" ] || { echo "no such app: $app" >&2; exit 1; }
 
 sign_one() { # bundle dir

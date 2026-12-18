@@ -9,7 +9,8 @@
 # believes it runs on a Mac and finds the Apple parts it expects:
 #   - the iOS runtime of Kotlin/Native, which only its macOS distribution
 #     carries: taken from Maven Central (about 300 MB, once) and added to a
-#     copy of the Linux one (hard links, in ~/.cache/omarchy-apple-dev/kmp);
+#     copy of the Linux one (hard links, in ~/.cache/omarchy-apple-dev/kmp;
+#     contained: $OMARCHY_HOME/.cache/omarchy-apple-dev/kmp);
 #   - LLVM and libffi for the host: the Linux ones, public, downloaded from the
 #     JetBrains server the compiler uses, into its own data directory (by this
 #     script: the compiler runs as on a Mac, and a JDK before 21 then fails its
@@ -49,10 +50,18 @@ set -euo pipefail
 
 here=$(dirname "$(readlink -f "$0")")
 KMP_INIT="${KMP_INIT:-$here/ios-kmp.init.gradle}"
-KMP_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy-apple-dev/kmp"
+KMP_CACHE="${KMP_CACHE:-${XDG_CACHE_HOME:-${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}/.cache}/omarchy-apple-dev/kmp}"
 # SwiftPM keeps Swift SDKs under $XDG_CONFIG_HOME/swiftpm when that is set, else ~/.swiftpm (as ship.sh).
+# Contained runs use $OMARCHY_HOME/.config/swiftpm instead.
 SDKS="${XDG_CONFIG_HOME:+$XDG_CONFIG_HOME/swiftpm/swift-sdks}"
-SDKS="${SDKS:-$HOME/.swiftpm/swift-sdks}"
+if [ -z "$SDKS" ] && { [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; }; then
+  SDKS="${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}/.config/swiftpm/swift-sdks"
+fi
+if [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
+  SDKS="${SDKS:-${OMARCHY_HOME:-$IDEV_HOME}/.config/swiftpm/swift-sdks}"
+else
+  SDKS="${SDKS:-$HOME/.swiftpm/swift-sdks}"
+fi
 XCFRAMEWORK=false
 KMP_HOST="${KMP_HOST:-$(uname -m)}"
 KMP_ARM64_VERSION="${KMP_ARM64_VERSION:-2.4.21}"
@@ -247,10 +256,10 @@ kmp_distribution() {
   if [ "$KMP_HOST" = aarch64 ]; then
     linux="$(kmp_arm64_home)" || return 1
   else
-    linux="$HOME/.konan/kotlin-native-prebuilt-linux-x86_64-$version"
+    linux="${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}/.konan/kotlin-native-prebuilt-linux-x86_64-$version"
   fi
   if [ ! -d "$linux" ]; then
-    err "Kotlin/Native $version is not in ~/.konan: Gradle downloads it on its first iOS build"
+    err "Kotlin/Native $version is not in $linux: Gradle downloads it on its first iOS build"
     return 1
   fi
   if [ -f "$dist/.omarchy-kmp-complete" ]; then

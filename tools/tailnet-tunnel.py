@@ -17,7 +17,18 @@ import sys
 from pathlib import Path
 
 PORT_SCAN = range(49152, 49168)
-RECORD_DIR = Path.home() / ".local/share/pymobiledevice3"
+
+
+def omarchy_home():
+    """Contained root ($OMARCHY_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
+    return Path(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or Path.home())
+
+
+def _contained():
+    return bool(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME"))
+
+
+RECORD_DIR = omarchy_home() / ".local/share/pymobiledevice3"
 
 
 def records():
@@ -44,7 +55,11 @@ def pair():
     from pymobiledevice3.pair_records import generate_host_id
 
     exe = Path(sys.executable).with_name("pymobiledevice3")
-    subprocess.run([str(exe), "lockdown", "remotepairing", "--pair"], check=True, stdout=subprocess.DEVNULL)
+    # pymobiledevice3 puts the record in $XDG_DATA_HOME/pymobiledevice3 (or the real
+    # homedir's .local/share); point it at the contained folder so records() finds it.
+    env = ({**os.environ, "XDG_DATA_HOME": str(omarchy_home() / ".local" / "share")}
+           if _contained() else None)
+    subprocess.run([str(exe), "lockdown", "remotepairing", "--pair"], check=True, stdout=subprocess.DEVNULL, env=env)
     for p in records():
         d = plistlib.loads(p.read_bytes())
         d.setdefault("host_identifier", generate_host_id())
@@ -94,7 +109,15 @@ def main():
     ap.add_argument("--udid")
     args = ap.parse_args()
     if os.geteuid() != 0:
-        os.execvp("sudo", ["sudo", "-n", "env", f"HOME={Path.home()}", sys.executable, *sys.argv])
+        # HOME stays the real home (sudo would otherwise root it); the contained
+        # root and its XDG_DATA_HOME ride along so RECORD_DIR matches after sudo.
+        envs = [f"HOME={Path.home()}"]
+        for key in ("OMARCHY_HOME", "IDEV_HOME"):
+            if os.environ.get(key):
+                envs.append(f"{key}={os.environ[key]}")
+        if _contained():
+            envs.append(f"XDG_DATA_HOME={omarchy_home() / '.local' / 'share'}")
+        os.execvp("sudo", ["sudo", "-n", "env", *envs, sys.executable, *sys.argv])
     asyncio.run(tunnel(args))
 
 
