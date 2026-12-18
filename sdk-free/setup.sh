@@ -25,8 +25,8 @@ HERE=$(dirname "$(readlink -f "$0")")
 REPO=$(dirname "$HERE")
 # Contained root (see install-toolchain.sh): IDEV_HOME/IDEV_HOME set means
 # the sysroot, venv and ipsw live under it instead of $HOME.
-if [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then IDEV_CONTAINED=1; fi
-IDEV_HOME="${IDEV_HOME:-$HOME}"
+IDEV_CONTAINED=1
+IDEV_HOME="${IDEV_HOME:-$HOME/.local/share/idev}"
 O_BIN="$HOME/.local/bin"
 if [ -n "${IDEV_CONTAINED:-}" ]; then O_BIN="$IDEV_HOME/bin"; fi
 SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-$IDEV_HOME/.local/share}/omarchy-apple-dev/sdk-free}

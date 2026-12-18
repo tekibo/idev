@@ -22,14 +22,14 @@ if [ -z "$POD_HOME" ]; then
   if [ -n "${XDG_DATA_HOME:-}" ]; then
     POD_HOME="$XDG_DATA_HOME/omarchy-apple-dev/cocoapods"
   elif [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
-    POD_HOME="${IDEV_HOME:-$HOME}/cocoapods"
+    POD_HOME="${IDEV_HOME:-$HOME/.local/share/idev}/cocoapods"
   else
     POD_HOME="$HOME/.local/share/omarchy-apple-dev/cocoapods"
   fi
 fi
 if [ -z "$POD_BIN" ]; then
   if [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
-    POD_BIN="${IDEV_HOME:-$HOME}/bin"
+    POD_BIN="${IDEV_HOME:-$HOME/.local/share/idev}/bin"
   else
     POD_BIN="$HOME/.local/bin"
   fi

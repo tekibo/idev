@@ -17,7 +17,7 @@ if [ -z "$root" ]; then
   if [ -n "${XDG_DATA_HOME:-}" ]; then
     root="$XDG_DATA_HOME/omarchy-apple-dev/xcodegen"
   elif [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
-    root="${IDEV_HOME:-$HOME}/xcodegen"
+    root="${IDEV_HOME:-$HOME/.local/share/idev}/xcodegen"
   else
     root="$HOME/.local/share/omarchy-apple-dev/xcodegen"
   fi

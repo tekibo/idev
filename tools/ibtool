@@ -5335,7 +5335,7 @@ def _fallback(argv, err):
     if os.environ.get("OAD_IBTOOL_STRICT") == "1":
         return None
     root = os.environ.get("OAD_SWIFTBUILD_DIR") or os.path.join(
-        os.environ.get("XDG_DATA_HOME") or os.path.join(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or os.path.expanduser("~"), ".local/share"), "omarchy-apple-dev/swiftbuild")
+        os.environ.get("XDG_DATA_HOME") or os.path.join(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or os.path.join(os.path.expanduser("~"), ".local/share/idev"), ".local/share"), "omarchy-apple-dev/swiftbuild")
     # Swift Build runs build tasks with its own environment (no OAD_SWIFTBUILD_DIR): swiftbuild/install.sh leaves a
     # `sweetpad` link next to the SDK's copy of this script
     cands = [os.path.join(root, "current/sweetpad"), os.path.join(os.path.dirname(os.path.abspath(__file__)), "sweetpad")]

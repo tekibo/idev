@@ -14,7 +14,7 @@ cd "$(dirname "$0")"
 # that root. Explicit SDKFREE_CLANG/NOSDK_SYSROOT always win; unset keeps $HOME.
 scratch="$HOME/scratch/apple-free"
 if [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
-  scratch="${IDEV_HOME:-$HOME}/scratch/apple-free"
+  scratch="${IDEV_HOME:-$HOME/.local/share/idev}/scratch/apple-free"
 fi
 CLANG=${SDKFREE_CLANG:-$scratch/tc2/usr/bin/clang}
 LLD=${SDKFREE_LLD:-$(dirname "$CLANG")/ld64.lld}

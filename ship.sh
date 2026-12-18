@@ -32,8 +32,8 @@ set -euo pipefail
 here=$(dirname "$(readlink -f "$0")")
 # Contained root (see install-toolchain.sh): IDEV_HOME/IDEV_HOME set means
 # the venv, xtool and SDK live under it instead of $HOME.
-if [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then IDEV_CONTAINED=1; fi
-IDEV_HOME="${IDEV_HOME:-$HOME}"
+IDEV_CONTAINED=1
+IDEV_HOME="${IDEV_HOME:-$HOME/.local/share/idev}"
 O_BIN="$HOME/.local/bin"
 if [ -n "${IDEV_CONTAINED:-}" ]; then O_BIN="$IDEV_HOME/bin"; fi
 PY="$IDEV_HOME/pymobile3-venv/bin/python"

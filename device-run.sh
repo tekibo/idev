@@ -79,8 +79,8 @@
 set -euo pipefail
 # Contained root (see install-toolchain.sh): IDEV_HOME/IDEV_HOME set means
 # xtool, the venv and caches live under it instead of $HOME.
-if [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then IDEV_CONTAINED=1; fi
-IDEV_HOME="${IDEV_HOME:-$HOME}"
+IDEV_CONTAINED=1
+IDEV_HOME="${IDEV_HOME:-$HOME/.local/share/idev}"
 O_BIN="$HOME/.local/bin"
 if [ -n "${IDEV_CONTAINED:-}" ]; then O_BIN="$IDEV_HOME/bin"; fi
 # The toolchain's own bin dir (lldb) first: /usr/lib/swift/bin on swift-bin

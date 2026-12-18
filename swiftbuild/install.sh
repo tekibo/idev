@@ -24,7 +24,7 @@ if [ -z "$root" ]; then
   if [ -n "${XDG_DATA_HOME:-}" ]; then
     root="$XDG_DATA_HOME/omarchy-apple-dev/swiftbuild"
   elif [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
-    root="${IDEV_HOME:-$HOME}/swiftbuild"
+    root="${IDEV_HOME:-$HOME/.local/share/idev}/swiftbuild"
   else
     root="$HOME/.local/share/omarchy-apple-dev/swiftbuild"
   fi
@@ -37,7 +37,7 @@ if [ -z "$bundle" ]; then
   if [ -n "${XDG_CONFIG_HOME:-}" ]; then
     first="$XDG_CONFIG_HOME/swiftpm/swift-sdks/darwin.artifactbundle"
   elif [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
-    first="${IDEV_HOME:-$HOME}/.config/swiftpm/swift-sdks/darwin.artifactbundle"
+    first="${IDEV_HOME:-$HOME/.local/share/idev}/.config/swiftpm/swift-sdks/darwin.artifactbundle"
   else
     first="$HOME/.config/swiftpm/swift-sdks/darwin.artifactbundle"
   fi
@@ -76,7 +76,7 @@ if [ -n "$bundle" ] && [ -d "$bundle/Developer" ]; then
   if [ ! -e "$bundle/version.plist" ]; then
     xcache="$HOME/.cache/xtool"
     if [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
-      xcache="${IDEV_HOME:-$HOME}/.cache/xtool"
+      xcache="${IDEV_HOME:-$HOME/.local/share/idev}/.cache/xtool"
     fi
     v=$(ls "$xcache"/darwin-*.xtoolsdk.version.plist 2>/dev/null | tail -n1 || true)
     if [ -n "$v" ]; then cp "$v" "$bundle/version.plist"; fi

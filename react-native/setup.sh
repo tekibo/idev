@@ -13,7 +13,7 @@ vendor="$engine/vendor/swift-build"
 # Pinned swift-build commit the engine is built against (see engine/Package.swift).
 SWIFT_BUILD_SHA=2d847030c63961cb1cf8cbb6ad2bc7245fa3cf987e0aed4e2bb1f8
 
-if [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then IDEV_CONTAINED=1; fi
+IDEV_CONTAINED=1
 IDEV_HOME="${IDEV_HOME:-$(cd "$here/.." && pwd)}"
 if [ -n "${IDEV_CONTAINED:-}" ]; then
   dest="$IDEV_HOME/bin/expo-build-bin"

@@ -19,7 +19,7 @@ if [ -z "$root" ]; then
   if [ -n "${XDG_DATA_HOME:-}" ]; then
     root="$XDG_DATA_HOME/omarchy-apple-dev/tuist"
   elif [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
-    root="${IDEV_HOME:-$HOME}/tuist"
+    root="${IDEV_HOME:-$HOME/.local/share/idev}/tuist"
   else
     root="$HOME/.local/share/omarchy-apple-dev/tuist"
   fi

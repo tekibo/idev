@@ -40,8 +40,8 @@ matching_xcode() {
 # Contained root: with IDEV_HOME (or IDEV_HOME) set, every install path
 # below stays under it instead of scattering across $HOME. Unset keeps the
 # legacy $HOME layout exactly.
-if [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then IDEV_CONTAINED=1; fi
-IDEV_HOME="${IDEV_HOME:-$HOME}"
+IDEV_CONTAINED=1
+IDEV_HOME="${IDEV_HOME:-$HOME/.local/share/idev}"
 O_BIN="$HOME/.local/bin"; O_LIB="$HOME/.local/lib"
 if [ -n "${IDEV_CONTAINED:-}" ]; then O_BIN="$IDEV_HOME/bin"; O_LIB="$IDEV_HOME/lib"; fi
 export IDEV_HOME
@@ -1004,8 +1004,8 @@ if [ "${OMARCHY_APPLE_COCOAPODS:-1}" != 0 ]; then
 fi
 
 # Expo/React Native engine (react-native/): only when Node is available (the
-# Expo CLI runs on it); OMARCHY_APPLE_EXPO=0 skips it, like CocoaPods above.
-if [ "${OMARCHY_APPLE_EXPO:-1}" != 0 ] && command -v node >/dev/null; then
+# Expo CLI runs on it); IDEV_EXPO=0 skips it, like CocoaPods above.
+if [ "${IDEV_EXPO:-1}" != 0 ] && command -v node >/dev/null; then
   echo "== 6c. Expo/React Native engine (react-native/setup.sh) =="
   "$(dirname "$0")/react-native/setup.sh" || echo "Expo engine setup failed; re-run react-native/setup.sh after fixing it." >&2
 fi

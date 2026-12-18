@@ -43,8 +43,8 @@ esac
 repo=$(dirname "$(readlink -f "$0")")
 # Contained root (see install-toolchain.sh): IDEV_HOME/IDEV_HOME set means
 # the toolchain binaries and Swift SDK live under it instead of $HOME.
-if [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then IDEV_CONTAINED=1; fi
-IDEV_HOME="${IDEV_HOME:-$HOME}"
+IDEV_CONTAINED=1
+IDEV_HOME="${IDEV_HOME:-$HOME/.local/share/idev}"
 O_BIN="$HOME/.local/bin"
 if [ -n "${IDEV_CONTAINED:-}" ]; then O_BIN="$IDEV_HOME/bin"; fi
 PATH="$(dirname "$(readlink -f "$(command -v swift)")"):$O_BIN:$PATH"

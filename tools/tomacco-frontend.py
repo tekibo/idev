@@ -17,7 +17,7 @@ BINARIES = {
 
 def omarchy_home():
     """Contained root ($IDEV_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
-    return Path(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or Path.home())
+    return Path(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or Path.home() / ".local/share/idev")
 
 
 def locations():

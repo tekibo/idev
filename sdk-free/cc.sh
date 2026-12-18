@@ -4,7 +4,7 @@
 # Link with:  $SDKFREE_HOME/toolset/ld64.lld -arch arm64 -platform_version ios 17.0 26.0 -syslibroot $SDKFREE_HOME/iPhoneOS.sdk \
 #   -lSystem -lobjc -framework UIKit -framework Foundation -o App main.o
 set -euo pipefail
-SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-${IDEV_HOME:-$HOME}/.local/share}/omarchy-apple-dev/sdk-free}
+SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-${IDEV_HOME:-$HOME/.local/share/idev}/.local/share}/omarchy-apple-dev/sdk-free}
 SR=${NOSDK_SYSROOT:-$SDKFREE_HOME/iPhoneOS.sdk}
 CLANG=${SDKFREE_CLANG:-$(dirname "$(readlink -f "$(command -v swift)")")/clang}
 MIN=${NOSDK_MIN:-17.0}

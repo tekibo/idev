@@ -45,7 +45,7 @@ API = "https://api.appstoreconnect.apple.com"
 
 def omarchy_home():
     """Contained root ($IDEV_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
-    return Path(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or Path.home())
+    return Path(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or Path.home() / ".local/share/idev")
 
 
 def _contained():
@@ -70,7 +70,7 @@ SWIFTPM_DIR = _swiftpm_dir()
 SDK = Path(os.environ.get("DARWIN_SDK", SWIFTPM_DIR / "swift-sdks/darwin.artifactbundle"))
 XCODE_VERSION_PLISTS = sorted(omarchy_home().glob(".cache/xtool/darwin-*.xtoolsdk.version.plist"))
 if not XCODE_VERSION_PLISTS and _contained():
-    XCODE_VERSION_PLISTS = sorted(Path(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or Path.home()).glob(".cache/xtool/darwin-*.xtoolsdk.version.plist"))
+    XCODE_VERSION_PLISTS = sorted(Path(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or Path.home() / ".local/share/idev").glob(".cache/xtool/darwin-*.xtoolsdk.version.plist"))
 APP_GROUPS = [g for g in os.environ.get("APP_GROUPS", "").split(",") if g]
 
 
@@ -98,7 +98,7 @@ def _key_path(key_id):
     contained = omarchy_home() / f".appstoreconnect/AuthKey_{key_id}.p8"
     if _contained() and contained.is_file():
         return contained
-    return Path(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or Path.home()) / f".appstoreconnect/AuthKey_{key_id}.p8"
+    return Path(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or Path.home() / ".local/share/idev") / f".appstoreconnect/AuthKey_{key_id}.p8"
 
 
 def token():

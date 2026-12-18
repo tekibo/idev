@@ -9,8 +9,8 @@ developer_dir() {
     echo "$DEVELOPER_DIR"
     return
   fi
-  local b=${SWEETPAD_DARWIN_SDK:-${DARWIN_SDK_BUNDLE:-${XDG_CONFIG_HOME:-${IDEV_HOME:-$HOME}/.config}/swiftpm/swift-sdks/darwin.artifactbundle}}
-  local d=${XDG_CACHE_HOME:-${IDEV_HOME:-$HOME}/.cache}/omarchy-apple-dev/Developer
+  local b=${SWEETPAD_DARWIN_SDK:-${DARWIN_SDK_BUNDLE:-${XDG_CONFIG_HOME:-${IDEV_HOME:-$HOME/.local/share/idev}/.config}/swiftpm/swift-sdks/darwin.artifactbundle}}
+  local d=${XDG_CACHE_HOME:-${IDEV_HOME:-$HOME/.local/share/idev}/.cache}/omarchy-apple-dev/Developer
   mkdir -p "$d/usr/bin"
   ln -sfn "$b/Developer/Platforms" "$d/Platforms"
   ln -sfn "$b/Developer/Toolchains" "$d/Toolchains"

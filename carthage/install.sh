@@ -20,7 +20,7 @@ if [ -z "$root" ]; then
   if [ -n "${XDG_DATA_HOME:-}" ]; then
     root="$XDG_DATA_HOME/omarchy-apple-dev/carthage"
   elif [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
-    root="${IDEV_HOME:-$HOME}/carthage"
+    root="${IDEV_HOME:-$HOME/.local/share/idev}/carthage"
   else
     root="$HOME/.local/share/omarchy-apple-dev/carthage"
   fi
