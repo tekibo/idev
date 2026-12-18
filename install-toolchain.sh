@@ -837,7 +837,7 @@ if [ "${1:-}" = "--dry-run" ]; then
   probe_system_packages
   echo "contained selection: ${OMARCHY_CONTAIN:-<none>}"
   echo "stages: swift (pinned tarball), python (host >=3.10 or pinned portable), pymobiledevice3 venv,"
-  echo "        xtool (pinned source), rcodesign, ipsw, darwin SDK, darwin tools, cocoapods, expo engine, rust targets"
+  echo "        xtool (pinned source), rcodesign, ipsw, darwin SDK, darwin tools, cocoapods, expo engine"
   exit 0
 fi
 
@@ -1008,12 +1008,6 @@ fi
 if [ "${OMARCHY_APPLE_EXPO:-1}" != 0 ] && command -v node >/dev/null; then
   echo "== 6c. Expo/React Native engine (react-native/setup.sh) =="
   "$(dirname "$0")/react-native/setup.sh" || echo "Expo engine setup failed; re-run react-native/setup.sh after fixing it." >&2
-fi
-
-# Rust for iOS (rust/README.md): only when a rustup toolchain is installed; a failure leaves the rest usable
-if command -v rustup >/dev/null; then
-  echo "== 6d. Rust iOS targets (rust/setup.sh) =="
-  "$(dirname "$0")/rust/setup.sh" || echo "Rust iOS setup failed; re-run rust/setup.sh after fixing it." >&2
 fi
 
 # If an app that failed against an earlier or broken SDK still fails now, the

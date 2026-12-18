@@ -1,8 +1,11 @@
 > **This branch** (`rewrite/omarchy-contained`) is only the contained rewrite
-> of this tree plus our Expo arm in `expo/`. `install-toolchain.sh` is
-> AUR-free and self-contained: system packages are probed, missing ones are
-> listed, and only selected ones (`OMARCHY_CONTAIN`) are installed contained
-> under `$OMARCHY_HOME`/`$IDEV_HOME`. No Go code lives on this branch.
+> of this tree plus our Expo arm in `react-native/`. The supported scope is the
+> Apple development toolchain and that Expo arm; the other arms (Flutter, KMP,
+> .NET, Godot, Unity, shells) remain upstream files and are not installed.
+> `install-toolchain.sh` is AUR-free and self-contained: system packages are
+> probed, missing ones are listed, and only selected ones (`OMARCHY_CONTAIN`)
+> are installed contained under `$OMARCHY_HOME`/`$IDEV_HOME`. No Go code lives
+> on this branch.
 
 # Build and deploy iOS apps on Omarchy Linux (Apple Silicon and x86_64)
 
