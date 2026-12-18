@@ -23,15 +23,17 @@ ver() { "$@" 2>&1 | head -1; }
 # Host floor
 if [ "$(uname -s)" = Linux ]; then ok host-linux "$(uname -m)"; else fail host-linux "$(uname -s)"; fi
 command -v sh >/dev/null && ok host-sh /bin/sh || fail host-sh missing
-[ -S /var/run/usbmuxd ] || [ -S "$IDEV_HOME/var/run/usbmuxd" ] && ok usbmuxd-socket present || warn usbmuxd-socket "no usbmuxd socket; run the host daemon or ./idev runtime usbmuxd"
+if [ -S /var/run/usbmuxd ] || [ -S /run/usbmuxd ] || [ -S "$IDEV_HOME/var/run/usbmuxd" ]; then ok usbmuxd-socket present; else warn usbmuxd-socket "no usbmuxd socket; run the host daemon or ./idev runtime usbmuxd"; fi
 
 # Toolchain
 for tool in xtool rcodesign ipsw; do
   if [ -x "$IDEV_HOME/bin/$tool" ]; then ok "bin-$tool" "$("$IDEV_HOME/bin/$tool" --version 2>&1 | head -1)"
   else fail "bin-$tool" "missing: $IDEV_HOME/bin/$tool; run ./install-toolchain.sh"; fi
 done
-swift=$(command -v swift || true)
-[ -n "$swift" ] && ok swift "$(ver swift --version)" || fail swift "not on PATH; run ./install-toolchain.sh"
+swift=""
+for d in "$IDEV_HOME"/toolchains/swift-*/usr/bin; do [ -x "$d/swift" ] && { swift="$d/swift"; break; }; done
+[ -n "$swift" ] || swift=$(command -v swift || true)
+[ -n "$swift" ] && ok swift "$(ver "$swift" --version)" || fail swift "not installed; run ./install-toolchain.sh"
 if [ -x "$P" ]; then ok pymobiledevice3 "$(ver "$P" --version)"; else fail pymobiledevice3 "missing: $P; run ./install-toolchain.sh"; fi
 
 # Darwin SDK
@@ -47,6 +49,9 @@ fi
 # CocoaPods + Expo arm
 if [ -x "$IDEV_HOME/bin/pod" ] || command -v pod >/dev/null; then ok cocoapods "$(pod --version 2>&1 | head -1)"; else warn cocoapods "run ./cocoapods/install.sh"; fi
 [ -x "$IDEV_HOME/bin/expo-build-bin" ] && ok expo-engine present || warn expo-engine "run ./react-native/setup.sh"
+if [ -x "$IDEV_HOME/bin/sourcekit-lsp" ] || command -v sourcekit-lsp >/dev/null; then ok lsp present; else warn lsp "missing; run ./install-toolchain.sh"; fi
+if [ -x "$IDEV_HOME/xcode/bin/xcodebuild" ]; then ok xcode-arm present; else warn xcode-arm "optional; run ./swiftbuild/install.sh"; fi
+for t in zip git cc make pkg-config pdftocairo heif-convert; do command -v "$t" >/dev/null || warn "host-$t" "missing"; done
 
 # Auth (read-only: never logs in or out)
 if [ -f "$HOME/.config/xtool/data/XTLAuthToken" ] || [ -f "$IDEV_HOME/state/xtool/XTLAuthToken" ]; then ok apple-auth present; else warn apple-auth "manual: $IDEV_HOME/bin/xtool auth"; fi

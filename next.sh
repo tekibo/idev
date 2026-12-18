@@ -18,7 +18,7 @@ any() { compgen -G "$1" >/dev/null; }
 
 # System packages: host-first. Missing ones are listed by the installer.
 missing_pkgs=""
-for t in zip git cc make pkg-config; do have "$t" || missing_pkgs="$missing_pkgs $t"; done
+for t in zip git cc make pkg-config pdftocairo heif-convert; do have "$t" || missing_pkgs="$missing_pkgs $t"; done
 if [ -z "$missing_pkgs" ]; then
   step system-packages "system packages (host)" ok ""
 else
@@ -74,6 +74,18 @@ if [ -x "$IDEV_HOME/bin/expo-build-bin" ]; then
   step expo-engine "Expo engine" ok ""
 else
   step expo-engine "Expo engine" no "./react-native/setup.sh"
+fi
+
+if [ -x "$IDEV_HOME/bin/sourcekit-lsp" ] || have sourcekit-lsp; then
+  step lsp "SourceKit-LSP" ok ""
+else
+  step lsp "SourceKit-LSP" no "./install-toolchain.sh"
+fi
+
+if [ -x "$IDEV_HOME/xcode/bin/xcodebuild" ]; then
+  step xcode-arm "Xcode arm (sweetpad)" ok ""
+else
+  step xcode-arm "Xcode arm (optional, Xcode projects)" no "./swiftbuild/install.sh"
 fi
 
 if [ -f "$HOME/.config/xtool/data/XTLAuthToken" ] || [ -f "$IDEV_HOME/state/xtool/XTLAuthToken" ]; then
