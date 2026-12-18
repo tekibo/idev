@@ -16,8 +16,8 @@ BINARIES = {
 
 
 def omarchy_home():
-    """Contained root ($OMARCHY_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
-    return Path(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or Path.home())
+    """Contained root ($IDEV_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
+    return Path(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or Path.home())
 
 
 def locations():

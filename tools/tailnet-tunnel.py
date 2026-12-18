@@ -20,12 +20,12 @@ PORT_SCAN = range(49152, 49168)
 
 
 def omarchy_home():
-    """Contained root ($OMARCHY_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
-    return Path(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or Path.home())
+    """Contained root ($IDEV_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
+    return Path(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or Path.home())
 
 
 def _contained():
-    return bool(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME"))
+    return bool(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME"))
 
 
 RECORD_DIR = omarchy_home() / ".local/share/pymobiledevice3"
@@ -112,7 +112,7 @@ def main():
         # HOME stays the real home (sudo would otherwise root it); the contained
         # root and its XDG_DATA_HOME ride along so RECORD_DIR matches after sudo.
         envs = [f"HOME={Path.home()}"]
-        for key in ("OMARCHY_HOME", "IDEV_HOME"):
+        for key in ("IDEV_HOME", "IDEV_HOME"):
             if os.environ.get(key):
                 envs.append(f"{key}={os.environ[key]}")
         if _contained():

@@ -30,20 +30,20 @@
 set -euo pipefail
 
 here=$(dirname "$(readlink -f "$0")")
-# Contained root (see install-toolchain.sh): OMARCHY_HOME/IDEV_HOME set means
+# Contained root (see install-toolchain.sh): IDEV_HOME/IDEV_HOME set means
 # the venv, xtool and SDK live under it instead of $HOME.
-if [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then OMARCHY_CONTAINED=1; fi
-OMARCHY_HOME="${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}"
+if [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then IDEV_CONTAINED=1; fi
+IDEV_HOME="${IDEV_HOME:-$HOME}"
 O_BIN="$HOME/.local/bin"
-if [ -n "${OMARCHY_CONTAINED:-}" ]; then O_BIN="$OMARCHY_HOME/bin"; fi
-PY="$OMARCHY_HOME/pymobile3-venv/bin/python"
+if [ -n "${IDEV_CONTAINED:-}" ]; then O_BIN="$IDEV_HOME/bin"; fi
+PY="$IDEV_HOME/pymobile3-venv/bin/python"
 ASC="$here/tools/asc.py"
 # SwiftPM keeps Swift SDKs under $XDG_CONFIG_HOME/swiftpm when that is set, else ~/.swiftpm.
-# Contained runs use $OMARCHY_HOME/.config/swiftpm instead.
+# Contained runs use $IDEV_HOME/.config/swiftpm instead.
 if [ -n "${XDG_CONFIG_HOME:-}" ]; then
   darwin_sdk="$XDG_CONFIG_HOME/swiftpm/swift-sdks/darwin.artifactbundle"
-elif [ -n "${OMARCHY_CONTAINED:-}" ]; then
-  darwin_sdk="$OMARCHY_HOME/.config/swiftpm/swift-sdks/darwin.artifactbundle"
+elif [ -n "${IDEV_CONTAINED:-}" ]; then
+  darwin_sdk="$IDEV_HOME/.config/swiftpm/swift-sdks/darwin.artifactbundle"
 else
   darwin_sdk="$HOME/.swiftpm/swift-sdks/darwin.artifactbundle"
 fi

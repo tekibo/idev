@@ -4,7 +4,7 @@
 # link here or fail to load on the phone.
 #   sdk-free/swift/chk-undef.sh build/ios-sdkfree/release/obj/swiftplugin-Shared.o
 set -euo pipefail
-SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}/.local/share}/omarchy-apple-dev/sdk-free}
+SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-${IDEV_HOME:-$HOME}/.local/share}/omarchy-apple-dev/sdk-free}
 SR=$SDKFREE_HOME/iPhoneOS.sdk
 O=${1:?usage: chk-undef.sh <object file>}
 SWIFTC=$(command -v swiftc)

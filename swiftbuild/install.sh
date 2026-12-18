@@ -17,14 +17,14 @@ case $(uname -m) in
   aarch64 | arm64) arch=arm64; sha=6dcd20f8d021fc52c490b8f5a6da804cf1e696219eed1206d511b0704135ff86 ;;
   *) echo "swiftbuild: no sweetpad build for $(uname -m)" >&2; exit 1 ;;
 esac
-# Contained mode (OMARCHY_HOME or IDEV_HOME set): sweetpad stays under that
+# Contained mode (IDEV_HOME or IDEV_HOME set): sweetpad stays under that
 # root. Explicit OAD_SWIFTBUILD_DIR always wins; unset keeps the legacy $HOME layout.
 root=${OAD_SWIFTBUILD_DIR:-}
 if [ -z "$root" ]; then
   if [ -n "${XDG_DATA_HOME:-}" ]; then
     root="$XDG_DATA_HOME/omarchy-apple-dev/swiftbuild"
-  elif [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
-    root="${OMARCHY_HOME:-$IDEV_HOME}/swiftbuild"
+  elif [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
+    root="${IDEV_HOME:-$HOME}/swiftbuild"
   else
     root="$HOME/.local/share/omarchy-apple-dev/swiftbuild"
   fi
@@ -36,8 +36,8 @@ if [ -z "$bundle" ]; then
   # contained mode (no XDG_CONFIG_HOME) puts the bundle under the contained root instead.
   if [ -n "${XDG_CONFIG_HOME:-}" ]; then
     first="$XDG_CONFIG_HOME/swiftpm/swift-sdks/darwin.artifactbundle"
-  elif [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
-    first="${OMARCHY_HOME:-$IDEV_HOME}/.config/swiftpm/swift-sdks/darwin.artifactbundle"
+  elif [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
+    first="${IDEV_HOME:-$HOME}/.config/swiftpm/swift-sdks/darwin.artifactbundle"
   else
     first="$HOME/.config/swiftpm/swift-sdks/darwin.artifactbundle"
   fi
@@ -75,8 +75,8 @@ if [ -n "$bundle" ] && [ -d "$bundle/Developer" ]; then
   tc=$bundle/Developer/Toolchains/XcodeDefault.xctoolchain
   if [ ! -e "$bundle/version.plist" ]; then
     xcache="$HOME/.cache/xtool"
-    if [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
-      xcache="${OMARCHY_HOME:-$IDEV_HOME}/.cache/xtool"
+    if [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
+      xcache="${IDEV_HOME:-$HOME}/.cache/xtool"
     fi
     v=$(ls "$xcache"/darwin-*.xtoolsdk.version.plist 2>/dev/null | tail -n1 || true)
     if [ -n "$v" ]; then cp "$v" "$bundle/version.plist"; fi

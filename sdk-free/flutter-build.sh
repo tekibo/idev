@@ -11,7 +11,7 @@ set -euo pipefail
 
 HERE=$(dirname "$(readlink -f "$0")")
 REPO=$(dirname "$HERE")
-SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}/.local/share}/omarchy-apple-dev/sdk-free}
+SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-${IDEV_HOME:-$HOME}/.local/share}/omarchy-apple-dev/sdk-free}
 SR=$SDKFREE_HOME/iPhoneOS.sdk
 MODE=release
 if [ "${1:-}" = "--debug" ]; then MODE=debug; shift; fi

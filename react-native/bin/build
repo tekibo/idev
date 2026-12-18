@@ -7,7 +7,7 @@
 set -uo pipefail
 
 HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-ROOT="${OMARCHY_HOME:-${IDEV_HOME:-$(cd "$HERE/../.." && pwd)}}"
+ROOT="${IDEV_HOME:-${IDEV_HOME:-$(cd "$HERE/../.." && pwd)}}"
 if [ -n "${EXPO_BUILD_BIN:-}" ]; then
   BIN="$EXPO_BUILD_BIN"
 elif [ -x "$ROOT/bin/expo-build-bin" ]; then

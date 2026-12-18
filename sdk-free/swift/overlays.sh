@@ -12,7 +12,7 @@
 set -euo pipefail
 
 HERE=$(dirname "$(readlink -f "$0")")
-SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}/.local/share}/omarchy-apple-dev/sdk-free}
+SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-${IDEV_HOME:-$HOME}/.local/share}/omarchy-apple-dev/sdk-free}
 SR=$SDKFREE_HOME/iPhoneOS.sdk
 SWIFTC=$(command -v swiftc) || { echo "swiftc is not on PATH: run ./install-toolchain.sh first" >&2; exit 1; }
 TC=$(dirname "$(dirname "$(readlink -f "$SWIFTC")")")

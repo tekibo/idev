@@ -21,8 +21,8 @@ import sys
 import time
 
 def omarchy_home():
-    """Contained root ($OMARCHY_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
-    return Path(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or Path.home())
+    """Contained root ($IDEV_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
+    return Path(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or Path.home())
 
 
 CONFIG = omarchy_home() / '.config/omarchy-apple-dev/ipad-screen'
@@ -315,7 +315,7 @@ def worker(args):
                     del os.environ[key]
             # pymobiledevice3 keeps its records in $XDG_DATA_HOME/pymobiledevice3
             # (or the real homedir's); contained runs point it at the contained folder.
-            if os.environ.get('OMARCHY_HOME') or os.environ.get('IDEV_HOME'):
+            if os.environ.get('IDEV_HOME') or os.environ.get('IDEV_HOME'):
                 os.environ['XDG_DATA_HOME'] = str(omarchy_home() / '.local' / 'share')
             pmd = [sys.executable, '-m', 'pymobiledevice3']
             print('Checking USB trust and Developer Mode', flush=True)
@@ -354,8 +354,8 @@ def main():
         private_dir(STATE)
         for upstream in (omarchy_home() / '.local/share/pymobiledevice3', omarchy_home() / '.cache/pymobiledevice3'):
             upstream.mkdir(parents=True, exist_ok=True, mode=0o700)
-        # Contained installs put commands in $OMARCHY_HOME/bin (see install-toolchain.sh's O_BIN).
-        if os.environ.get('OMARCHY_HOME') or os.environ.get('IDEV_HOME'):
+        # Contained installs put commands in $IDEV_HOME/bin (see install-toolchain.sh's O_BIN).
+        if os.environ.get('IDEV_HOME') or os.environ.get('IDEV_HOME'):
             binary = omarchy_home() / 'bin/ipad-screen'
         else:
             binary = Path.home() / '.local/bin/ipad-screen'

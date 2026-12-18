@@ -4,8 +4,8 @@
 > bazel, compat and the upstream tests. Running, debugging and shipping Xcode
 > apps, Apple apps and Expo/React Native apps stay.
 > `install-toolchain.sh` is AUR-free and self-contained: system packages are
-> probed, missing ones are listed, and only selected ones (`OMARCHY_CONTAIN`)
-> are installed contained under `$OMARCHY_HOME`/`$IDEV_HOME`. No Go code lives
+> probed, missing ones are listed, and only selected ones (`IDEV_CONTAIN`)
+> are installed contained under `$IDEV_HOME`/`$IDEV_HOME`. No Go code lives
 > on this branch.
 
 # Build and deploy iOS apps on Omarchy Linux (Apple Silicon and x86_64)

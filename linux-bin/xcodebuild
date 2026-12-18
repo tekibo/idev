@@ -103,7 +103,7 @@ def sdk_bundle():
     b = os.environ.get("SWEETPAD_DARWIN_SDK") or os.environ.get("DARWIN_SDK_BUNDLE")
     if b:
         return b
-    for base in (os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or os.path.expanduser("~"), ".config"), os.path.expanduser("~")):
+    for base in (os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or os.path.expanduser("~"), ".config"), os.path.expanduser("~")):
         for sub in ("swiftpm/swift-sdks/darwin.artifactbundle", ".swiftpm/swift-sdks/darwin.artifactbundle"):
             p = os.path.join(base, sub)
             if os.path.isdir(p):
@@ -113,7 +113,7 @@ def sdk_bundle():
 
 def sweetpad():
     root = os.environ.get("OAD_SWIFTBUILD_DIR") or os.path.join(
-        os.environ.get("XDG_DATA_HOME") or os.path.join(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or os.path.expanduser("~"), ".local/share"), "omarchy-apple-dev/swiftbuild")
+        os.environ.get("XDG_DATA_HOME") or os.path.join(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or os.path.expanduser("~"), ".local/share"), "omarchy-apple-dev/swiftbuild")
     for p in (os.path.join(root, "current/sweetpad"), shutil.which("sweetpad")):
         if p and os.access(p, os.X_OK):
             return p
@@ -130,7 +130,7 @@ def build_env():
     env["PATH"] = os.pathsep.join(extra + [p for p in env.get("PATH", "").split(os.pathsep) if p and p not in extra])
     if not env.get("TMPDIR"):
         # Swift Build stages files in TMPDIR; /tmp is often RAM
-        t = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.join(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or os.path.expanduser("~"), ".cache"), "omarchy-apple-dev/tmp")
+        t = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.join(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or os.path.expanduser("~"), ".cache"), "omarchy-apple-dev/tmp")
         os.makedirs(t, exist_ok=True)
         env["TMPDIR"] = t
     return env
@@ -362,7 +362,7 @@ def sanitizer_clang():
     res = subprocess.run([real, "-print-resource-dir"], capture_output=True, text=True).stdout.strip()
     ver = re.search(r"clang version (\d+(?:\.\d+)*)", subprocess.run([real, "--version"], capture_output=True,
                                                                        text=True).stdout or "")
-    root = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.join(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or os.path.expanduser("~"), ".local/share"),
+    root = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.join(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or os.path.expanduser("~"), ".local/share"),
                         "omarchy-apple-dev/swiftbuild/sanitizer-clang")
     rd = os.path.join(root, "usr/lib/clang", os.path.basename(res))
     os.makedirs(os.path.join(rd, "lib"), exist_ok=True)
@@ -762,7 +762,7 @@ def build_with_retries(cmd, a, before=None):
 
 def xcode_version():
     b = sdk_bundle()
-    for v in [os.path.join(b, "version.plist")] + sorted(glob.glob(os.path.join(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or os.path.expanduser("~"), ".cache/xtool/darwin-*.xtoolsdk.version.plist"))):
+    for v in [os.path.join(b, "version.plist")] + sorted(glob.glob(os.path.join(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or os.path.expanduser("~"), ".cache/xtool/darwin-*.xtoolsdk.version.plist"))):
         try:
             p = plistlib.load(open(v, "rb"))
             return p.get("CFBundleShortVersionString", "27.0"), p.get("ProductBuildVersion", "27A0")
@@ -1080,7 +1080,7 @@ def newest_xctestrun(a):
         roots = [a.opts["-derivedDataPath"]]
     else:
         name = os.path.splitext(os.path.basename((path or "").rstrip("/")))[0]
-        roots = glob.glob(os.path.join(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or os.path.expanduser("~"), f"Library/Developer/Xcode/DerivedData/{name}-*"))
+        roots = glob.glob(os.path.join(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or os.path.expanduser("~"), f"Library/Developer/Xcode/DerivedData/{name}-*"))
     runs = [r for root in roots for r in glob.glob(os.path.join(root, "Build/Products/*.xctestrun"))]
     scheme = a.opts.get("-scheme")
     mine = [r for r in runs if scheme and re.match(re.escape(scheme) + r"[-_]", os.path.basename(r))]
@@ -1719,7 +1719,7 @@ def package_swiftbuild(a, name, x, phones):
     os.environ["X86SIM_XCODEBUILD_PACKAGE"] = name   # (x86sim test: the result bundle's project)
     if a.opts.get("-scheme"):   # (x86sim test: the result bundle's scheme, its test targets' XCODE_SCHEME_NAME)
         os.environ["X86SIM_XCODEBUILD_SCHEME"] = a.opts["-scheme"]
-    dd = a.opts.get("-derivedDataPath") or os.path.join(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or os.path.expanduser("~"), "Library/Developer/Xcode/DerivedData/%s-x86sim" % name)
+    dd = a.opts.get("-derivedDataPath") or os.path.join(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or os.path.expanduser("~"), "Library/Developer/Xcode/DerivedData/%s-x86sim" % name)
     rb = a.opts.get("-resultBundlePath", "").rstrip("/") or None
     run = "test" in a.actions
     if rb and os.path.exists(rb):

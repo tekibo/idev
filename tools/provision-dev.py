@@ -9,7 +9,7 @@ Apple for an iOS Development certificate, registers the device (or, without --ud
 ENABLED iOS device in the team), registers each bundle id, and deletes and recreates the
 IOS_APP_DEVELOPMENT profiles that hold both — delete-and-recreate is how a profile picks up a
 capability (e.g. App Groups) configured in the portal after the profile was made. Output in DIR
-(default ~/.config/omarchy-apple-dev/development, under $OMARCHY_HOME/$IDEV_HOME when set):
+(default ~/.config/omarchy-apple-dev/development, under $IDEV_HOME/$IDEV_HOME when set):
 key.pem (mode 600, never printed), cert.der, cert.pem, certificate-id, <bundle id>.mobileprovision.
 Run again to reuse the key and certificate and refresh the profiles. With --expect-group, exit
 nonzero unless every recreated profile's Entitlements contain that application group."""
@@ -29,8 +29,8 @@ import asc  # noqa: E402
 
 
 def omarchy_home():
-    """Contained root ($OMARCHY_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
-    return Path(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or Path.home())
+    """Contained root ($IDEV_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
+    return Path(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or Path.home())
 
 
 def certificate(out):

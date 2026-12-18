@@ -10,11 +10,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# Contained mode (OMARCHY_HOME or IDEV_HOME set): the scratch tree lives under
+# Contained mode (IDEV_HOME or IDEV_HOME set): the scratch tree lives under
 # that root. Explicit SDKFREE_CLANG/NOSDK_SYSROOT always win; unset keeps $HOME.
 scratch="$HOME/scratch/apple-free"
-if [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
-  scratch="${OMARCHY_HOME:-$IDEV_HOME}/scratch/apple-free"
+if [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
+  scratch="${IDEV_HOME:-$HOME}/scratch/apple-free"
 fi
 CLANG=${SDKFREE_CLANG:-$scratch/tc2/usr/bin/clang}
 LLD=${SDKFREE_LLD:-$(dirname "$CLANG")/ld64.lld}

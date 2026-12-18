@@ -4,10 +4,10 @@ This directory is the Expo/React Native arm, in the same sense that the
 Flutter arm (`flutter/`) is separate. `xtool` is the base.
 
 `install-toolchain.sh` builds the engine (`react-native/setup.sh`) into
-`$OMARCHY_HOME/bin/expo-build-bin`; `tools/build-project` routes Expo and
+`$IDEV_HOME/bin/expo-build-bin`; `tools/build-project` routes Expo and
 React Native projects here when the engine is built. The arm is portable
 native: it does not assume Docker or a particular container path, and every
-path derives from the tree location or `OMARCHY_HOME`/`IDEV_HOME`.
+path derives from the tree location or `IDEV_HOME`/`IDEV_HOME`.
 
 It does **not** reimplement compilation. It supplies the missing piece between
 an Expo app and the engines already on this machine:

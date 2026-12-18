@@ -11,10 +11,10 @@
 set -euo pipefail
 app=${1:?usage: compile-app-icon.sh APP}
 [ -d "$app" ] || { echo "no app at $app" >&2; exit 1; }
-PY=${PY:-${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}/pymobile3-venv/bin/python}
+PY=${PY:-${IDEV_HOME:-$HOME}/pymobile3-venv/bin/python}
 [ -x "$PY" ] || PY=python3
 if [ -n "${XDG_CONFIG_HOME:-}" ]; then darwin_sdk="$XDG_CONFIG_HOME/swiftpm"
-elif [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then darwin_sdk="${OMARCHY_HOME:-$IDEV_HOME}/.config/swiftpm"
+elif [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then darwin_sdk="${IDEV_HOME:-$HOME}/.config/swiftpm"
 else darwin_sdk="$HOME/.swiftpm"; fi
 darwin_sdk="$darwin_sdk/swift-sdks/darwin.artifactbundle"
 ACTOOL="${ACTOOL:-$darwin_sdk/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/actool}"

@@ -9,7 +9,7 @@
 #                              stubs are cut. A phone is then only needed to run the apps.
 #
 # Result under $SDKFREE_HOME (default ~/.local/share/omarchy-apple-dev/sdk-free;
-# contained: $OMARCHY_HOME/.local/share/omarchy-apple-dev/sdk-free):
+# contained: $IDEV_HOME/.local/share/omarchy-apple-dev/sdk-free):
 #   iPhoneOS.sdk/   link stubs (.tbd) cut from the shared cache (iPhone or public IPSW), public Objective-C runtime
 #                   headers, and the headers this repo ships in sdk-free/headers
 #   toolset/        ld64.lld and dsymutil (xtool-org/darwin-tools-linux-llvm, pinned)
@@ -23,15 +23,15 @@ set -euo pipefail
 
 HERE=$(dirname "$(readlink -f "$0")")
 REPO=$(dirname "$HERE")
-# Contained root (see install-toolchain.sh): OMARCHY_HOME/IDEV_HOME set means
+# Contained root (see install-toolchain.sh): IDEV_HOME/IDEV_HOME set means
 # the sysroot, venv and ipsw live under it instead of $HOME.
-if [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then OMARCHY_CONTAINED=1; fi
-OMARCHY_HOME="${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}"
+if [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then IDEV_CONTAINED=1; fi
+IDEV_HOME="${IDEV_HOME:-$HOME}"
 O_BIN="$HOME/.local/bin"
-if [ -n "${OMARCHY_CONTAINED:-}" ]; then O_BIN="$OMARCHY_HOME/bin"; fi
-SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-$OMARCHY_HOME/.local/share}/omarchy-apple-dev/sdk-free}
+if [ -n "${IDEV_CONTAINED:-}" ]; then O_BIN="$IDEV_HOME/bin"; fi
+SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-$IDEV_HOME/.local/share}/omarchy-apple-dev/sdk-free}
 SR=$SDKFREE_HOME/iPhoneOS.sdk
-VENV=${VENV:-$OMARCHY_HOME/pymobile3-venv}
+VENV=${VENV:-$IDEV_HOME/pymobile3-venv}
 PMD3=$VENV/bin/pymobiledevice3
 IPSW=$O_BIN/ipsw
 IPSW_SRC=${SDKFREE_IPSW:-}
@@ -85,7 +85,7 @@ echo "toolset in $SDKFREE_HOME/toolset"
 echo "== 2. Objective-C runtime headers (public source, pinned commit)"
 OBJC4_REPO=https://github.com/apple-oss-distributions/objc4
 OBJC4_SHA=fb265098298302243cd7eeaa1f63f0ba7786dd9a
-OBJC4=$OMARCHY_HOME/.cache/omarchy-apple-dev/objc4-$OBJC4_SHA
+OBJC4=$IDEV_HOME/.cache/omarchy-apple-dev/objc4-$OBJC4_SHA
 if [ ! -d "$OBJC4/.git" ]; then
   git init -q "$OBJC4"
   git -C "$OBJC4" fetch -q --depth 1 "$OBJC4_REPO" "$OBJC4_SHA"
@@ -143,7 +143,7 @@ elif [ ! -f "$tbd/UIKit.tbd" ]; then
           exit 1
         fi
         APFS_PIN=66b86bd525e8cb90f9012543be89b1f092b75cf3
-        APFS_DIR=$OMARCHY_HOME/.cache/omarchy-apple-dev/apfs-fuse-$APFS_PIN
+        APFS_DIR=$IDEV_HOME/.cache/omarchy-apple-dev/apfs-fuse-$APFS_PIN
         if [ ! -d "$APFS_DIR/.git" ]; then
           git init -q "$APFS_DIR"
           git -C "$APFS_DIR" fetch -q --depth 1 https://github.com/sgan81/apfs-fuse "$APFS_PIN"

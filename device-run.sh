@@ -77,22 +77,22 @@
 #     pymobiledevice3 developer core-device launch-application BID "" \
 #         --tunnel UDID@BRIDGE_HOST:WS_PORT
 set -euo pipefail
-# Contained root (see install-toolchain.sh): OMARCHY_HOME/IDEV_HOME set means
+# Contained root (see install-toolchain.sh): IDEV_HOME/IDEV_HOME set means
 # xtool, the venv and caches live under it instead of $HOME.
-if [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then OMARCHY_CONTAINED=1; fi
-OMARCHY_HOME="${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}"
+if [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then IDEV_CONTAINED=1; fi
+IDEV_HOME="${IDEV_HOME:-$HOME}"
 O_BIN="$HOME/.local/bin"
-if [ -n "${OMARCHY_CONTAINED:-}" ]; then O_BIN="$OMARCHY_HOME/bin"; fi
+if [ -n "${IDEV_CONTAINED:-}" ]; then O_BIN="$IDEV_HOME/bin"; fi
 # The toolchain's own bin dir (lldb) first: /usr/lib/swift/bin on swift-bin
 # 6.3, /usr/lib/swift/usr/bin on 6.4, elsewhere under mise.
 PATH="$(dirname "$(readlink -f "$(command -v swift)")"):$PATH"
 export PATH
 
-# install-toolchain.sh puts these in $O_BIN and $OMARCHY_HOME/pymobile3-venv. A
+# install-toolchain.sh puts these in $O_BIN and $IDEV_HOME/pymobile3-venv. A
 # toolchain from a package manager (for example Nix) has them on PATH instead.
 XT="$O_BIN/xtool"
 [ -x "$XT" ] || XT=$(command -v xtool || echo "$XT")
-PMD3="$OMARCHY_HOME/pymobile3-venv/bin/pymobiledevice3"
+PMD3="$IDEV_HOME/pymobile3-venv/bin/pymobiledevice3"
 [ -x "$PMD3" ] || PMD3=$(command -v pymobiledevice3 || echo "$PMD3")
 IPSW="$O_BIN/ipsw"
 [ -x "$IPSW" ] || IPSW=$(command -v ipsw || echo "$IPSW")
@@ -203,7 +203,7 @@ print(next((k for k in apps if k == b or k.endswith("." + b)), ""))' "$b"
 # install the build, attach to the app.
 lldb_session() {
   local bid ddi info sym log host port wrap rsd
-  ddi=${DDI_DIR:-$OMARCHY_HOME/.cache/omarchy-apple-dev/iOS_DDI}
+  ddi=${DDI_DIR:-$IDEV_HOME/.cache/omarchy-apple-dev/iOS_DDI}
   if [ -z "${DDI_DIR:-}" ]; then
     while read -r sha f; do
       if ! echo "$sha  $ddi/$f" | sha256sum -c --status 2>/dev/null; then
@@ -246,7 +246,7 @@ for b in m["BuildIdentities"]:
   fi
   # Linux LLDB reads the Swift runtime from process memory unless it has the dylibs of the
   # phone's exact iOS build on disk, and then misreads String (FINDINGS.md 56).
-  sym="$OMARCHY_HOME/.cache/omarchy-apple-dev/DeviceSupport/$(python3 -c '
+  sym="$IDEV_HOME/.cache/omarchy-apple-dev/DeviceSupport/$(python3 -c '
 import json, sys
 d = json.loads(sys.argv[1])
 print(d["ProductVersion"] + " (" + d["BuildVersion"] + ")")' "$info")"

@@ -10,8 +10,8 @@ from .common import FORK, env_with, fail, pod, say, setup_hint, step, stream
 
 
 def omarchy_home():
-    """Contained root ($OMARCHY_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
-    return Path(os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME") or Path.home())
+    """Contained root ($IDEV_HOME, else $IDEV_HOME), else the real home (legacy layout)."""
+    return Path(os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME") or Path.home())
 
 
 def package_manager(d):
@@ -68,7 +68,7 @@ def _engine_bin():
     p = os.environ.get("EXPO_BUILD_BIN")
     if p and Path(p).is_file():
         return p
-    roots = [x for x in (os.environ.get("OMARCHY_HOME"), os.environ.get("IDEV_HOME")) if x]
+    roots = [x for x in (os.environ.get("IDEV_HOME"), os.environ.get("IDEV_HOME")) if x]
     for root in roots:
         cand = Path(root) / "bin/expo-build-bin"
         if cand.is_file():
@@ -83,7 +83,7 @@ def _sdk_bundle():
     if b:
         return b
     cands = []
-    if os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME"):
+    if os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME"):
         cands.append(omarchy_home() / ".config/swiftpm/swift-sdks/darwin.artifactbundle")
     if os.environ.get("XDG_CONFIG_HOME"):
         cands.append(Path(os.environ["XDG_CONFIG_HOME"]) / "swiftpm/swift-sdks/darwin.artifactbundle")

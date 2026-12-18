@@ -16,8 +16,8 @@ if [ ! -x "$cli" ]; then
 fi
 node="${IDEV_NODE:-}"
 if [ -z "$node" ] || [ ! -x "$node" ]; then
-    if [ -n "${OMARCHY_HOME:-}" ] && [ -x "$OMARCHY_HOME/node/bin/node" ]; then
-        node="$OMARCHY_HOME/node/bin/node"
+    if [ -n "${IDEV_HOME:-}" ] && [ -x "$IDEV_HOME/node/bin/node" ]; then
+        node="$IDEV_HOME/node/bin/node"
     elif command -v node >/dev/null 2>&1; then
         node=$(command -v node)
     else

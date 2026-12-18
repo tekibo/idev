@@ -4,10 +4,10 @@
 # This is the contained rewrite of the upstream installer: no package manager
 # is ever invoked. System packages are probed first (present ones are used
 # from the host); only missing ones are listed, and only the selected ones
-# (OMARCHY_CONTAIN="git zip ...", or the interactive prompt) are installed
-# contained under $OMARCHY_HOME (or $IDEV_HOME) from contained-packages.tsv.
+# (IDEV_CONTAIN="git zip ...", or the interactive prompt) are installed
+# contained under $IDEV_HOME (or $IDEV_HOME) from contained-packages.tsv.
 # Swift and Python are pinned self-contained installs. With neither
-# OMARCHY_HOME nor IDEV_HOME set, paths fall back to the legacy $HOME layout.
+# IDEV_HOME nor IDEV_HOME set, paths fall back to the legacy $HOME layout.
 # Safe to re-run: pieces already in place are skipped. --dry-run prints the
 # probe and plan without writing.
 #
@@ -15,7 +15,7 @@
 #   --mode full       the SDK from an Xcode download (the default)
 #   --mode no-xcode   no Xcode download: link stubs and headers from your iPhone or from Apple's public iOS
 #                     update download (sdk-free/README.md)
-# The choice also comes from OMARCHY_APPLE_MODE, from $OMARCHY_HOME/.config/omarchy-apple-dev/mode (the last run), or from a
+# The choice also comes from OMARCHY_APPLE_MODE, from $IDEV_HOME/.config/omarchy-apple-dev/mode (the last run), or from a
 # prompt when run from a terminal. Without a terminal and without a choice it is full.
 set -euo pipefail
 
@@ -37,18 +37,18 @@ matching_xcode() {
   esac
 }
 
-# Contained root: with OMARCHY_HOME (or IDEV_HOME) set, every install path
+# Contained root: with IDEV_HOME (or IDEV_HOME) set, every install path
 # below stays under it instead of scattering across $HOME. Unset keeps the
 # legacy $HOME layout exactly.
-if [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then OMARCHY_CONTAINED=1; fi
-OMARCHY_HOME="${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}"
+if [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then IDEV_CONTAINED=1; fi
+IDEV_HOME="${IDEV_HOME:-$HOME}"
 O_BIN="$HOME/.local/bin"; O_LIB="$HOME/.local/lib"
-if [ -n "${OMARCHY_CONTAINED:-}" ]; then O_BIN="$OMARCHY_HOME/bin"; O_LIB="$OMARCHY_HOME/lib"; fi
-export OMARCHY_HOME
+if [ -n "${IDEV_CONTAINED:-}" ]; then O_BIN="$IDEV_HOME/bin"; O_LIB="$IDEV_HOME/lib"; fi
+export IDEV_HOME
 
-VENV="$OMARCHY_HOME/pymobile3-venv"
-SDK_SRC="${SDK_SRC:-$OMARCHY_HOME/xcode-apple-sdk-src}"
-SDK_CACHE="${SDK_CACHE:-$OMARCHY_HOME/.cache/xtool}"
+VENV="$IDEV_HOME/pymobile3-venv"
+SDK_SRC="${SDK_SRC:-$IDEV_HOME/xcode-apple-sdk-src}"
+SDK_CACHE="${SDK_CACHE:-$IDEV_HOME/.cache/xtool}"
 
 # pymobiledevice3 venv helpers. The venv is built from the interpreter the
 # current shell resolves, never from a mise/asdf "latest" symlink: a symlink
@@ -60,10 +60,10 @@ venv_healthy() {
 venv_create() {
   local py=""
   # Contained preference: the installer stages below put a pinned portable
-  # Python at $OMARCHY_HOME/python; a healthy venv is built from it, never a
+  # Python at $IDEV_HOME/python; a healthy venv is built from it, never a
   # mise/asdf symlink that moves under the venv.
-  if [ -x "$OMARCHY_HOME/python/bin/python3" ]; then
-    py=$(readlink -f "$OMARCHY_HOME/python/bin/python3")
+  if [ -x "$IDEV_HOME/python/bin/python3" ]; then
+    py=$(readlink -f "$IDEV_HOME/python/bin/python3")
   elif command -v python3 >/dev/null; then
     py=$("$(command -v python3)" -c 'import os,sys; print(os.path.realpath(sys.executable))')
   else
@@ -111,11 +111,11 @@ REPO_DIR=$(dirname "$(readlink -f "$0")")
 . "$REPO_DIR/tools/sdk-state.sh"
 # SwiftPM keeps Swift SDKs under $XDG_CONFIG_HOME/swiftpm when XDG_CONFIG_HOME is
 # set (it is in an Omarchy desktop terminal), else under ~/.swiftpm. In
-# contained mode the default is $OMARCHY_HOME/.config/swiftpm instead.
+# contained mode the default is $IDEV_HOME/.config/swiftpm instead.
 if [ -n "${XDG_CONFIG_HOME:-}" ]; then
   DARWIN_SDK_BUNDLE="$XDG_CONFIG_HOME/swiftpm/swift-sdks/darwin.artifactbundle"
-elif [ -n "${OMARCHY_CONTAINED:-}" ]; then
-  DARWIN_SDK_BUNDLE="$OMARCHY_HOME/.config/swiftpm/swift-sdks/darwin.artifactbundle"
+elif [ -n "${IDEV_CONTAINED:-}" ]; then
+  DARWIN_SDK_BUNDLE="$IDEV_HOME/.config/swiftpm/swift-sdks/darwin.artifactbundle"
 else
   DARWIN_SDK_BUNDLE="$HOME/.swiftpm/swift-sdks/darwin.artifactbundle"
 fi
@@ -145,7 +145,7 @@ XTOOL_SHA=7cc56c391a67652e86d164eddbbd62065a26599f
 # versions). Change it together with XTOOL_SHA; tests/sdk-state/check.sh compares it with the pinned source.
 XTOOL_SDK_VERSION="epoch=4,darwinTools=1.1.0,oam=1.4.1"
 install_xtool() {
-  local src="$OMARCHY_HOME/.cache/omarchy-apple-dev/xtool-$XTOOL_SHA"
+  local src="$IDEV_HOME/.cache/omarchy-apple-dev/xtool-$XTOOL_SHA"
   local dest="$O_LIB/omarchy-apple-dev/xtool-$XTOOL_SHA"
   # The runtime libraries are copied after xtool, so a run that stopped between the two
   # left xtool alone; checking libswiftCore.so too makes the next run finish the install.
@@ -173,7 +173,7 @@ install_xtool() {
 OAM_REPO=https://github.com/joshuaswarren/OpenAppleMacros
 OAM_SHA=cb003a1763b08947dd37376ed8240cbfb4745c32
 install_oam() {
-  local src="$OMARCHY_HOME/.cache/omarchy-apple-dev/oam-$OAM_SHA"
+  local src="$IDEV_HOME/.cache/omarchy-apple-dev/oam-$OAM_SHA"
   local plugins="$DARWIN_SDK_BUNDLE/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins"
   fetch_commit "$OAM_REPO" "$OAM_SHA" "$src"
   # @State on a backticked property (`where`): its storage is _where / $where, as Apple's macro makes it
@@ -402,8 +402,8 @@ survive_status() {
   echo "-- Survive status --"
   echo "SDK: re-registered from $1"
   local pairdir="$HOME/.pymobiledevice3" token="$HOME/.config/xtool/data/XTLAuthToken"
-  if [ -n "${OMARCHY_CONTAINED:-}" ]; then
-    pairdir="$OMARCHY_HOME/state/pymobiledevice3"; token="$OMARCHY_HOME/state/xtool/XTLAuthToken"
+  if [ -n "${IDEV_CONTAINED:-}" ]; then
+    pairdir="$IDEV_HOME/state/pymobiledevice3"; token="$IDEV_HOME/state/xtool/XTLAuthToken"
   fi
   if ls "$pairdir"/*.plist >/dev/null 2>&1; then
     echo "pairing: intact at $pairdir"
@@ -539,7 +539,7 @@ EOF
 }
 
 # Install mode: --mode, OMARCHY_APPLE_MODE, the saved choice, or a prompt.
-MODE_FILE=$OMARCHY_HOME/.config/omarchy-apple-dev/mode
+MODE_FILE=$IDEV_HOME/.config/omarchy-apple-dev/mode
 MODE=${OMARCHY_APPLE_MODE:-}
 mode_args=()
 while [ $# -gt 0 ]; do
@@ -670,8 +670,8 @@ resolve_mode
 # Stage 1 probes the system packages this installer used to install with a
 # package manager. A package the system already provides is used in place and
 # never reinstalled. Only missing packages are listed, and only the ones the
-# user selects (OMARCHY_CONTAIN="git zip ...", or an interactive prompt) are
-# installed contained under $OMARCHY_HOME from contained-packages.tsv.
+# user selects (IDEV_CONTAIN="git zip ...", or an interactive prompt) are
+# installed contained under $IDEV_HOME from contained-packages.tsv.
 # --user-only skips every install and warns instead.
 warn_user_tools() {
   for tool in zip python3 git cc pkg-config pdftocairo heif-convert; do
@@ -730,7 +730,7 @@ contained_bins() {
 }
 
 contained_install() {
-  [ -n "${OMARCHY_CONTAINED:-}" ] || { echo "contained installs need OMARCHY_HOME (or IDEV_HOME) set" >&2; exit 1; }
+  [ -n "${IDEV_CONTAINED:-}" ] || { echo "contained installs need IDEV_HOME (or IDEV_HOME) set" >&2; exit 1; }
   local sel
   for sel in "$@"; do
     case " $SYSTEM_PACKAGES " in *" $sel "*) ;; *) echo "unknown system package: $sel (valid: $SYSTEM_PACKAGES)" >&2; exit 1 ;; esac
@@ -745,7 +745,7 @@ contained_install() {
     aarch64|arm64) arch=arm64; loader=lib/ld-musl-aarch64.so.1 ;;
     *) echo "contained install: unsupported architecture $(uname -m)" >&2; exit 1 ;;
   esac
-  local rootfs="$OMARCHY_HOME/runtime/rootfs" cache="$OMARCHY_HOME/cache/contained"
+  local rootfs="$IDEV_HOME/runtime/rootfs" cache="$IDEV_HOME/cache/contained"
   mkdir -p "$rootfs" "$O_BIN" "$cache"
   local manifest="$REPO_DIR/contained-packages.tsv"
   [ -f "$manifest" ] || { echo "contained install: $manifest missing" >&2; exit 1; }
@@ -778,7 +778,7 @@ EOF
     done
   done
   export PATH="$O_BIN:$PATH"
-  echo "contained: $* (under $OMARCHY_HOME/runtime)"
+  echo "contained: $* (under $IDEV_HOME/runtime)"
 }
 
 SWIFT_VERSION=6.4.2
@@ -789,14 +789,14 @@ case "$(uname -m)" in
 esac
 
 install_swift_contained() {
-  local dest="$OMARCHY_HOME/toolchains/swift-$SWIFT_VERSION"
+  local dest="$IDEV_HOME/toolchains/swift-$SWIFT_VERSION"
   if [ -x "$dest/usr/bin/swift" ]; then
     export PATH="$dest/usr/bin:$PATH"
     return 0
   fi
   [ -n "$SWIFT_URL" ] || { echo "swift: no pinned tarball for $(uname -m); bring your own Swift on PATH" >&2; exit 1; }
-  mkdir -p "$OMARCHY_HOME/cache" "$(dirname "$dest")"
-  local tmp; tmp=$(mktemp -d "$OMARCHY_HOME/cache/.swift-dl.XXXXXX")
+  mkdir -p "$IDEV_HOME/cache" "$(dirname "$dest")"
+  local tmp; tmp=$(mktemp -d "$IDEV_HOME/cache/.swift-dl.XXXXXX")
   curl -fsSL -o "$tmp/swift.tar.gz" "$SWIFT_URL"
   echo "$SWIFT_SHA  $tmp/swift.tar.gz" | sha256sum -c --quiet
   mkdir -p "$tmp/out"
@@ -818,11 +818,11 @@ case "$(uname -m)" in
 esac
 
 install_python_contained() {
-  local dest="$OMARCHY_HOME/python"
+  local dest="$IDEV_HOME/python"
   [ -x "$dest/bin/python3" ] && return 0
   [ -n "$PYTHON_URL" ] || { echo "python: no pinned portable build for $(uname -m)" >&2; exit 1; }
-  mkdir -p "$OMARCHY_HOME/cache"
-  local tmp; tmp=$(mktemp -d "$OMARCHY_HOME/cache/.python-dl.XXXXXX")
+  mkdir -p "$IDEV_HOME/cache"
+  local tmp; tmp=$(mktemp -d "$IDEV_HOME/cache/.python-dl.XXXXXX")
   curl -fsSL -o "$tmp/python.tar.gz" "$PYTHON_URL"
   echo "$PYTHON_SHA  $tmp/python.tar.gz" | sha256sum -c --quiet
   mkdir -p "$tmp/out"
@@ -833,9 +833,9 @@ install_python_contained() {
 }
 
 if [ "${1:-}" = "--dry-run" ]; then
-  echo "== dry-run: contained root $OMARCHY_HOME"
+  echo "== dry-run: contained root $IDEV_HOME"
   probe_system_packages
-  echo "contained selection: ${OMARCHY_CONTAIN:-<none>}"
+  echo "contained selection: ${IDEV_CONTAIN:-<none>}"
   echo "stages: swift (pinned tarball), python (host >=3.10 or pinned portable), pymobiledevice3 venv,"
   echo "        xtool (pinned source), rcodesign, ipsw, darwin SDK, darwin tools, cocoapods, expo engine"
   exit 0
@@ -849,8 +849,8 @@ else
   echo "== 1. System packages (host-first; contained only where selected) =="
   probe_system_packages
   sel=""
-  if [ -n "${OMARCHY_CONTAIN:-}" ]; then
-    sel="$OMARCHY_CONTAIN"
+  if [ -n "${IDEV_CONTAIN:-}" ]; then
+    sel="$IDEV_CONTAIN"
   elif [ -t 0 ] && [ -n "$MISSING_PKGS" ]; then
     printf "Contain which missing packages (space-separated, empty for none): " >&2
     read -r sel || sel=""

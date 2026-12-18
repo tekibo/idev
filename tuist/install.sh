@@ -12,14 +12,14 @@
 set -euo pipefail
 VERSION=4.218.5
 COMMIT=d6ea260c244b3221900880ccfbd4a5c081c85a31
-# Contained mode (OMARCHY_HOME or IDEV_HOME set): the build stays under that
+# Contained mode (IDEV_HOME or IDEV_HOME set): the build stays under that
 # root. Explicit OAD_TUIST_DIR always wins; unset keeps the legacy $HOME layout.
 root=${OAD_TUIST_DIR:-}
 if [ -z "$root" ]; then
   if [ -n "${XDG_DATA_HOME:-}" ]; then
     root="$XDG_DATA_HOME/omarchy-apple-dev/tuist"
-  elif [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
-    root="${OMARCHY_HOME:-$IDEV_HOME}/tuist"
+  elif [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
+    root="${IDEV_HOME:-$HOME}/tuist"
   else
     root="$HOME/.local/share/omarchy-apple-dev/tuist"
   fi

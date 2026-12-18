@@ -13,7 +13,7 @@ set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
 fork=$(dirname "$here")
-# Contained mode (OMARCHY_HOME or IDEV_HOME set): Ruby, gems and the pod link
+# Contained mode (IDEV_HOME or IDEV_HOME set): Ruby, gems and the pod link
 # stay under that root. Explicit POD_HOME/POD_BIN always win; unset keeps the
 # legacy $HOME layout.
 POD_HOME=${POD_HOME:-}
@@ -21,15 +21,15 @@ POD_BIN=${POD_BIN:-}
 if [ -z "$POD_HOME" ]; then
   if [ -n "${XDG_DATA_HOME:-}" ]; then
     POD_HOME="$XDG_DATA_HOME/omarchy-apple-dev/cocoapods"
-  elif [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
-    POD_HOME="${OMARCHY_HOME:-$IDEV_HOME}/cocoapods"
+  elif [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
+    POD_HOME="${IDEV_HOME:-$HOME}/cocoapods"
   else
     POD_HOME="$HOME/.local/share/omarchy-apple-dev/cocoapods"
   fi
 fi
 if [ -z "$POD_BIN" ]; then
-  if [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
-    POD_BIN="${OMARCHY_HOME:-$IDEV_HOME}/bin"
+  if [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then
+    POD_BIN="${IDEV_HOME:-$HOME}/bin"
   else
     POD_BIN="$HOME/.local/bin"
   fi

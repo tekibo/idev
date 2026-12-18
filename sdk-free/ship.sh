@@ -12,13 +12,13 @@ set -euo pipefail
 
 HERE=$(dirname "$(readlink -f "$0")")
 REPO=$(dirname "$HERE")
-# Contained root (see install-toolchain.sh): OMARCHY_HOME/IDEV_HOME set means
+# Contained root (see install-toolchain.sh): IDEV_HOME/IDEV_HOME set means
 # the venv and toolchain binaries live under it instead of $HOME.
-if [ -n "${OMARCHY_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then OMARCHY_CONTAINED=1; fi
-OMARCHY_HOME="${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}"
+if [ -n "${IDEV_HOME:-}" ] || [ -n "${IDEV_HOME:-}" ]; then IDEV_CONTAINED=1; fi
+IDEV_HOME="${IDEV_HOME:-$HOME}"
 O_BIN="$HOME/.local/bin"
-if [ -n "${OMARCHY_CONTAINED:-}" ]; then O_BIN="$OMARCHY_HOME/bin"; fi
-PY="$OMARCHY_HOME/pymobile3-venv/bin/python"
+if [ -n "${IDEV_CONTAINED:-}" ]; then O_BIN="$IDEV_HOME/bin"; fi
+PY="$IDEV_HOME/pymobile3-venv/bin/python"
 ASC="$REPO/tools/asc.py"
 PATH="$O_BIN:$PATH"
 export PATH
@@ -34,7 +34,7 @@ BUNDLE=$OUT/Runner.app
 echo "== 1. App Store Info.plist keys and Mach-O sdk =="
 # asc.py stamp prefers the xtool layout, then the flat iPhoneOS.sdk under
 # $DARWIN_SDK; setup.sh installs the latter under $SDKFREE_HOME.
-SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-$OMARCHY_HOME/.local/share}/omarchy-apple-dev/sdk-free}
+SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-$IDEV_HOME/.local/share}/omarchy-apple-dev/sdk-free}
 export DARWIN_SDK=${DARWIN_SDK:-$SDKFREE_HOME}
 export XCODE_VERSION=${XCODE_VERSION:-27.0} XCODE_BUILD=${XCODE_BUILD:-27A266a}
 "$PY" "$ASC" stamp "$BUNDLE" "${BUILD_NUMBER:-$(date -u +%Y%m%d%H%M)}"

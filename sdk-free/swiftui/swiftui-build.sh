@@ -12,7 +12,7 @@
 # connected iPhone's system-library cache; see sdk-free/swiftui/README.md).
 set -euo pipefail
 HERE=$(dirname "$(readlink -f "$0")")
-SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-${OMARCHY_HOME:-${IDEV_HOME:-$HOME}}/.local/share}/omarchy-apple-dev/sdk-free}
+SDKFREE_HOME=${SDKFREE_HOME:-${XDG_DATA_HOME:-${IDEV_HOME:-$HOME}/.local/share}/omarchy-apple-dev/sdk-free}
 SR=$SDKFREE_HOME/iPhoneOS.sdk
 RES=$SDKFREE_HOME/swift/res
 MIN=${NOSDK_SWIFT_MIN:-17.0}

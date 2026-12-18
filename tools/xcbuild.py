@@ -55,7 +55,7 @@ def sdk_bundle():
     if b:
         return b
     bases = [os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")]
-    contained = os.environ.get("OMARCHY_HOME") or os.environ.get("IDEV_HOME")
+    contained = os.environ.get("IDEV_HOME") or os.environ.get("IDEV_HOME")
     if contained:
         bases.insert(0, os.path.join(contained, ".config"))
     bases.append(os.path.expanduser("~"))
