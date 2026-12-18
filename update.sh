@@ -16,7 +16,7 @@ cmd=${1:-check}
 
 source_record() {
   [ -f "$src_file" ] || { echo "update: no source checkout recorded at $src_file; run ./install.sh from the checkout" >&2; exit 1; }
-  read -r src branch < "$src_file"
+  read -r src branch installed < "$src_file"
   [ -d "$src/.git" ] || { echo "update: recorded checkout $src is not a git repository" >&2; exit 1; }
 }
 
@@ -26,11 +26,16 @@ case "$cmd" in
     local_sha=$(git -C "$src" rev-parse --short HEAD)
     remote_sha=$(git -C "$src" rev-parse --short "origin/$branch" 2>/dev/null || echo unknown)
     behind=$(git -C "$src" rev-list --count "HEAD..origin/$branch" 2>/dev/null || echo 0)
-    echo "source: $src ($branch)"
-    echo "local:  $local_sha"
-    echo "origin: $remote_sha"
+    echo "source:    $src ($branch)"
+    echo "local:     $local_sha"
+    echo "origin:    $remote_sha"
+    echo "installed: ${installed:-unknown}"
     if [ "$behind" -gt 0 ]; then
       echo "behind: $behind commit(s); run ./update.sh apply"
+      exit 3
+    fi
+    if [ -n "$installed" ] && [ "$installed" != "$remote_sha" ]; then
+      echo "installed tree is behind origin; run ./install.sh (or ./update.sh apply)"
       exit 3
     fi
     echo "up to date"
