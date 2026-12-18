@@ -1,7 +1,0 @@
-#!/bin/sh
-# idev xcode arm: the older ninja builder (xcbuild.py), for Swift packages and
-# XCODEBUILD_ENGINE=xcbuild compatibility.
-set -eu
-here=$(dirname "$(readlink -f "$0")")
-. "$here/_env" "$0"
-exec "$PY" "$ARM/tools/xcbuild.py" "$@"

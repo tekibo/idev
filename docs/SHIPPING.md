@@ -1,111 +1,90 @@
-# Shipping
+# Shipping details for `ship.sh`
 
-`idev ship` is the xtool SwiftUI delivery path. React Native projects route
-through the RN arm (`idev rn build-ios`) for `--xcarchive` and `--simulator`.
-`idev xcarchive` packages any built `.app`. Expo
-keeps its own engine: `idev ship` refuses Expo projects instead of routing them
-through the generic xtool path.
+`ship.sh` builds a release `.app` from an xtool project, signs it for the App
+Store, validates it offline and, with `--upload`, uploads it. The short
+version is in the [README](../README.md). This page holds the signing options
+and resource rules. `ship.sh` never submits a build for review.
 
-## `idev ship`
+## What the build step adds
 
-```bash
-idev ship                                  # build, sign with the TEST identity, validate
-idev ship --device                         # device layout, no signing
-idev ship --device TEAMID                  # fill the team-prefix placeholders
-idev ship --simulator                      # simulator layout, install into a booted simulator
-idev ship --xcarchive                      # also write xtool/<App>.xcarchive
-idev ship --xcarchive dist/App.xcarchive   # custom archive path
-idev ship --upload                         # App Store identity, then upload
-TRIPLE=arm64-apple-tvos idev ship --device # another platform
-```
+- Compiles the app's `AppIcon` set with the Linux `actool --app-icon`.
+  Xcode's single-size 1024 icon, with its dark and tinted variants, is
+  expanded to the App Store sizes; `APP_ICON=<name>` picks another set.
+- Stamps the build-environment keys App Store processing reads (`DTXcode`,
+  `DTSDKName`, …, and a UTC `CFBundleVersion`). A `.xip` install records the
+  Xcode version and build automatically; if they cannot be read, set
+  `XCODE_VERSION` and `XCODE_BUILD`.
+- Wraps each SwiftPM `.dynamic` product as a `.framework` (App Store
+  processing rejects a loose `.dylib`).
+- Signs inside-out with `rcodesign`, packages `xtool/<App>.ipa`, then
+  validates offline: bundle layout, Info.plist keys and version formats,
+  Mach-O arch and minimum OS, icons in `Assets.car`, profile type and app id,
+  entitlements, team id and every sealed hash. Any `FAIL` stops it.
+- Without an App Store Connect key it signs with a local TEST identity. That
+  output proves the pipeline, and Apple will reject that signature.
 
-| Flag / variable | Effect |
+## Resources: the SwiftPM bundle and `ROOT_RESOURCES`
+
+SwiftPM keeps a target's resources in its resource bundle, where only
+`Bundle.module` finds them. `ship.sh` moves the files Apple needs at the app
+root (storyboards, nibs and the app's own `PrivacyInfo.xcprivacy`) and leaves
+the rest in the bundle. If app code reads other resources through
+`Bundle.main`, set `ROOT_RESOURCES` to the space-separated patterns to move as
+well, for example `ROOT_RESOURCES='*.lproj *.wav'` for localized strings,
+`InfoPlist.strings` and sounds. The patterns match only top-level entries of
+each resource bundle, and they apply to the app and to each extension bundle.
+Keep the list short: copying everything into an upload once stalled App Store
+processing (`--device` builds still copy everything).
+
+## Requested capabilities: `ASC_ENTITLEMENTS_PATH`
+
+For HTTPS authentication callbacks, set `ASC_ENTITLEMENTS_PATH` to the app's
+requested entitlements plist when running `ship.sh`. The signer copies its
+exact `com.apple.developer.associated-domains` values (`applinks:` and
+`webcredentials:`), never the provisioning profile's wildcard. Enable the
+`ASSOCIATED_DOMAINS` capability for the bundle ID in the Apple Developer
+portal and recreate the provisioning profile first; this option does not
+enable capabilities through the API. Signing fails if the profile does not
+grant the requested domains. Offline verification accepts concrete domain
+values against a `*` profile grant and rejects mismatches. Existing
+entitlements and builds without this option are unchanged. Confirm the HTTPS
+callback on a signed device build.
+
+The same file can request push and Sign in with Apple. With `aps-environment`
+in it, the app is signed with the environment the profile grants (an App Store
+profile grants `production`, as Xcode signs it), so a file that says
+`development` works for both device and App Store builds. With
+`com.apple.developer.applesignin` (`["Default"]`), the app is signed with it.
+Enable `PUSH_NOTIFICATIONS` or `APPLE_ID_AUTH` for the bundle ID first;
+signing fails if the profile does not grant what the file requests, and
+offline verification checks both values. Only the main app gets these values.
+
+## Signing like an existing Xcode setup: `ASC_EXPORT_OPTIONS`
+
+Set `ASC_EXPORT_OPTIONS` to an `ExportOptions.plist`, as used by
+`xcodebuild -exportArchive` or `flutter build ipa --export-options-plist`.
+The signer checks these fields:
+
+| Field | Rule |
 |---|---|
-| `--upload` | Sign with the App Store Connect identity and upload. Needs `ASC_KEY_ID`, `ASC_ISSUER_ID`, and `ASC_KEY_PATH`; it fails before the build when one is absent. |
-| `--device [TEAMID]` | Build the device app layout for a later `xtool install`. With a team ID, `$(...)` team prefixes are filled first. The path calls `asc.py stamp-sdk` so the Mach-O SDK field is the real SDK, not the deployment target. |
-| `--simulator` | Build the same layout for `arm64-apple-ios-simulator` (or the simulator `TRIPLE`) and stop build-only. Installing/running needs macOS and is out of scope. |
-| `--xcarchive [PATH]` | Package `Products/Applications/<App>.app`, `dSYMs/*.dSYM`, and the root `Info.plist` for Xcode Organizer and `altool`. Combinable with `--upload`. |
-| `TRIPLE` | Build another target, for example `arm64-apple-tvos`, `arm64_32-apple-watchos`, or `arm64-apple-xros`. The icon platform then comes from the built app. |
-| `BUILD_NUMBER` | `CFBundleVersion`; default UTC `yyyymmddHHMM`. |
-| `CONFIGURATION` | Build configuration; default `release`. |
-| `XCODE_VERSION`, `XCODE_BUILD` | Stamp `DTXcode` when the SDK came from a `.xip`. |
+| `method` | Must be `app-store-connect` or the older `app-store`. A missing value means development in Xcode and is refused here. |
+| `teamID` | Must match the profiles' team. |
+| `signingCertificate` | Must name a distribution certificate or give the SHA-1 of the local one. |
+| `provisioningProfiles` | Maps bundle IDs to existing App Store profiles by name or UUID, instead of profiles made by `asc.py`. Each must list the local Apple Distribution certificate. |
+| `uploadSymbols`, `signingStyle`, `destination` and other Xcode-only export keys | Reported and ignored. |
 
-`--device` and `--simulator` cannot be combined with `--upload` or
-`--xcarchive`; a device and a simulator build are also mutually exclusive.
+`rcodesign` uses the local private key. Signing stops if a chosen profile
+does not list its certificate. The [export-options tests](../tests/test_export_options.py)
+cover these rules offline.
 
-With the multi-platform SDK, `TRIPLE` builds through `idev xtool-mp` (the
-x86sim pin). `compile-app-icon.sh` reads the built app's
-`CFBundleSupportedPlatforms`, so a tvOS app compiles its `.brandassets` with
-`--target-device tv`. `asc.py stamp-sdk` selects the same platform's SDK
-(AppleTVOS, WatchOS or XROS) instead of writing the iPhoneOS sdk field into a
-non-iOS Mach-O. Apple TV install/launch remains device-gated; watchOS and
-visionOS are build and sign only.
+## Key handling
 
-On a plain Linux host there is no CoreSimulator. `idev ship --simulator`
-builds and lays out the app, then exits nonzero (`ship.sh` exit 3) with the
-reason and keeps the build. The row is **build-only**; simulator runtime is
-macOS-only and out of scope. A real device install and an upload are
-**device/credential-gated**; neither is reported as verified offline.
-
-## React Native delivery
-
-```bash
-idev rn build-ios                              # device build, RN CLI unchanged
-idev rn build-ios --xcarchive                  # device archive, ios/build/<App>.xcarchive
-idev rn build-ios --xcarchive dist/App.xcarchive
-idev rn build-ios --simulator                  # simulator layout through the same engine
-idev rn build-ios --simulator --xcarchive      # archive the simulator product
-idev ship --xcarchive                          # same RN path for an RN project
-```
-
-The delivery flags are consumed by `idev`; the RN CLI, PIF engine, Expo
-adapter and install path see the same arguments and environment as before.
-`IDEV_RN_PLATFORM=iphonesimulator` drives the engine's run destination and
-`Build/Products/<configuration>-iphonesimulator`; device builds leave it unset
-and produce the byte-identical `iphoneos` PIF. `--xcarchive` runs the
-apple-tools `xcarchive` helper on the private Python after the RN build and
-includes the build's `*.dSYM` bundles. Plain `idev ship` on an RN project is a
-device build; `--upload` and `--device` are refused because signing and install
-stay with the RN/xtool path.
-
-A real simulator build is **build-only** on a plain Linux host: it needs the
-Darwin SDK view and simulator slices from the project's pods. The engine
-wiring and archive packaging are proven with a synthetic product; no launch is
-claimed.
-
-## `idev xcarchive`
-
-```bash
-idev xcarchive build/App.app --dsym build/dSYMs -o dist/App.xcarchive
-```
-
-The packager is the apple-tools `tools/xcarchive` payload and runs on the
-private Python. It validates the app bundle, copies it below
-`Products/Applications/`, copies each dSYM below `dSYMs/`, and writes an XML
-`Info.plist` with `ArchiveVersion`, `CreationDate`, `Name`, `SchemeName`, and
-`ApplicationProperties` (path, bundle identity, versions, architectures,
-icons, and signing metadata when present). `--creation-date` or
-`SOURCE_DATE_EPOCH` makes the archive reproducible. Replacement is atomic; a
-failed run leaves an existing archive intact.
-
-## `idev ship-mac`
-
-`idev ship-mac [--notarize]` builds a macOS `.app` from the current SwiftPM
-package on Linux, bundles resources and extensions, signs with the Developer
-ID in `DEVELOPER_ID_DIR`, and optionally notarizes and staples. It uses
-`DARWIN_SDK_BUNDLE` and the private Python and `rcodesign`. Notarization needs
-the same App Store Connect key variables as `--upload`. This is a Linux build
-feature, not a macOS runtime feature.
-
-## `idev xcodebuild`
-
-`idev xcodebuild` is the generic xcode arm's front door. It refuses React
-Native and Expo projects before any build starts and points them at `idev rn`
-or `idev expo`. On a host without the xcode arm it fails with the expected
-`$IDEV_HOME/xcode/bin/xcodebuild` path.
-
-## `idev tomacco`
-
-`idev tomacco status|enable DIR|disable|launch` registers a separately
-installed Tomacco 1.0.0 frontend by pinned binary hash. idev never downloads
-or starts it during setup and adds no auth path.
+- The App Store Connect `.p8` team key stays wherever you keep it; only its
+  path, the key id and the issuer id go in the environment. Give it App
+  Manager (with Certificates, Identifiers & Profiles) or Admin role.
+- The Apple Distribution private key `ship.sh` creates stays on this machine
+  in `~/.config/omarchy-apple-dev/distribution/`.
+- `ship.sh` registers the bundle id and creates the App Store profile through
+  the API. It does not enable capabilities through the API: enable
+  `ASSOCIATED_DOMAINS`, `PUSH_NOTIFICATIONS` or `APPLE_ID_AUTH` in the portal
+  and recreate the profile yourself before signing a build that requests them.

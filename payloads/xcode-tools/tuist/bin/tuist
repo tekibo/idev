@@ -1,8 +1,0 @@
-#!/usr/bin/env bash
-# tuist on Linux (tuist/tuist.py): `tuist generate` with Tuist's own
-# ProjectDescription and XcodeGen.
-set -eu
-here=$(dirname "$(readlink -f "$0")")
-payload=$(dirname "$(dirname "$here")")
-. "$payload/bin/_env" "$0"
-exec "$IDEV_PYTHON" "$payload/tuist/tuist.py" "$@"

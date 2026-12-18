@@ -1,7 +1,0 @@
-#!/usr/bin/env bash
-# lipo via llvm-lipo when the host has it; otherwise the portable-Python Mach-O
-# helper from the apple-tools payload (the private Swift toolchain ships no
-# llvm-lipo).
-here=$(dirname "$(readlink -f "$0")")
-if command -v llvm-lipo >/dev/null; then exec llvm-lipo "$@"; fi
-exec python3 "$here/../../apple-tools/sdk-free/shims/lipo" "$@"

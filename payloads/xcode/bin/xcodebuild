@@ -1,6 +1,0 @@
-#!/bin/sh
-# idev xcode arm: xcodebuild on Swift Build (sweetpad) in the arm's own SDK view.
-set -eu
-here=$(dirname "$(readlink -f "$0")")
-. "$here/_env" "$0"
-exec "$PY" "$ARM/linux-bin/xcodebuild" "$@"

@@ -1,4 +1,0 @@
-#!/bin/sh
-# lipo for dsymutil, which merges per-architecture dSYMs with the lipo on PATH:
-# the private Swift toolchain's LLVM lipo.
-exec llvm-lipo "$@"

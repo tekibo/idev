@@ -1,7 +1,0 @@
-#!/bin/sh
-# idev xcode arm: the upstream build-project entry point on the arm's tools.
-set -eu
-here=$(dirname "$(readlink -f "$0")")
-. "$here/_env" "$0"
-export POD_HOME=$IDEV_HOME/cocoapods
-exec "$PY" "$ARM/tools/build-project" "$@"

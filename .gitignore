@@ -1,15 +1,23 @@
-/idev
-/dist/
-*.log
-*.ipa
-*.app
-.DS_Store
-xcode/*.xip
-__pycache__/
-*.pyc
-.ninja_deps
-.ninja_log
 .build/
-# Private per-checkout overlay. Only the agent entry lives here.
-/AGENTS.md
-/.internal/
+__pycache__/
+simview/build/
+simview-demo
+simview-demo-neg
+m3app
+nestedapp
+overlapapp
+# simview/build.sh's later demos and the test-m4..m7 mutants built from them
+/navdemo
+/navdemo-mut-*
+/scrolldemo
+/scrolldemo-mut-*
+/keysdemo
+/keysdemo-mut-*
+/focusbuttondemo
+/focusbuttondemo-mut-*
+/rowdemo
+/rowdemo-mut-*
+/rownavdemo
+*.pyc
+
+.internal/

@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-# otool via llvm-otool when the host has it; otherwise the Flutter payload's
-# portable Mach-O reader (load commands, install name and linked libraries).
-here=$(dirname "$(readlink -f "$0")")
-if command -v llvm-otool >/dev/null; then exec llvm-otool "$@"; fi
-exec python3 "$here/../tools/otool.py" "$@"
