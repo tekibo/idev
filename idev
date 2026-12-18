@@ -36,6 +36,17 @@ entries=(
   "ship|ship.sh|Build, sign and optionally upload a SwiftUI app"
   "ship-mac|ship-mac.sh|Build and sign a macOS app"
   "device-run|device-run.sh|Build, install, launch, debug, symbolicate a device app"
+  "xtool|-|Run xtool directly"
+  "swift|-|Build, run or create an xtool SwiftPM project"
+  "new|-|Create a new xtool SwiftPM project"
+  "ds|-|Apple Developer Services"
+  "devices|-|List connected devices"
+  "install-app|-|Install an app on a device"
+  "launch-app|-|Launch an installed app"
+  "uninstall-app|-|Remove an installed app"
+  "lsp|-|Run SourceKit-LSP over stdio"
+  "ipad-screen|tools/ipad-screen.sh|Mirror and control a USB iPad over Tailscale"
+  "tomacco|tools/tomacco-frontend.py|Register or launch the Tomacco frontend"
   "expo|react-native/expo/bin/expo|Run the Expo CLI with the Expo arm environment"
   "xcodebuild|linux-bin/xcodebuild|Run xcodebuild on Linux"
   "xcbuild|tools/xcbuild.py|Run the ninja-based Xcode builder"
@@ -138,6 +149,15 @@ case "$cmd" in
   help|-h|--help) usage ;;
   version|-v|--version) echo "idev $VERSION" ;;
   agents) agents "$@" ;;
+  xtool) need "$IDEV_HOME/bin/xtool"; exec "$IDEV_HOME/bin/xtool" "$@" ;;
+  swift) need "$IDEV_HOME/bin/xtool"; exec "$IDEV_HOME/bin/xtool" dev "$@" ;;
+  new) need "$IDEV_HOME/bin/xtool"; exec "$IDEV_HOME/bin/xtool" new "$@" ;;
+  ds) need "$IDEV_HOME/bin/xtool"; exec "$IDEV_HOME/bin/xtool" ds "$@" ;;
+  devices) need "$IDEV_HOME/bin/xtool"; exec "$IDEV_HOME/bin/xtool" devices "$@" ;;
+  install-app) need "$IDEV_HOME/bin/xtool"; exec "$IDEV_HOME/bin/xtool" install "$@" ;;
+  launch-app) need "$IDEV_HOME/bin/xtool"; exec "$IDEV_HOME/bin/xtool" launch "$@" ;;
+  uninstall-app) need "$IDEV_HOME/bin/xtool"; exec "$IDEV_HOME/bin/xtool" uninstall "$@" ;;
+  lsp) need "$IDEV_HOME/bin/sourcekit-lsp"; exec "$IDEV_HOME/bin/sourcekit-lsp" "$@" ;;
   pod) need "$IDEV_HOME/bin/pod"; exec "$IDEV_HOME/bin/pod" "$@" ;;
   carthage|xcodegen|tuist) need "$IDEV_HOME/xcode-tools/bin/$cmd"; exec "$IDEV_HOME/xcode-tools/bin/$cmd" "$@" ;;
   simview) simview "$@" ;;
