@@ -101,7 +101,9 @@ agents() {
     install)
       [ -f "$skill_src/SKILL.md" ] || { echo "idev agents: skill missing at $skill_src" >&2; exit 2; }
       mkdir -p "$skill_dst"
-      cp -R "$skill_src/." "$skill_dst/"
+      if [ "$(readlink -f "$skill_src")" != "$(readlink -f "$skill_dst")" ]; then
+        cp -R "$skill_src/." "$skill_dst/"
+      fi
       for d in "${agent_dirs[@]}"; do
         mkdir -p "$d"
         ln -sfn "$skill_dst" "$d/idev"
@@ -112,7 +114,9 @@ agents() {
       for d in "${agent_dirs[@]}"; do
         [ -L "$d/idev" ] && rm -f "$d/idev" && echo "removed: $d/idev"
       done
-      rm -rf "$skill_dst"
+      if [ "$(readlink -f "$skill_src")" != "$(readlink -f "$skill_dst")" ]; then
+        rm -rf "$skill_dst"
+      fi
       echo "skill removed" ;;
     status)
       if [ -f "$skill_dst/SKILL.md" ]; then echo "skill: installed ($skill_dst)"; else echo "skill: missing"; fi
