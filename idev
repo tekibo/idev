@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# idev: the master dispatcher for this tree.
+#
+# It owns the surface (one command table and help), installation and
+# uninstallation, the next state machine and the agent skill, and forwards
+# every other command to the script that implements it.
+#
+#   ./idev help
+#   ./idev setup [installer args]
+#   ./idev next [--json]
+#   ./idev agents install|status|uninstall
+set -euo pipefail
+
+here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+VERSION=$(cat "$here/VERSION" 2>/dev/null || echo 0.1.0)
+IDEV_HOME="${IDEV_HOME:-$HOME/.local/share/idev}"
+export IDEV_HOME
+
+# The one environment assembler: this tree, the contained root, the private
+# Swift toolchain and runtime.
+swift_bin=""
+for d in "$IDEV_HOME"/toolchains/swift-*/usr/bin; do [ -d "$d" ] && { swift_bin="$d"; break; }; done
+PATH="$here:$IDEV_HOME/bin${swift_bin:+:$swift_bin}:$IDEV_HOME/runtime/bin:$PATH"
+export PATH
+if [ -d "$IDEV_HOME/.config/swiftpm/swift-sdks/darwin.artifactbundle" ]; then
+  export DARWIN_SDK_BUNDLE="${DARWIN_SDK_BUNDLE:-$IDEV_HOME/.config/swiftpm/swift-sdks/darwin.artifactbundle}"
+fi
+export OAD_SWIFTBUILD_DIR="${OAD_SWIFTBUILD_DIR:-$IDEV_HOME}"
+
+# name|script|summary. The script is relative to this tree.
+entries=(
+  "setup|install-toolchain.sh|Install or update the contained Apple toolchain"
+  "next|next.sh|Show the installation state and the exact next command"
+  "uninstall|uninstall.sh|Remove the contained root (Apple auth is kept)"
+  "build|tools/build-project|Build any project this tree knows"
+  "ship|ship.sh|Build, sign and optionally upload a SwiftUI app"
+  "ship-mac|ship-mac.sh|Build and sign a macOS app"
+  "device-run|device-run.sh|Build, install, launch, debug, symbolicate a device app"
+  "expo|react-native/expo/bin/expo|Run the Expo CLI with the Expo arm environment"
+  "xcodebuild|linux-bin/xcodebuild|Run xcodebuild on Linux"
+  "xcbuild|tools/xcbuild.py|Run the ninja-based Xcode builder"
+  "xcframework|tools/xcframework.py|Wrap frameworks or libraries as an .xcframework"
+  "xcode-select|linux-bin/xcode-select|Print or set the active developer directory"
+  "xcrun|linux-bin/xcrun|Run an Xcode tool (SDK paths, clang, ld, lipo)"
+  "host-manifests|tools/host-manifests.py|Answer SwiftPM host manifest checks as on a Mac"
+  "asc|tools/asc.py|App Store Connect helper"
+  "provision-dev|tools/provision-dev.py|Create a development provisioning profile"
+  "sign-dev|tools/sign-dev.sh|Sign an app with a development identity"
+  "ips-symbolicate|tools/ips-symbolicate.py|Resolve an .ips crash report"
+  "tailnet-tunnel|tools/tailnet-tunnel.py|Open a RemotePairing tunnel over the tailnet"
+  "compile-app-icon|tools/compile-app-icon.sh|Compile the app icon catalog"
+  "machoload|machoload/build.sh|Build the Mach-O loader experiment"
+  "simview|simview|Run a simview script (build, test, test-m3..m7)"
+  "sdk-free|sdk-free|Run an experimental no-Xcode script"
+)
+
+usage() {
+  echo "idev $VERSION - Apple development on Linux, contained in \$IDEV_HOME"
+  echo "usage: idev <command> [args...]"
+  echo
+  local e name target summary
+  for e in "${entries[@]}"; do
+    IFS='|' read -r name target summary <<<"$e"
+    printf '  %-15s %s\n' "$name" "$summary"
+  done
+  printf '  %-15s %s\n' "agents" "Install, inspect or remove the idev agent skill"
+  printf '  %-15s %s\n' "version" "Print the idev version"
+}
+
+lookup() {
+  local e name target summary
+  for e in "${entries[@]}"; do
+    IFS='|' read -r name target summary <<<"$e"
+    [ "$name" = "$1" ] && { printf '%s' "$target"; return 0; }
+  done
+  return 1
+}
+
+agent_dirs=("$HOME/.claude/skills" "$HOME/.agents/skills")
+skill_src="$here/skills/idev"
+skill_dst="$IDEV_HOME/skills/idev"
+
+agents() {
+  local action=${1:-status} d
+  case "$action" in
+    install)
+      [ -f "$skill_src/SKILL.md" ] || { echo "idev agents: skill missing at $skill_src" >&2; exit 2; }
+      mkdir -p "$skill_dst"
+      cp -R "$skill_src/." "$skill_dst/"
+      for d in "${agent_dirs[@]}"; do
+        mkdir -p "$d"
+        ln -sfn "$skill_dst" "$d/idev"
+        echo "link: $d/idev"
+      done
+      echo "skill: $skill_dst" ;;
+    uninstall)
+      for d in "${agent_dirs[@]}"; do
+        [ -L "$d/idev" ] && rm -f "$d/idev" && echo "removed: $d/idev"
+      done
+      rm -rf "$skill_dst"
+      echo "skill removed" ;;
+    status)
+      if [ -f "$skill_dst/SKILL.md" ]; then echo "skill: installed ($skill_dst)"; else echo "skill: missing"; fi
+      for d in "${agent_dirs[@]}"; do
+        if [ -L "$d/idev" ]; then echo "link ok: $d/idev"; else echo "link missing: $d/idev"; fi
+      done ;;
+    *) echo "idev agents: usage: idev agents install|status|uninstall" >&2; exit 2 ;;
+  esac
+}
+
+need() { [ -x "$1" ] || { echo "idev: $1 is missing; run idev setup" >&2; exit 127; }; }
+
+simview() {
+  local script=${1:-}
+  shift || true
+  case "$script" in
+    build|test|test-m3|test-m4|test-m5|test-m6|test-m7) need "$here/simview/$script.sh"; exec "$here/simview/$script.sh" "$@" ;;
+    *) echo "idev simview: usage: idev simview build|test|test-m3..m7 [args]" >&2; exit 2 ;;
+  esac
+}
+
+sdk_free() {
+  local name=${1:-} target
+  shift || true
+  case "$name" in
+    setup|flutter-build|ship|cc|swiftc) target="sdk-free/$name.sh" ;;
+    swift-build-stdlib) target="sdk-free/swift/build-stdlib.sh" ;;
+    swift-overlays) target="sdk-free/swift/overlays.sh" ;;
+    swiftui-build) target="sdk-free/swiftui/swiftui-build.sh" ;;
+    *) echo "idev sdk-free: usage: idev sdk-free <setup|flutter-build|ship|cc|swiftc|swift-build-stdlib|swift-overlays|swiftui-build> [args]" >&2; exit 2 ;;
+  esac
+  need "$here/$target"; exec "$here/$target" "$@"
+}
+
+cmd=${1:-help}
+[ $# -gt 0 ] && shift
+case "$cmd" in
+  help|-h|--help) usage ;;
+  version|-v|--version) echo "idev $VERSION" ;;
+  agents) agents "$@" ;;
+  pod) need "$IDEV_HOME/bin/pod"; exec "$IDEV_HOME/bin/pod" "$@" ;;
+  carthage|xcodegen|tuist) need "$IDEV_HOME/xcode-tools/bin/$cmd"; exec "$IDEV_HOME/xcode-tools/bin/$cmd" "$@" ;;
+  simview) simview "$@" ;;
+  sdk-free) sdk_free "$@" ;;
+  *)
+    target=$(lookup "$cmd") || { echo "idev: unknown command \"$cmd\"" >&2; usage >&2; exit 2; }
+    [ -x "$here/$target" ] || { echo "idev: $target is missing from this tree" >&2; exit 127; }
+    exec "$here/$target" "$@" ;;
+esac
