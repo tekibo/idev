@@ -15,6 +15,8 @@ here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 VERSION=$(cat "$here/VERSION" 2>/dev/null || echo 0.1.0)
 IDEV_HOME="${IDEV_HOME:-$HOME/.local/share/idev}"
 export IDEV_HOME
+# The contained root owns the SwiftPM config, where the Darwin SDK is registered.
+export XDG_CONFIG_HOME="$IDEV_HOME/.config"
 
 # The one environment assembler: this tree, the contained root, the private
 # Swift toolchain and runtime.
