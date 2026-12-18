@@ -43,4 +43,5 @@ esac
 tar -cf - -C "$here" --exclude=.git --exclude=.internal "${exclude[@]}" . | tar -xf - -C "$IDEV_HOME"
 chmod +x "$IDEV_HOME/idev"
 ln -sfn "$IDEV_HOME/idev" "$bin_dir/idev"
+printf '%s %s\n' "$here" "$(git -C "$here" rev-parse --abbrev-ref HEAD 2>/dev/null || echo main)" > "$IDEV_HOME/.idev-source"
 echo "installed: run idev next"

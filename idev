@@ -36,6 +36,7 @@ entries=(
   "doctor|doctor.sh|Check the installed toolchain, SDK, auth and project"
   "tvos|tvos.sh|Pair, install, launch and inspect an Apple TV over a tunnel"
   "uninstall|uninstall.sh|Remove the contained root (Apple auth is kept)"
+  "update|update.sh|Check, apply or clean updates from the source checkout"
   "build|tools/build-project|Build any project this tree knows"
   "ship|ship.sh|Build, sign and optionally upload a SwiftUI app"
   "ship-mac|ship-mac.sh|Build and sign a macOS app"
