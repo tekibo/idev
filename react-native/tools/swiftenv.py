@@ -3,10 +3,15 @@
 from __future__ import annotations
 
 import os
+import shutil
 
 
 def swift_bin() -> str:
-    return os.environ.get("IDEV_SWIFT_BIN", "")
+    value = os.environ.get("IDEV_SWIFT_BIN", "")
+    if value:
+        return value
+    swift = shutil.which("swift")
+    return os.path.dirname(os.path.realpath(swift)) if swift else ""
 
 
 def swift_include() -> str:

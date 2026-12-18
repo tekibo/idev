@@ -1,5 +1,7 @@
 """React Native and Expo apps: the iOS project from `expo prebuild` (or the app's own ios/), its pods from
-`pod install` (cocoapods/install.sh), the build from tools/xcbuild.py (the CocoaPods workspace built on Linux)."""
+`pod install` (cocoapods/install.sh), then the build: the Expo arm's engine (react-native/, when
+react-native/setup.sh has built it) via its xcodebuild shim, else tools/xcbuild.py (the CocoaPods
+workspace built on Linux)."""
 import os
 from pathlib import Path
 
@@ -56,6 +58,37 @@ def prepare(d, kind):
         step([p, "install"], ios, "pod install")
 
 
+def _engine_bin():
+    """The Expo/React Native engine binary (react-native/setup.sh installs it), or None."""
+    p = os.environ.get("EXPO_BUILD_BIN")
+    if p and Path(p).is_file():
+        return p
+    roots = [x for x in (os.environ.get("OMARCHY_HOME"), os.environ.get("IDEV_HOME")) if x]
+    for root in roots:
+        cand = Path(root) / "bin/expo-build-bin"
+        if cand.is_file():
+            return str(cand)
+    cand = FORK / "react-native/engine/.build/release/expo-build"
+    return str(cand) if cand.is_file() else None
+
+
+def _sdk_bundle():
+    """The registered Darwin SDK bundle, for the Expo engine's Developer dir."""
+    b = os.environ.get("DARWIN_SDK_BUNDLE")
+    if b:
+        return b
+    cands = []
+    if os.environ.get("OMARCHY_HOME"):
+        cands.append(Path(os.environ["OMARCHY_HOME"]) / ".config/swiftpm/swift-sdks/darwin.artifactbundle")
+    if os.environ.get("XDG_CONFIG_HOME"):
+        cands.append(Path(os.environ["XDG_CONFIG_HOME"]) / "swiftpm/swift-sdks/darwin.artifactbundle")
+    cands.append(Path.home() / ".swiftpm/swift-sdks/darwin.artifactbundle")
+    for c in cands:
+        if c.is_dir():
+            return str(c)
+    return ""
+
+
 def build(d, kind, device, release):
     """Simulator (or device: sdk iphoneos) build of a React Native / Expo app: the .app"""
     prepare(d, kind)
@@ -65,9 +98,6 @@ def build(d, kind, device, release):
     ios, ws, scheme = w
     sdk = "iphoneos" if device else "iphonesimulator"
     cfg = "Release" if release else "Debug"
-    cmd = ["python3", FORK / "tools/xcbuild.py", "-workspace", ws, "-scheme", scheme, "-sdk", sdk, "-configuration", cfg]
-    if "XCBUILD_JOBS" not in os.environ:
-        cmd += ["-jobs", "4"]
     say(f"== build {scheme} ({sdk}, {cfg})")
     apps = []
 
@@ -77,9 +107,31 @@ def build(d, kind, device, release):
         # ld64.lld says this for every image; it is not news
         return "does not support linking for platform" not in l
 
-    rc = stream(cmd, ios, None, line)
-    if rc != 0:
-        fail(f"the build failed (exit {rc})")
+    engine = _engine_bin()
+    if engine:
+        # The Expo arm's xcodebuild shim: PIF generation + the Swift Build
+        # engine (react-native/), in place of the ninja xcbuild.py route.
+        rn = FORK / "react-native"
+        env = env_with(
+            PATH=f"{rn}/bin:{os.environ.get('PATH', '')}",
+            IDEV_RN_PLATFORM=sdk,
+            EXPO_BUILD_BIN=engine,
+            DARWIN_SDK_BUNDLE=_sdk_bundle(),
+        )
+        rc = stream([str(rn / "bin/xcodebuild"), "-workspace", str(ws), "-scheme", scheme,
+                     "-sdk", sdk, "-configuration", cfg], ios, env, line)
+        if rc != 0:
+            fail(f"the build failed (exit {rc})")
+        if not apps:
+            for cand in sorted((ios / "build/DerivedData/Build/Products").glob(f"{cfg}-*/**/*.app")):
+                apps.append(cand)
+    else:
+        cmd = ["python3", FORK / "tools/xcbuild.py", "-workspace", ws, "-scheme", scheme, "-sdk", sdk, "-configuration", cfg]
+        if "XCBUILD_JOBS" not in os.environ:
+            cmd += ["-jobs", "4"]
+        rc = stream(cmd, ios, None, line)
+        if rc != 0:
+            fail(f"the build failed (exit {rc})")
     if not apps:
         fail("the build named no .app")
     return apps[-1]

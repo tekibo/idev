@@ -16,8 +16,14 @@ if [ ! -x "$cli" ]; then
 fi
 node="${IDEV_NODE:-}"
 if [ -z "$node" ] || [ ! -x "$node" ]; then
-    echo "expo: private Node missing${IDEV_NODE:+ at $IDEV_NODE}; run idev setup --node" >&2
-    exit 2
+    if [ -n "${OMARCHY_HOME:-}" ] && [ -x "$OMARCHY_HOME/node/bin/node" ]; then
+        node="$OMARCHY_HOME/node/bin/node"
+    elif command -v node >/dev/null 2>&1; then
+        node=$(command -v node)
+    else
+        echo "expo: Node missing; put node on PATH or set IDEV_NODE" >&2
+        exit 2
+    fi
 fi
 
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"

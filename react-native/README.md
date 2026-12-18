@@ -1,12 +1,13 @@
-# expo — Expo / React Native iOS builds on Linux
+# react-native — Expo / React Native iOS builds on Linux
 
-This directory is the Expo/React Native arm of `idev`, in the same sense that
-The Flutter arm is separate. `xtool` is the base.
+This directory is the Expo/React Native arm, in the same sense that the
+Flutter arm (`flutter/`) is separate. `xtool` is the base.
 
-The `idev` manager installs this arm at `$IDEV_HOME/react-native` and drives it through
-`idev expo run:ios`. The arm is portable native: it does not assume Docker and does not assume a
-particular container path. The manager supplies the CLI hook, project paths and
-toolchain environment. See `docs/COMPONENTS.md` and `docs/EXPO-CLI.md`.
+`install-toolchain.sh` builds the engine (`react-native/setup.sh`) into
+`$OMARCHY_HOME/bin/expo-build-bin`; `tools/build-project` routes Expo and
+React Native projects here when the engine is built. The arm is portable
+native: it does not assume Docker or a particular container path, and every
+path derives from the tree location or `OMARCHY_HOME`/`IDEV_HOME`.
 
 It does **not** reimplement compilation. It supplies the missing piece between
 an Expo app and the engines already on this machine:

@@ -7,8 +7,14 @@
 set -uo pipefail
 
 HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-ROOT="${IDEV_HOME:-$(cd "$HERE/../.." && pwd)}"
-BIN="${EXPO_BUILD_BIN:-$ROOT/bin/expo-build-bin}"
+ROOT="${OMARCHY_HOME:-${IDEV_HOME:-$(cd "$HERE/../.." && pwd)}}"
+if [ -n "${EXPO_BUILD_BIN:-}" ]; then
+  BIN="$EXPO_BUILD_BIN"
+elif [ -x "$ROOT/bin/expo-build-bin" ]; then
+  BIN="$ROOT/bin/expo-build-bin"
+else
+  BIN="$HERE/../engine/.build/release/expo-build"
+fi
 OVERLAY_TOOL="${EXPO_OVERLAY_TOOL:-$HERE/../tools/developer-overlay}"
 
 args=("$@")
@@ -46,7 +52,7 @@ if [ -n "$ios_dir" ] && [ -d "$ios_dir/Pods" ] && [ ! -d "$ios_dir/build/generat
 fi
 
 if [ -z "$developer" ]; then
-    [ -n "${DARWIN_SDK_BUNDLE:-}" ] || { echo "expo-build: DARWIN_SDK_BUNDLE not set; run idev doctor" >&2; exit 2; }
+    [ -n "${DARWIN_SDK_BUNDLE:-}" ] || { echo "expo-build: DARWIN_SDK_BUNDLE not set; run install-toolchain.sh first" >&2; exit 2; }
     developer="$DARWIN_SDK_BUNDLE/Developer"
 fi
 [ -n "$developer" ] || { echo "expo-build: Darwin SDK not found; set DEVELOPER_DIR" >&2; exit 2; }

@@ -84,8 +84,9 @@ case "$tool" in
       *) triple="arm64-apple-ios15.1" ;;
     esac
     if [ -z "${IDEV_SWIFT_BIN:-}" ]; then
-        echo "xcrun: IDEV_SWIFT_BIN is not set" >&2
-        exit 2
+        swift_on_path=$(command -v swift || true)
+        [ -n "$swift_on_path" ] || { echo "xcrun: IDEV_SWIFT_BIN is not set and no swift is on PATH" >&2; exit 2; }
+        IDEV_SWIFT_BIN=$(dirname "$(readlink -f "$swift_on_path")")
     fi
     clang_bin="$IDEV_SWIFT_BIN/clang"
     [ "$tool" = "clang++" ] && clang_bin="$IDEV_SWIFT_BIN/clang++"
