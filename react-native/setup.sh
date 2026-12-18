@@ -7,6 +7,10 @@
 #   react-native/setup.sh --check  exit 0 when the engine binary is present
 set -euo pipefail
 
+case "${1:-}" in
+  -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+esac
+
 here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 engine="$here/engine"
 vendor="$engine/vendor/swift-build"
