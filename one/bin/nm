@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# nm for the One arm: the non-external __BUN,__bun symbols in the format Apple's
+# `nm -n -m` prints, which is what One parses into its AOT symbol receipt.
+# Flags (-n, -m) are accepted and ignored; the Mach-O reader is one/tools/macho.py.
+set -euo pipefail
+here=$(dirname "$(readlink -f "$0")")
+file=
+for arg in "$@"; do
+  case "$arg" in -*) ;; *) file=$arg ;; esac
+done
+[ -n "$file" ] || { echo "usage: nm [-n] [-m] FILE" >&2; exit 2; }
+exec python3 "$here/../tools/macho.py" symbols "$file"

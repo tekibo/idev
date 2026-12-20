@@ -12,6 +12,7 @@ Swift 6.4.2, SDK 27.2).
 | Project | Builder | Entry points |
 |---|---|---|
 | `.xcodeproj` / `.xcworkspace` (any shape below) | Swift Build ([swiftbuild/](../swiftbuild/README.md)) | `linux-bin/xcodebuild`, `x86sim dev build/run` |
+| One app (`one` in package.json, one.config.* or routes) | [one/build.sh](../one/build.sh) (the One arm) | `idev one build`, `tools/build-project` |
 | CocoaPods workspace (React Native, Expo, Flutter plugins) | `tools/xcbuild.py` today (x86Sim's `dev run`); Swift Build via `linux-bin/xcodebuild` after `pod install` | `cocoapods/`, `linux-bin/xcodebuild` |
 | xtool package (Package.swift + xtool.yml) | xtool / SwiftPM | `xtool dev`, `ship.sh` |
 | Swift package directory, `xcodebuild build` in it | `tools/xcbuild.py` (Expo's scripts) | `linux-bin/xcodebuild` |

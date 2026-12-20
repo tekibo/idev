@@ -53,6 +53,7 @@ entries=(
   "ipad-screen|tools/ipad-screen.sh|Mirror and control a USB iPad over Tailscale"
   "tomacco|tools/tomacco-frontend.py|Register or launch the Tomacco frontend"
   "expo|react-native/expo/bin/expo|Run the Expo CLI with the Expo arm environment"
+  "one|one/cli.sh|Build, run, sign and ship One apps"
   "xcodebuild|linux-bin/xcodebuild|Run xcodebuild on Linux"
   "xcbuild|tools/xcbuild.py|Run the ninja-based Xcode builder"
   "xcframework|tools/xcframework.py|Wrap frameworks or libraries as an .xcframework"

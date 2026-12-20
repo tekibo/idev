@@ -88,6 +88,12 @@ else
   step xcode-arm "Xcode arm (optional, Xcode projects)" no "./swiftbuild/install.sh"
 fi
 
+if [ -x "$HOME/.local/bin/one" ] || have one; then
+  step one-arm "One CLI (optional, One apps)" ok ""
+else
+  step one-arm "One CLI (optional, One apps)" no "./one/setup.sh"
+fi
+
 if [ -f "$HOME/.config/xtool/data/XTLAuthToken" ] || [ -f "$IDEV_HOME/state/xtool/XTLAuthToken" ]; then
   step auth "Apple ID sign-in" ok ""
 else

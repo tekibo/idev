@@ -1,5 +1,6 @@
 > **This branch** (`rewrite/omarchy-contained`) is the contained rewrite pruned
-> to the Apple development toolchain and our Expo arm in `react-native/`.
+> to the Apple development toolchain and our Expo arm in `react-native/`, plus
+> the One arm in `one/`.
 > Removed: the Flutter, KMP, .NET, Rust, Godot, Unity, NativeScript/shell arms,
 > bazel, compat and the upstream tests. Running, debugging and shipping Xcode
 > apps, Apple apps and Expo/React Native apps stay.
@@ -296,6 +297,10 @@ scripts and fastlane's gym and scan run unchanged; tests run on an x86Sim phone.
 `./install-toolchain.sh --cocoapods` installs a pinned, user-local Ruby and CocoaPods; `pod install` then runs on
 Linux, with what Podfiles ask of a Mac (xcrun, `xcodebuild -version`, plutil) answered by Linux stand-ins. Details:
 [cocoapods/README.md](cocoapods/README.md).
+
+## One apps
+
+[One](https://github.com/onejs/one) is a cross-platform framework (React on its own engine) that builds iOS apps without an Xcode project: it links a prebuilt iOS runtime with `clang`, compiles app Swift with `swiftc` and embeds a Bun AOT program. `one/setup.sh` installs its CLI globally (`~/.local/bin`, runtimes in `~/.one`); the arm answers One's Mac-only host checks and Darwin tools on Linux ([one/README.md](one/README.md)). Use `idev one build|dev|device|release|ship`; `tools/build-project` detects One projects.
 
 ## Carthage
 

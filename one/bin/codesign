@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# codesign for the One arm, on rcodesign (Apple's signature format on Linux).
+#
+#   codesign -f -s - [-i ID] TARGET          ad-hoc, as One signs simulator apps
+#   codesign -f -s ID --entitlements E T    a real identity, when the arm is given
+#                                           one: ONE_CODESIGN_PEM and
+#                                           ONE_CODESIGN_CERT_DER (+ ONE_CODESIGN_TEAM)
+#   codesign --verify --deep --strict T     rcodesign verify
+#
+# --preserve-metadata, --generate-entitlement-der, --force and --deep have no
+# separate meaning for rcodesign and are ignored. Ad-hoc signing is best effort:
+# x86Sim installs unsigned apps, so a missing rcodesign does not stop a build.
+set -euo pipefail
+
+force=0
+sign=
+ident=
+entitlements=
+verify=0
+target=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -f | --force) force=1; shift ;;
+    -s | --sign) sign=$2; shift 2 ;;
+    -i | --identifier) ident=$2; shift 2 ;;
+    --entitlements) entitlements=$2; shift 2 ;;
+    --verify) verify=1; shift ;;
+    --preserve-metadata=* | --generate-entitlement-der | --deep | --strict | -v | --verbose) shift ;;
+    -*) shift ;;
+    *) target=$1; shift ;;
+  esac
+done
+[ -n "$target" ] || { echo "usage: codesign [-f] [-s ID] [--entitlements FILE] TARGET" >&2; exit 2; }
+
+RC=rcodesign
+if ! command -v "$RC" >/dev/null 2>&1; then
+  RC=${IDEV_HOME:-$HOME/.local/share/idev}/bin/rcodesign
+fi
+have_rc=0
+[ -x "$(command -v "$RC" 2>/dev/null || true)" ] && have_rc=1
+
+if [ $verify = 1 ]; then
+  [ $have_rc = 1 ] && exec "$RC" verify "$target"
+  exit 0
+fi
+
+args=()
+[ -n "$ident" ] && args+=(--binary-identifier "$ident")
+[ -n "$entitlements" ] && args+=(--entitlements-xml-file "$entitlements")
+if [ -n "${ONE_CODESIGN_PEM:-}" ] && [ -n "${ONE_CODESIGN_CERT_DER:-}" ]; then
+  [ $have_rc = 1 ] || { echo "codesign: rcodesign is missing; run idev setup" >&2; exit 2; }
+  args+=(--pem-file "$ONE_CODESIGN_PEM" --certificate-der-file "$ONE_CODESIGN_CERT_DER")
+  [ -n "${ONE_CODESIGN_TEAM:-}" ] && args+=(--team-name "$ONE_CODESIGN_TEAM")
+  exec "$RC" sign "${args[@]}" "$target"
+fi
+if [ $have_rc = 1 ] && "$RC" sign "${args[@]}" "$target" 2>/dev/null; then
+  exit 0
+fi
+echo "codesign: ad-hoc signing skipped for $target (install with xtool when it matters)" >&2
+exit 0

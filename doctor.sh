@@ -51,6 +51,10 @@ if [ -x "$IDEV_HOME/bin/pod" ] || command -v pod >/dev/null; then ok cocoapods "
 [ -x "$IDEV_HOME/bin/expo-build-bin" ] && ok expo-engine present || warn expo-engine "run ./react-native/setup.sh"
 if [ -x "$IDEV_HOME/bin/sourcekit-lsp" ] || command -v sourcekit-lsp >/dev/null; then ok lsp present; else warn lsp "missing; run ./install-toolchain.sh"; fi
 if [ -x "$IDEV_HOME/xcode/bin/xcodebuild" ]; then ok xcode-arm present; else warn xcode-arm "optional; run ./swiftbuild/install.sh"; fi
+one_bin=""
+[ -x "$HOME/.local/bin/one" ] && one_bin="$HOME/.local/bin/one"
+[ -n "$one_bin" ] || one_bin=$(command -v one || true)
+if [ -n "$one_bin" ]; then ok one-arm "$("$one_bin" --version 2>&1 | head -1)"; else warn one-arm "optional; run ./one/setup.sh"; fi
 for t in zip git cc make pkg-config pdftocairo heif-convert; do command -v "$t" >/dev/null || warn "host-$t" "missing"; done
 
 # Auth (read-only: never logs in or out)

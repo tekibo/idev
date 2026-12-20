@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# dwarfdump for the One arm: `--uuid FILE` in Apple's format, read from the Mach-O
+# header by one/tools/macho.py. One uses it to match a device app with its dSYM.
+set -euo pipefail
+here=$(dirname "$(readlink -f "$0")")
+case "${1:-} ${2:-}" in
+  "--uuid "*) ;;
+  *) echo "dwarfdump: only --uuid FILE is wired on Linux" >&2; exit 2 ;;
+esac
+[ $# -eq 2 ] || { echo "usage: dwarfdump --uuid FILE" >&2; exit 2; }
+exec python3 "$here/../tools/macho.py" uuid "$2"

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# xcodebuild for the One arm.
+#
+# `-version` answers with the Xcode the installed SDK belongs to: One's iOS
+# runtime records the Xcode that produced it and refuses an older one, and the
+# SDK bundle here is 27.2 even when no version.plist names its build.
+# Everything else is linux-bin/xcodebuild (Swift Build; -exportArchive needs the
+# Xcode arm installed with swiftbuild/install.sh).
+set -euo pipefail
+here=$(dirname "$(readlink -f "$0")")
+root=$(cd "$here/../.." && pwd)
+sdk=${DARWIN_SDK_BUNDLE:-${IDEV_HOME:-$HOME/.local/share/idev}/.config/swiftpm/swift-sdks/darwin.artifactbundle}
+
+if [ "${1:-}" = "-version" ]; then
+  settings="$sdk/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/SDKSettings.json"
+  if [ -f "$settings" ]; then
+    version=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["Version"])' "$settings")
+    echo "Xcode $version"
+    echo "Build version ${ONE_XCODE_BUILD:-27B47}"
+    exit 0
+  fi
+fi
+exec "$root/linux-bin/xcodebuild" "$@"

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# open for the One arm: `one dev` opens Simulator.app only when it has to boot a
+# phone. The simctl shim reports x86Sim's phones as booted, so there is nothing
+# to open; a caller that does get here is answered as done.
+exit 0

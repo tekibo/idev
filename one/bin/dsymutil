@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# dsymutil for the One arm: LLVM's dsymutil reads Mach-O and writes the dSYM.
+here=$(dirname "$(readlink -f "$0")")
+for c in dsymutil llvm-dsymutil; do
+  p=$(command -v "$c" 2>/dev/null || true)
+  [ -n "$p" ] && [ "$(readlink -f "$p")" != "$(readlink -f "$0")" ] && exec "$p" "$@"
+done
+echo "dsymutil: no dsymutil on PATH (LLVM)" >&2
+exit 2

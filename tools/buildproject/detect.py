@@ -9,6 +9,7 @@ Kinds, in the order they are tried (the first that matches wins):
   capacitor    package.json with @capacitor/ios, or @capacitor/core and a capacitor.config.*
   cordova      package.json with cordova-ios, and config.xml
   nativescript package.json with @nativescript/ios, or @nativescript/core and a nativescript.config.*
+  one          package.json with one, and one.config.* or routes (the One arm, one/)
   expo         package.json with expo
   reactnative  package.json with react-native
   rust         Cargo.toml (or src-tauri/Cargo.toml) with a [package] name
@@ -23,6 +24,7 @@ Kinds, in the order they are tried (the first that matches wins):
 import json
 import os
 import plistlib
+import re
 from pathlib import Path
 
 SHELLS = ("capacitor", "cordova", "nativescript", "godot", "unity")
@@ -86,15 +88,50 @@ def shell_kind(d):
 
 
 def js_kind(d):
-    """expo or reactnative, from D/package.json"""
+    """one, expo or reactnative, from D/package.json"""
     pj = package_json(d)
     if pj is None:
         return None
+    # One's package is `one`; one.config.* or a routes directory tells it apart
+    # from an unrelated dependency of the same name
+    if has_dep(pj, "one") and (
+        any((Path(d) / f).exists() for f in ("one.config.ts", "one.config.js", "one.config.mjs"))
+        or (Path(d) / "routes").is_dir()
+        or (Path(d) / "routes.ts").is_file()
+    ):
+        return "one"
     if has_dep(pj, "expo"):
         return "expo"
     if has_dep(pj, "react-native"):
         return "reactnative"
     return None
+
+
+def one_last_app(d):
+    """The newest .app One left under D/.one/native (the arm's build output)"""
+    root = Path(d) / ".one/native"
+    apps = [a for a in root.rglob("*.app") if a.is_dir()] if root.is_dir() else []
+    return max(apps, key=_mtime) if apps else None
+
+
+def one_describe(d):
+    """(name, bundle id, last app) of a One app. package.json names it; the name and
+    bundleId in one.config.* are read by a light regex, not a TS parser."""
+    d = Path(d)
+    pj = package_json(d) or {}
+    name = pj.get("name") if isinstance(pj.get("name"), str) else d.name
+    text = ""
+    for f in ("one.config.ts", "one.config.js", "one.config.mjs"):
+        text = _read(d / f) or ""
+        if text:
+            break
+    app_name = re.search(r"\bname\s*:\s*['\"]([^'\"]+)", text)
+    bundle = re.search(r"\bbundleId\s*:\s*['\"]([^'\"]+)", text)
+    return (
+        app_name.group(1) if app_name else name,
+        bundle.group(1) if bundle else "",
+        one_last_app(d),
+    )
 
 
 # --- Rust ---------------------------------------------------------------------------------------------------------
@@ -333,12 +370,14 @@ def describe(d):
     d = Path(os.path.realpath(d))
     k = kind(d)
     if k is None:
-        raise ValueError(f"{d}: not an app project (no xtool.yml + Package.swift, pubspec.yaml, net*-ios .csproj, Cargo.toml, Cartfile, project.yml, Project.swift or .xcodeproj)")
+        raise ValueError(f"{d}: not an app project (no xtool.yml + Package.swift, pubspec.yaml, net*-ios .csproj, Cargo.toml, Cartfile, project.yml, Project.swift, one.config.ts or .xcodeproj)")
     out = {"dir": str(d), "kind": k}
     if k == "rust":
         _, name, bundle, app = rust_project(d)
     elif k == "dotnet":
         name, bundle, app = dotnet_describe(d)
+    elif k == "one":
+        name, bundle, app = one_describe(d)
     else:
         y = _read(d / "xtool.yml") or ""
         name = yml_value(y, "product") or d.name

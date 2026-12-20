@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# sw_vers for the One arm: One stamps BuildMachineOSBuild into an App Store
+# archive's Info.plist. There is no macOS here, so one value stands in;
+# ONE_BUILD_MACHINE_OS_BUILD / _VERSION override it.
+version=${ONE_BUILD_MACHINE_OS_VERSION:-27.0}
+build=${ONE_BUILD_MACHINE_OS_BUILD:-27A000}
+case "${1:-}" in
+  -buildVersion) echo "$build" ;;
+  -productVersion) echo "$version" ;;
+  -productName) echo macOS ;;
+  *) printf 'ProductName:\tmacOS\nProductVersion:\t%s\nBuildVersion:\t%s\n' "$version" "$build" ;;
+esac

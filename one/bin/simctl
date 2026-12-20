@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# simctl for the One arm, on x86Sim: One lists simulators, boots one, installs
+# the app and launches it.
+#
+#   list [devices|runtimes] [-j]   linux-bin/xcrun's (x86Sim's phones as simulators)
+#   boot|shutdown|bootstatus      already done: x86Sim's phones are running
+#   install UDID APP              x86sim install APP (A64_DEVICE picks the phone)
+#   launch [--terminate-running-process] UDID BUNDLEID [args...]
+#                                 x86sim launch BUNDLEID [args...]
+#   openurl URL                  x86sim input openurl URL
+set -euo pipefail
+here=$(dirname "$(readlink -f "$0")")
+root=$(cd "$here/../.." && pwd)
+cmd=${1:-}
+shift || true
+
+case "$cmd" in
+  list) exec "$root/linux-bin/xcrun" simctl list "$@" ;;
+  boot | shutdown | bootstatus) exit 0 ;;
+  install)
+    udid=${1:-}
+    app=${2:-}
+    [ -n "$app" ] || { echo "usage: simctl install UDID APP" >&2; exit 2; }
+    # the list shim's udid is the device folder, which A64_DEVICE takes
+    [ -n "$udid" ] && [ -d "$udid" ] && export A64_DEVICE=$udid
+    exec x86sim install "$app" ;;
+  launch)
+    flags=()
+    pos=()
+    for arg in "$@"; do
+      case "$arg" in --*) flags+=("$arg") ;; *) pos+=("$arg") ;; esac
+    done
+    bundle=${pos[1]:-}
+    [ -n "$bundle" ] || { echo "usage: simctl launch UDID BUNDLEID" >&2; exit 2; }
+    term=()
+    for flag in "${flags[@]}"; do [ "$flag" = --terminate-running-process ] && term=(--terminate-running-process); done
+    exec x86sim launch "${term[@]}" "$bundle" "${pos[@]:2}" ;;
+  openurl)
+    url=${1:-}
+    [ -n "$url" ] || { echo "usage: simctl openurl URL" >&2; exit 2; }
+    exec x86sim input openurl "$url" ;;
+  *)
+    echo "simctl $cmd: not wired on Linux (x86sim owns the phones)" >&2
+    exit 1 ;;
+esac

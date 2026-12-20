@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""plutil for the One arm: the operations One's iOS build runs, on plistlib.
+
+    plutil -extract KEY [raw|json] [-o OUT] FILE
+    plutil -convert json|xml1|binary1 [-o OUT] FILE
+    plutil -replace KEY -string VALUE FILE
+    plutil -remove KEY FILE
+
+KEY is a dotted path; array indices are numbers, and a backslash escapes a dot
+("com\\.apple\\.developer\\.team-identifier"). A replace or remove keeps the
+file's format (XML or binary). -o - writes to stdout.
+"""
+import json
+import plistlib
+import sys
+
+
+def split_key(key):
+    parts, current, i = [], "", 0
+    while i < len(key):
+        c = key[i]
+        if c == "\\" and i + 1 < len(key):
+            current += key[i + 1]
+            i += 2
+            continue
+        if c == ".":
+            parts.append(current)
+            current = ""
+        else:
+            current += c
+        i += 1
+    parts.append(current)
+    return [int(p) if p.isdigit() else p for p in parts]
+
+
+def get(value, parts):
+    for part in parts:
+        value = value[part]
+    return value
+
+
+def put(value, parts, new):
+    for part in parts[:-1]:
+        value = value[part]
+    value[parts[-1]] = new
+
+
+def drop(value, parts):
+    for part in parts[:-1]:
+        value = value[part]
+    del value[parts[-1]]
+
+
+def load(path):
+    with open(path, "rb") as f:
+        raw = f.read()
+    return plistlib.loads(raw), raw.startswith(b"bplist00")
+
+
+def save(path, value, binary):
+    with open(path, "wb") as f:
+        plistlib.dump(value, f, fmt=plistlib.FMT_BINARY if binary else plistlib.FMT_XML)
+
+
+def text(value):
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (str, int, float)):
+        return str(value)
+    return json.dumps(value)
+
+
+def output(destination, data):
+    if destination == "-":
+        if isinstance(data, bytes):
+            sys.stdout.buffer.write(data)
+        else:
+            sys.stdout.write(data if data.endswith("\n") else data + "\n")
+    else:
+        mode = "wb" if isinstance(data, bytes) else "w"
+        with open(destination, mode) as f:
+            f.write(data)
+
+
+def main(argv):
+    if not argv:
+        raise SystemExit("usage: plutil -extract|-convert|-replace|-remove ... FILE")
+    op = argv[0]
+    if op in ("-h", "--help", "-help"):
+        print(__doc__)
+        return 0
+    if op == "-extract":
+        key, rest = argv[1], argv[2:]
+        kind = "raw"
+        if rest and rest[0] in ("raw", "json", "xml"):
+            kind, rest = rest[0], rest[1:]
+        destination = "-"
+        if rest[:1] == ["-o"]:
+            destination, rest = rest[1], rest[2:]
+        value, _ = load(rest[0])
+        value = get(value, split_key(key))
+        output(destination, json.dumps(value) if kind == "json" else text(value))
+        return 0
+    if op == "-convert":
+        fmt, rest = argv[1], argv[2:]
+        destination = "-"
+        if rest[:1] == ["-o"]:
+            destination, rest = rest[1], rest[2:]
+        value, _ = load(rest[0])
+        if fmt == "json":
+            output(destination, json.dumps(value, indent=2))
+        elif fmt in ("xml1", "binary1"):
+            data = plistlib.dumps(value, fmt=plistlib.FMT_BINARY if fmt == "binary1" else plistlib.FMT_XML)
+            output(destination, data)
+        else:
+            raise SystemExit(f"plutil: unsupported format {fmt}")
+        return 0
+    if op == "-replace":
+        key, kind, new, path = argv[1], argv[2], argv[3], argv[4]
+        value, binary = load(path)
+        if kind == "-string":
+            new = str(new)
+        elif kind == "-bool":
+            new = new == "true"
+        elif kind == "-int":
+            new = int(new)
+        else:
+            raise SystemExit(f"plutil: unsupported value type {kind}")
+        put(value, split_key(key), new)
+        save(path, value, binary)
+        return 0
+    if op == "-remove":
+        key, path = argv[1], argv[2]
+        value, binary = load(path)
+        drop(value, split_key(key))
+        save(path, value, binary)
+        return 0
+    raise SystemExit(f"plutil: {op} is not wired on Linux")
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

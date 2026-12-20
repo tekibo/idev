@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# strip for the One arm: llvm-strip does Mach-O (-S -x as One asks).
+here=$(dirname "$(readlink -f "$0")")
+for c in llvm-strip strip; do
+  p=$(command -v "$c" 2>/dev/null || true)
+  [ -n "$p" ] && [ "$(readlink -f "$p")" != "$(readlink -f "$0")" ] && exec "$p" "$@"
+done
+echo "strip: no llvm-strip on PATH" >&2
+exit 2

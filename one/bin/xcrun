@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+# xcrun for the One arm: the Apple tool lookups and invocations One's iOS build
+# makes, answered by the Linux toolchain (one/env.sh puts this directory first
+# on PATH).
+#
+#   xcrun --sdk X --show-sdk-path | --show-sdk-version | --show-sdk-build-version
+#   xcrun --sdk X --find TOOL
+#   xcrun --sdk X TOOL ARGS...
+#
+# clang and clang++ get the SDK's -isysroot (unless the arguments name one) and
+# ld64.lld; simctl is one/bin/simctl; actool, ibtool and the App Intents
+# processor are this repo's Linux tools; nm and dwarfdump are one/bin's own
+# Mach-O readers (Apple's output format). Anything else runs from PATH.
+set -euo pipefail
+
+here=$(dirname "$(readlink -f "$0")")
+root=$(cd "$here/../.." && pwd)
+IDEV_HOME=${IDEV_HOME:-$HOME/.local/share/idev}
+SDKB=${DARWIN_SDK_BUNDLE:-$IDEV_HOME/.config/swiftpm/swift-sdks/darwin.artifactbundle}
+[ -d "$SDKB" ] || { echo "xcrun: SDK bundle not found at $SDKB; run idev setup" >&2; exit 2; }
+
+sdk_path() {
+  case "$1" in
+    iphonesimulator*) echo "$SDKB/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk" ;;
+    macosx*) echo "$SDKB/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk" ;;
+    *) echo "$SDKB/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk" ;;
+  esac
+}
+
+sdk_version() {
+  python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["Version"])' "$(sdk_path "$1")/SDKSettings.json"
+}
+
+# The SDK build number: the One runtime records the one its producer used
+# (appleToolchain.sdk); an SDK bundle may carry it in version.plist. App Store
+# metadata is the only consumer, so a documented fallback is kept.
+sdk_build() {
+  if [ -n "${ONE_SDK_BUILD_VERSION:-}" ]; then echo "$ONE_SDK_BUILD_VERSION"; return; fi
+  local rt
+  rt=$(one_runtime_dir "$1")
+  if [ -n "$rt" ] && [ -f "$rt/runtime.json" ]; then
+    python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["appleToolchain"]["sdk"])' "$rt/runtime.json" && return
+  fi
+  local vp="$(dirname "$(sdk_path "$1")")/version.plist"
+  if [ -f "$vp" ]; then
+    python3 -c 'import plistlib,sys; d=plistlib.load(open(sys.argv[1],"rb")); print(d.get("ProductBuildVersion") or d.get("BuildVersion"))' "$vp" 2>/dev/null && return
+  fi
+  echo 24B8118
+}
+
+one_runtime_dir() {
+  local base=${ONE_HOME:-$HOME/.one}/native/installed
+  ls -dt "$base"/*/node_modules/@one/runtime-"$1"-arm64 2>/dev/null | head -n1 || true
+}
+
+tool_path() {
+  case "$1" in
+    simctl) echo "$here/simctl" ;;
+    clang | cc) echo "$here/clang-darwin" ;;
+    clang++) echo "$here/clang++-darwin" ;;
+    nm) echo "$here/nm" ;;
+    dwarfdump) echo "$here/dwarfdump" ;;
+    strip) echo "$here/strip" ;;
+    dsymutil) echo "$here/dsymutil" ;;
+    dyld_info) echo "$here/dyld_info" ;;
+    codesign) echo "$here/codesign" ;;
+    plutil) echo "$here/plutil" ;;
+    swiftc) command -v swiftc ;;
+    actool)
+      local sdk
+      sdk=$(sdk_path "$2")
+      for p in "$sdk/Developer/usr/bin/actool" "$SDKB/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/actool"; do
+        [ -x "$p" ] && { echo "$p"; return; }
+      done
+      command -v actool ;;
+    ibtool)
+      for p in "$root/tools/ibtool" "$root/react-native/tools/ibtool"; do
+        [ -x "$p" ] && { echo "$p"; return; }
+      done
+      command -v ibtool ;;
+    appintentsmetadataprocessor)
+      local p="$root/react-native/tools/appintentsmetadataprocessor"
+      [ -x "$p" ] && echo "$p" ;;
+    lipo) command -v llvm-lipo || command -v lipo ;;
+    *) command -v "$1" ;;
+  esac
+}
+
+sdk=iphoneos
+args=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --sdk | -sdk) sdk=$2; shift 2 ;;
+    --show-sdk-path) sdk_path "$sdk"; exit 0 ;;
+    --show-sdk-version | --show-sdk-platform-version) sdk_version "$sdk"; exit 0 ;;
+    --show-sdk-build-version) sdk_build "$sdk"; exit 0 ;;
+    --find | -f | -find)
+      shift
+      while [ $# -gt 0 ]; do
+        case "$1" in
+          --sdk | -sdk) sdk=$2; shift 2 ;;
+          -*) shift ;;
+          *) break ;;
+        esac
+      done
+      [ $# -gt 0 ] || exit 1
+      p=$(tool_path "$1" "$sdk")
+      [ -n "$p" ] && { echo "$p"; exit 0; }
+      exit 1 ;;
+    --version)
+      if [ ${#args[@]} -eq 0 ]; then echo "xcrun version 71."; exit 0; fi
+      args+=("$1"); shift ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+[ ${#args[@]} -gt 0 ] || exit 0
+
+tool=${args[0]}
+rest=("${args[@]:1}")
+
+run_clang() {
+  local compiler=$1
+  shift
+  local clang
+  clang=$(command -v "$compiler" || true)
+  [ -n "$clang" ] || { echo "xcrun: no $compiler on PATH" >&2; exit 2; }
+  local ld64
+  ld64=$(command -v ld64.lld || true)
+  [ -n "$ld64" ] || ld64="$root/react-native/tools/ld64.lld"
+  [ -x "$ld64" ] || { echo "xcrun: ld64.lld not found" >&2; exit 2; }
+
+  local triple
+  case "$sdk" in
+    macosx*) triple="$(uname -m | sed 's/aarch64/arm64/;s/x86_64/x86_64/')-apple-macosx14.0" ;;
+    iphonesimulator*) triple="arm64-apple-ios15.0-simulator" ;;
+    *) triple="arm64-apple-ios15.0" ;;
+  esac
+  local joined=" $* "
+  local newargs=("$@")
+  [[ "$joined" == *" -target "* ]] || newargs=(-target "$triple" "${newargs[@]}")
+  [[ "$joined" == *" -isysroot "* ]] || newargs=(-isysroot "$(sdk_path "$sdk")" "${newargs[@]}")
+  local filtered=() arg
+  for arg in "${newargs[@]}"; do
+    case "$arg" in
+      -fuse-ld* | --ld-path=*) ;;
+      *) filtered+=("$arg") ;;
+    esac
+  done
+  exec "$clang" -fuse-ld="$ld64" -mlinker-version=1200 "${filtered[@]}"
+}
+
+case "$tool" in
+  clang | clang++ | cc) run_clang "$tool" "${rest[@]}" ;;
+  swiftc)
+    swift=$(command -v swiftc || true)
+    [ -n "$swift" ] || { echo "xcrun: swiftc not on PATH (idev setup installs the Swift toolchain)" >&2; exit 2; }
+    exec "$swift" "${rest[@]}" ;;
+  simctl) exec "$here/simctl" "${rest[@]}" ;;
+  actool | ibtool | appintentsmetadataprocessor)
+    p=$(tool_path "$tool" "$sdk")
+    [ -n "$p" ] || { echo "xcrun: $tool is not installed" >&2; exit 2; }
+    exec "$p" "${rest[@]}" ;;
+  dsymutil)
+    p=$(command -v dsymutil || true)
+    [ -n "$p" ] || { echo "xcrun: dsymutil not found (LLVM)" >&2; exit 2; }
+    exec "$p" "${rest[@]}" ;;
+  *)
+    p=$(tool_path "$tool" "$sdk")
+    [ -n "$p" ] || { echo "xcrun: $tool not found" >&2; exit 2; }
+    exec "$p" "${rest[@]}" ;;
+esac

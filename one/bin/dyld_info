@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# dyld_info for the One arm: Apple ships it only in the Xcode toolchain and LLVM
+# has no equivalent, so it is not wired on Linux. One calls it only when it has
+# to link a deferred Apple framework; a build that needs one stops here with
+# this message instead of a missing-tool error.
+echo "dyld_info: not available on Linux; this One build needs Apple's dyld_info to link a deferred framework" >&2
+exit 2
