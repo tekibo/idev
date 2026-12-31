@@ -129,18 +129,17 @@ fetch_commit() { # repo sha dir
   fi
 }
 
-# xtool main at a2875dd (after 1.24.0: the provider user-agent correction xtool-org/xtool#406,
-# the stdin fix #375, the profile fix #430, #422, and #432, which keeps the release build from
-# crashing the compiler since #389, xtool-org/xtool#431) plus the fork's own packaging/build-server
-# fixes, carried in the fork only (upstream #290-#293 and #295 are still open, #302 was closed
-# unmerged). Fork tag omarchy-main-pin, head of joshuaswarren/xtool#4 (7cc56c3).
+# xtool 1.27.0 (b01c20f: GSA error fixes #569, retry #540, Omnisette server override
+# XTL_OMNISETTE_URL #539) plus patches/xtool-omarchy.patch carrying the local packaging/build-server
+# fixes from the old joshuaswarren/xtool fork (upstream #290-#293 and #295 are still open, #302 was
+# closed unmerged). Reapplying the fork commits on top of 1.27.0 is conflict-free.
 # tvOS, watchOS and visionOS need the commits of x86sim/xtool branch omarchy-platforms on top
 # of this pin (b0ab538: platforms and triples in the SDK, per-platform packaging and Info.plist
 # keys as Xcode 27, universal arm64_32+arm64 watchOS binaries, tvOS development profiles, and
 # darwin-tools 1.1.0-x86sim.2 for arm64_32 chained fixups); without them the SDK has iOS only.
 # Built from source with its Swift runtime libraries next to it ($ORIGIN only).
-XTOOL_REPO=https://github.com/joshuaswarren/xtool
-XTOOL_SHA=7cc56c391a67652e86d164eddbbd62065a26599f
+XTOOL_REPO=https://github.com/xtool-org/xtool
+XTOOL_SHA=b01c20ff2158286152c3c410786afc43e91dae02
 # The SDK stamp that pin writes (SDKBuilder.currentSDKVersion: epoch, darwin-tools and OpenAppleMacros
 # versions). Change it together with XTOOL_SHA; tests/sdk-state/check.sh compares it with the pinned source.
 XTOOL_SDK_VERSION="epoch=4,darwinTools=1.1.0,oam=1.4.1"
@@ -151,6 +150,9 @@ install_xtool() {
   # left xtool alone; checking libswiftCore.so too makes the next run finish the install.
   if [ ! -x "$dest/xtool" ] || [ ! -e "$dest/libswiftCore.so" ]; then
     fetch_commit "$XTOOL_REPO" "$XTOOL_SHA" "$src"
+    local p
+    p="$(cd "$(dirname "$0")" && pwd)/patches/xtool-omarchy.patch"
+    git -C "$src" apply --reverse --check "$p" 2>/dev/null || git -C "$src" apply "$p"
     echo "Building xtool $XTOOL_SHA (first run: about 7 minutes)"
     (cd "$src" && swift build -c release --product xtool -Xswiftc -no-toolchain-stdlib-rpath >/dev/null)
     local bin runtime
