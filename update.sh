@@ -34,8 +34,8 @@ case "$cmd" in
       echo "behind: $behind commit(s); run ./update.sh apply"
       exit 3
     fi
-    if [ -n "$installed" ] && [ "$installed" != "$remote_sha" ]; then
-      echo "installed tree is behind origin; run ./install.sh (or ./update.sh apply)"
+    if [ -n "$installed" ] && [ "$installed" != "$local_sha" ]; then
+      echo "installed tree is behind the checkout; run ./install.sh (or ./update.sh apply)"
       exit 3
     fi
     echo "up to date"
