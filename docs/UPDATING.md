@@ -5,7 +5,7 @@ the Expo/React Native arm, the `idev` surface and the pruned framework arms.
 Upstream updates are a maintainer port, not an automatic sync.
 
 Pin: `joshuaswarren/omarchy-apple-dev` `main` at
-`7ca15300e5e27f6b60cf9b811f9899731edac7b2` (2026-12-15).
+`0f901d78eec97e80aa71fbbbb7116f49b70f2191` (2026-12-29).
 Update this line whenever the pin moves.
 
 `idev update` updates *our* tree from `main`. It knows nothing about
